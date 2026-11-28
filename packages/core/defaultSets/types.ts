@@ -1,5 +1,7 @@
 import type { TermDefinition } from '../model/index.js';
 
+export type StarterCheckerKind = 'math' | 'text' | 'numeric' | 'cloze';
+
 export interface StarterCardItem {
   id: string;
   category: string;
@@ -13,6 +15,8 @@ export interface StarterCardItem {
   terms?: TermDefinition[];
   tags?: string[];
   alternates?: string[];
+  checker?: StarterCheckerKind;
+  discipline?: string;
 }
 
 export interface StarterDeck {
@@ -20,5 +24,7 @@ export interface StarterDeck {
   title: string;
   description: string;
   category: string;
+  discipline?: string;
+  glossary?: Record<string, TermDefinition>;
   cards: StarterCardItem[];
 }

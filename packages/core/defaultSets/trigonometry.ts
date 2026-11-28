@@ -5,6 +5,7 @@ export const TRIGONOMETRY_DECK: StarterDeck = {
   title: 'Trigonometry & Identities',
   description: 'Pythagorean identities, angle-sum formulas, double-angle relations, and definitions.',
   category: 'Mathematics',
+  discipline: 'Algebra & Trig',
   cards: [
     {
       id: 'trig-pythagorean-basic',
@@ -17,6 +18,7 @@ export const TRIGONOMETRY_DECK: StarterDeck = {
       cheatSheetNote: 'Unit circle trig identity',
       explanation: 'Follows directly from the Pythagorean theorem on the unit circle.',
       tags: ['identities'],
+      alternates: ['\\cos^2(\\theta) + \\sin^2(\\theta) = 1'],
     },
     {
       id: 'trig-pythagorean-tan-sec',

@@ -2187,5 +2187,341 @@
     "preconditions": "Study or Learn workspace active",
     "inputs": [],
     "expectedEffect": "Returns to Home library dashboard"
+  },
+  {
+    "screen": "home",
+    "testId": "home-import-deck-btn",
+    "role": "button",
+    "label": "Import Deck",
+    "preconditions": "Home library dashboard active",
+    "inputs": [],
+    "expectedEffect": "Opens Quizlet/Anki/flashset import modal"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-picker-card",
+    "role": "region",
+    "label": "STEM Discipline Quick Picker",
+    "preconditions": "Home library dashboard active and picker not dismissed",
+    "inputs": [],
+    "expectedEffect": "Displays inline collapsible STEM subject chips"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-picker-toggle-btn",
+    "role": "button",
+    "label": "Collapse / Expand",
+    "preconditions": "Discipline picker card visible on Home",
+    "inputs": [],
+    "expectedEffect": "Toggles discipline chips visibility and persists state"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-picker-dismiss-btn",
+    "role": "button",
+    "label": "Dismiss",
+    "preconditions": "Discipline picker card visible on Home",
+    "inputs": [],
+    "expectedEffect": "Hides discipline picker card and persists dismissal"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-picker-reopen-btn",
+    "role": "button",
+    "label": "Choose STEM Disciplines",
+    "preconditions": "Discipline picker dismissed on Home",
+    "inputs": [],
+    "expectedEffect": "Reopens inline discipline picker card"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-chip-calculus",
+    "role": "button",
+    "label": "Calculus",
+    "preconditions": "Discipline picker expanded on Home",
+    "inputs": [],
+    "expectedEffect": "Adds or activates Calculus starter deck"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-chip-physics",
+    "role": "button",
+    "label": "Physics",
+    "preconditions": "Discipline picker expanded on Home",
+    "inputs": [],
+    "expectedEffect": "Adds or activates Physics starter deck"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-chip-linear-algebra",
+    "role": "button",
+    "label": "Linear Algebra",
+    "preconditions": "Discipline picker expanded on Home",
+    "inputs": [],
+    "expectedEffect": "Adds or activates Linear Algebra starter deck"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-chip-differential-equations",
+    "role": "button",
+    "label": "Differential Equations",
+    "preconditions": "Discipline picker expanded on Home",
+    "inputs": [],
+    "expectedEffect": "Adds or activates Differential Equations starter deck"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-chip-thermodynamics",
+    "role": "button",
+    "label": "Thermodynamics",
+    "preconditions": "Discipline picker expanded on Home",
+    "inputs": [],
+    "expectedEffect": "Adds or activates Thermodynamics starter deck"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-chip-chemistry",
+    "role": "button",
+    "label": "Chemistry",
+    "preconditions": "Discipline picker expanded on Home",
+    "inputs": [],
+    "expectedEffect": "Adds or activates Chemistry starter deck"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-chip-cfd",
+    "role": "button",
+    "label": "Fluid Dynamics / CFD",
+    "preconditions": "Discipline picker expanded on Home",
+    "inputs": [],
+    "expectedEffect": "Adds or activates CFD Complete Reference deck"
+  },
+  {
+    "screen": "home",
+    "testId": "discipline-chip-algebra-trig",
+    "role": "button",
+    "label": "Algebra & Trig",
+    "preconditions": "Discipline picker expanded on Home",
+    "inputs": [],
+    "expectedEffect": "Adds or activates Algebra and Trigonometry starter decks"
+  },
+  {
+    "screen": "creator",
+    "testId": "creator-checker-select",
+    "role": "combobox",
+    "label": "Checker",
+    "preconditions": "Card creator single tab open",
+    "inputs": [
+      "math",
+      "text",
+      "numeric"
+    ],
+    "expectedEffect": "Sets answer checker mode for created card"
+  },
+  {
+    "screen": "creator",
+    "testId": "creator-bulk-open-importer-btn",
+    "role": "button",
+    "label": "File & Preview Importer",
+    "preconditions": "Card creator bulk tab open",
+    "inputs": [],
+    "expectedEffect": "Opens full ImportDeckModal with current bulk text"
+  },
+  {
+    "screen": "decks",
+    "testId": "set-selector-import-btn",
+    "role": "button",
+    "label": "Import TSV / CSV",
+    "preconditions": "Set selector modal open",
+    "inputs": [],
+    "expectedEffect": "Closes set selector and opens ImportDeckModal"
+  },
+  {
+    "screen": "decks",
+    "testId": "set-selector-delete-0",
+    "role": "button",
+    "label": "Delete",
+    "preconditions": "Set selector open with multiple decks",
+    "inputs": [],
+    "expectedEffect": "Deletes non-last deck with undo toast"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcard-text-answer",
+    "role": "region",
+    "label": "Text Answer",
+    "preconditions": "Flipped text card in Flashcards mode",
+    "inputs": [],
+    "expectedEffect": "Displays formatted text answer without italic math mode"
+  },
+  {
+    "screen": "import",
+    "testId": "import-deck-modal",
+    "role": "dialog",
+    "label": "Import Deck Modal",
+    "preconditions": "Import modal opened from Home, Decks, or Card Creator",
+    "inputs": [],
+    "expectedEffect": "Shows import form and live preview"
+  },
+  {
+    "screen": "import",
+    "testId": "import-modal-close-btn",
+    "role": "button",
+    "label": "Close import modal",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [],
+    "expectedEffect": "Closes ImportDeckModal"
+  },
+  {
+    "screen": "import",
+    "testId": "import-target-new-btn",
+    "role": "button",
+    "label": "Create New Set",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [],
+    "expectedEffect": "Sets import target to create a new deck"
+  },
+  {
+    "screen": "import",
+    "testId": "import-target-append-btn",
+    "role": "button",
+    "label": "Append to Active Set",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [],
+    "expectedEffect": "Sets import target to append cards to active deck"
+  },
+  {
+    "screen": "import",
+    "testId": "import-file-input",
+    "role": "textbox",
+    "label": "File upload input",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [
+      ".tsv",
+      ".csv",
+      ".flashset"
+    ],
+    "expectedEffect": "Loads file contents into import textarea"
+  },
+  {
+    "screen": "import",
+    "testId": "import-file-btn",
+    "role": "button",
+    "label": "Choose File...",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [],
+    "expectedEffect": "Triggers file picker for TSV/CSV/flashset upload"
+  },
+  {
+    "screen": "import",
+    "testId": "import-set-name-input",
+    "role": "textbox",
+    "label": "New Set Title",
+    "preconditions": "ImportDeckModal in Create New Set mode",
+    "inputs": [
+      "Organic Chemistry"
+    ],
+    "expectedEffect": "Updates new imported set title"
+  },
+  {
+    "screen": "import",
+    "testId": "import-set-category-input",
+    "role": "textbox",
+    "label": "Subject / Category",
+    "preconditions": "ImportDeckModal in Create New Set mode",
+    "inputs": [
+      "Chemistry"
+    ],
+    "expectedEffect": "Updates new imported set category"
+  },
+  {
+    "screen": "import",
+    "testId": "import-detected-badge",
+    "role": "status",
+    "label": "Detected Format Badge",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [],
+    "expectedEffect": "Displays auto-detected delimiter or .flashset format"
+  },
+  {
+    "screen": "import",
+    "testId": "import-delimiter-select",
+    "role": "combobox",
+    "label": "Delimiter",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [
+      "auto",
+      ",",
+      "\t",
+      ";",
+      "|",
+      " - "
+    ],
+    "expectedEffect": "Overrides auto-detected column delimiter"
+  },
+  {
+    "screen": "import",
+    "testId": "import-swap-toggle",
+    "role": "checkbox",
+    "label": "Swap Front / Back",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [],
+    "expectedEffect": "Swaps front prompt and back answer columns"
+  },
+  {
+    "screen": "import",
+    "testId": "import-raw-textarea",
+    "role": "textbox",
+    "label": "Paste TSV, CSV, Anki text, or .flashset JSON",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [
+      "Ideal Gas Law\tPV = nRT"
+    ],
+    "expectedEffect": "Parses pasted deck and updates live preview table"
+  },
+  {
+    "screen": "import",
+    "testId": "import-preview-summary",
+    "role": "status",
+    "label": "Preview Summary",
+    "preconditions": "ImportDeckModal with parsed cards",
+    "inputs": [],
+    "expectedEffect": "Shows counts of Math, Text, and Numeric cards"
+  },
+  {
+    "screen": "import",
+    "testId": "import-preview-table",
+    "role": "table",
+    "label": "Live Preview Table",
+    "preconditions": "ImportDeckModal with parsed cards",
+    "inputs": [],
+    "expectedEffect": "Displays rendered prompt and answer preview rows"
+  },
+  {
+    "screen": "import",
+    "testId": "import-row-checker-0",
+    "role": "button",
+    "label": "Row Checker Toggle",
+    "preconditions": "ImportDeckModal preview table visible",
+    "inputs": [],
+    "expectedEffect": "Cycles row checker between Math, Text, and Numeric"
+  },
+  {
+    "screen": "import",
+    "testId": "import-cancel-btn",
+    "role": "button",
+    "label": "Cancel",
+    "preconditions": "ImportDeckModal open",
+    "inputs": [],
+    "expectedEffect": "Closes ImportDeckModal without importing"
+  },
+  {
+    "screen": "import",
+    "testId": "import-submit-btn",
+    "role": "button",
+    "label": "Import Submit",
+    "preconditions": "ImportDeckModal with valid parsed cards",
+    "inputs": [],
+    "expectedEffect": "Creates set or appends cards in a single batch save"
   }
 ]

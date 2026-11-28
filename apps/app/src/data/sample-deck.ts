@@ -1,6 +1,8 @@
 import type { TermDefinition } from '@formulaflash/core';
 import { CFD_GLOSSARY as CORE_CFD_GLOSSARY } from '@formulaflash/core';
 
+export type FlashcardCheckerKind = 'math' | 'text' | 'numeric' | 'cloze';
+
 export interface FlashcardItem {
   id: string;
   category: string;
@@ -12,6 +14,10 @@ export interface FlashcardItem {
   cheatSheetNote?: string;
   explanation: string;
   terms?: TermDefinition[];
+  tags?: string[];
+  alternates?: string[];
+  checker?: FlashcardCheckerKind;
+  discipline?: string;
 }
 
 export const CFD_GLOSSARY: Record<string, TermDefinition> = CORE_CFD_GLOSSARY;

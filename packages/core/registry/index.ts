@@ -3,6 +3,7 @@ import { textChecker } from '../checking/text-checker.js';
 import { mathChecker } from '../checking/math-checker.js';
 import { numericChecker } from '../checking/numeric-checker.js';
 import { clozeChecker } from '../checking/cloze-checker.js';
+import { delimitedImporter } from '../importers/index.js';
 
 export interface RegisterOptions {
   overwrite?: boolean;
@@ -142,8 +143,9 @@ export class Registry {
 
 export const registry = new Registry();
 
-// Register built-in checkers
+// Register built-in checkers and importers
 registry.registerChecker(textChecker);
 registry.registerChecker(mathChecker);
 registry.registerChecker(numericChecker);
 registry.registerChecker(clozeChecker);
+registry.register('importers', delimitedImporter.id, delimitedImporter);

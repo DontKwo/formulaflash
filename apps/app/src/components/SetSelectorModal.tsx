@@ -7,6 +7,8 @@ export interface SetSelectorModalProps {
   onSelectSet: (setId: string) => void;
   onCreateSet: (name: string, category: string) => void;
   onImportStarterDeck?: (deckId: string) => void;
+  onDeleteSet?: (setId: string) => void;
+  onOpenImport?: () => void;
   onClose: () => void;
 }
 
@@ -16,6 +18,8 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
   onSelectSet,
   onCreateSet,
   onImportStarterDeck,
+  onDeleteSet,
+  onOpenImport,
   onClose,
 }) => {
   const [isCreating, setIsCreating] = useState(false);
@@ -23,16 +27,16 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
   const [newCategory, setNewCategory] = useState('');
 
   const starterDecks = getAvailableStarterDecks();
-  const existingIds = new Set(sets.map((s) => s.id));
+  const existingIds = new Set(sets.map((s): string => s.id));
 
-  useEffect(() => {
+  useEffect((): (() => void) => {
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return (): void => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
   const handleCreate = (): void => {
@@ -49,7 +53,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="set-selector-dialog-title"
-      onClick={(e) => {
+      onClick={(e): void => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
@@ -79,21 +83,21 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
         {!isCreating ? (
           <>
             <div className="set-list" role="listbox" aria-label="Deck List">
-              {sets.map((set, idx) => {
+              {sets.map((set, idx: number): React.ReactElement => {
                 const glossaryCount = Object.keys(set.glossary || {}).length;
                 return (
                   <div
                     key={set.id}
                     data-testid={`set-selector-item-${idx}`}
                     className={`set-item ${set.id === activeSetId ? 'active' : ''}`}
-                    onClick={() => {
+                    onClick={(): void => {
                       onSelectSet(set.id);
                       onClose();
                     }}
                     role="option"
                     aria-selected={set.id === activeSetId}
                     tabIndex={0}
-                    onKeyDown={(e) => {
+                    onKeyDown={(e): void => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
                         onSelectSet(set.id);
@@ -110,7 +114,23 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
                         </span>
                       </div>
                     </div>
-                    <div className="set-count">{set.cards.length} cards</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div className="set-count">{set.cards.length} cards</div>
+                      {onDeleteSet && sets.length > 1 && (
+                        <button
+                          type="button"
+                          data-testid={`set-selector-delete-${idx}`}
+                          className="study-tool-btn danger"
+                          aria-label={`Delete ${set.name}`}
+                          onClick={(e): void => {
+                            e.stopPropagation();
+                            onDeleteSet(set.id);
+                          }}
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -120,7 +140,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
               <div className="settings-section" style={{ marginTop: '4px' }}>
                 <span className="settings-section-title">Curated Starter Library</span>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '8px' }}>
-                  {starterDecks.map((deck, idx) => {
+                  {starterDecks.map((deck, idx: number): React.ReactElement => {
                     const alreadyAdded = existingIds.has(deck.id);
                     return (
                       <div
@@ -149,7 +169,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
                           data-testid={`starter-deck-import-${idx}`}
                           className={alreadyAdded ? 'btn-secondary' : 'btn-primary'}
                           style={{ flex: 'none', minHeight: '32px', height: '32px', fontSize: '12px', padding: '0 10px' }}
-                          onClick={() => {
+                          onClick={(): void => {
                             onImportStarterDeck(deck.id);
                             onClose();
                           }}
@@ -163,7 +183,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
               </div>
             )}
 
-            <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
+            <div className="modal-actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 data-testid="set-selector-cancel-btn"
@@ -172,14 +192,29 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
               >
                 Close
               </button>
-              <button
-                type="button"
-                data-testid="set-selector-new-btn"
-                className="btn-primary"
-                onClick={() => setIsCreating(true)}
-              >
-                + New Deck
-              </button>
+              <div style={{ display: 'flex', gap: '8px', flex: 1, justifyContent: 'flex-end' }}>
+                {onOpenImport && (
+                  <button
+                    type="button"
+                    data-testid="set-selector-import-btn"
+                    className="btn-secondary"
+                    onClick={(): void => {
+                      onClose();
+                      onOpenImport();
+                    }}
+                  >
+                    Import TSV / CSV
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-testid="set-selector-new-btn"
+                  className="btn-primary"
+                  onClick={(): void => setIsCreating(true)}
+                >
+                  + New Deck
+                </button>
+              </div>
             </div>
           </>
         ) : (
@@ -191,7 +226,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
                 data-testid="set-create-name-input"
                 type="text"
                 value={newName}
-                onChange={(e) => setNewName(e.target.value)}
+                onChange={(e): void => setNewName(e.target.value)}
                 placeholder="e.g. Physics 101"
                 autoFocus
               />
@@ -203,7 +238,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
                 data-testid="set-create-category-input"
                 type="text"
                 value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value)}
+                onChange={(e): void => setNewCategory(e.target.value)}
                 placeholder="e.g. Science"
               />
             </div>
@@ -212,7 +247,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
                 type="button"
                 data-testid="set-create-back-btn"
                 className="btn-secondary"
-                onClick={() => setIsCreating(false)}
+                onClick={(): void => setIsCreating(false)}
               >
                 Back
               </button>

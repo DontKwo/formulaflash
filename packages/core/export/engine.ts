@@ -30,6 +30,7 @@ export interface CardSourceData {
   cheatSheetNote?: string;
   explanation?: string;
   terms?: TermDefinition[];
+  checker?: string;
   order?: number;
   difficulty?: number;
   mastery?: number;
@@ -283,23 +284,45 @@ function measureCardBox(
     }
   }
 
-  // 3. Formula block
+  // 3. Formula or plain-text answer block
   const formulaText =
     override?.replacementFormula !== undefined ? override.replacementFormula : card.latexAnswer;
 
   if (showFormula && formulaText) {
-    const formulaH = estimateFormulaHeight(formulaText, formulaFont, innerWidth);
-    formulas.push({
-      type: 'formula',
-      latex: formulaText,
-      x: padding,
-      y: currentY,
-      width: innerWidth,
-      height: formulaH,
-      fontSize: formulaFont,
-      altText: formulaText,
-    });
-    currentY += formulaH + 4;
+    if (card.checker === 'text' && override?.replacementFormula === undefined) {
+      const cleanAns = formatLatexForPdfText(formulaText) || formulaText;
+      const ansLines = wrapText(cleanAns, innerWidth, bodyFont, fontFamily, true);
+      for (const line of ansLines) {
+        const lineH = bodyFont * lineSpacing;
+        runs.push({
+          type: 'text',
+          text: line,
+          x: padding,
+          y: currentY,
+          width: measureTextWidth(line, bodyFont, fontFamily, true),
+          height: lineH,
+          fontSize: bodyFont,
+          fontFamily,
+          style: 'bold',
+          color: palette.textPrimary,
+        });
+        currentY += lineH;
+      }
+      currentY += 3;
+    } else {
+      const formulaH = estimateFormulaHeight(formulaText, formulaFont, innerWidth);
+      formulas.push({
+        type: 'formula',
+        latex: formulaText,
+        x: padding,
+        y: currentY,
+        width: innerWidth,
+        height: formulaH,
+        fontSize: formulaFont,
+        altText: formulaText,
+      });
+      currentY += formulaH + 4;
+    }
   }
 
   // 4. Cheat sheet extra note / explanation summary

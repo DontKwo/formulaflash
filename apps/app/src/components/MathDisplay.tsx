@@ -7,19 +7,28 @@ export interface MathDisplayProps {
   className?: string;
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export const MathDisplay: React.FC<MathDisplayProps> = ({
   latex,
   display = true,
   className = '',
 }) => {
-  const html = useMemo(() => {
+  const html = useMemo((): string => {
     try {
       return katex.renderToString(latex, {
         displayMode: display,
         throwOnError: false,
       });
     } catch {
-      return `<code class="fallback-math">${latex}</code>`;
+      return `<code class="fallback-math">${escapeHtml(latex)}</code>`;
     }
   }, [latex, display]);
 

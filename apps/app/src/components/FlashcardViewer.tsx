@@ -21,7 +21,9 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
   termDefinitionsMode = 'on-request',
   onEditTerms,
 }) => {
-  const showTerms = termDefinitionsMode !== 'off';
+  const checkerKind = card.checker || 'math';
+  const isTextOrNumeric = checkerKind === 'text' || checkerKind === 'numeric';
+  const showTerms = termDefinitionsMode !== 'off' && !isTextOrNumeric;
 
   return (
     <div
@@ -46,10 +48,10 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
         tabIndex={0}
         aria-label={
           isFlipped
-            ? 'Card back showing equation. Tap to flip to question.'
-            : 'Card front showing question. Tap to flip for equation.'
+            ? 'Card back showing answer. Tap to flip to question.'
+            : 'Card front showing question. Tap to flip for answer.'
         }
-        onKeyDown={(e) => {
+        onKeyDown={(e): void => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             onFlip();
@@ -76,10 +78,10 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
               <MathText text={card.prompt} />
             </p>
 
-            {termDefinitionsMode === 'hint-before-answer' && (
+            {!isTextOrNumeric && termDefinitionsMode === 'hint-before-answer' && (
               <div
                 style={{ marginTop: '16px', width: '100%', minWidth: 0 }}
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e): void => e.stopPropagation()}
               >
                 <InteractiveEquation
                   latex={card.latexAnswer}
@@ -92,7 +94,9 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
             )}
 
             <div style={{ marginTop: '20px' }}>
-              <span className="card-flip-prompt">Tap card to flip for equation</span>
+              <span className="card-flip-prompt">
+                {isTextOrNumeric ? 'Tap card to flip for answer' : 'Tap card to flip for equation'}
+              </span>
             </div>
           </div>
         </div>
@@ -111,7 +115,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
             transform: 'rotateY(180deg)',
             visibility: isFlipped ? 'visible' : 'hidden',
           }}
-          onClick={(e) => {
+          onClick={(e): void => {
             if ((e.target as HTMLElement).closest('button, input, textarea, .interactive-equation-container, .card-math-hero')) {
               e.stopPropagation();
             }
@@ -119,10 +123,14 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
         >
           <div className="card-body">
             <span className="deck-tag" style={{ marginBottom: '8px' }}>
-              Target Equation
+              {isTextOrNumeric ? 'Target Answer' : 'Target Equation'}
             </span>
 
-            {showTerms ? (
+            {isTextOrNumeric ? (
+              <div className="card-text-answer" data-testid="flashcard-text-answer">
+                <MathText text={card.latexAnswer} />
+              </div>
+            ) : showTerms ? (
               <div style={{ width: '100%', minWidth: 0 }}>
                 <InteractiveEquation
                   latex={card.latexAnswer}

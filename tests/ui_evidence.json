@@ -1604,6 +1604,321 @@
       "test_node_id": "playwright::nav-add-card-btn::creator-save-btn",
       "sequence_number": 178,
       "screen_state_id": "nav-add-card-btn"
+    },
+    {
+      "control_id": "discipline-picker-card",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-picker-card",
+      "sequence_number": 179,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-chip-chemistry",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-chip-chemistry",
+      "sequence_number": 180,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-chip-linear-algebra",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-chip-linear-algebra",
+      "sequence_number": 181,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-chip-differential-equations",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-chip-differential-equations",
+      "sequence_number": 182,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-chip-thermodynamics",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-chip-thermodynamics",
+      "sequence_number": 183,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-chip-cfd",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-chip-cfd",
+      "sequence_number": 184,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-chip-algebra-trig",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-chip-algebra-trig",
+      "sequence_number": 185,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-chip-physics",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-chip-physics",
+      "sequence_number": 186,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-chip-calculus",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-chip-calculus",
+      "sequence_number": 187,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-picker-toggle-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-picker-toggle-btn",
+      "sequence_number": 188,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-picker-dismiss-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-picker-dismiss-btn",
+      "sequence_number": 189,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "discipline-picker-reopen-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::discipline-picker-reopen-btn",
+      "sequence_number": 190,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "home-import-deck-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::home-import-deck-btn",
+      "sequence_number": 191,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "import-deck-modal",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-deck-modal",
+      "sequence_number": 192,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-target-append-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-target-append-btn",
+      "sequence_number": 193,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-target-new-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-target-new-btn",
+      "sequence_number": 194,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-file-input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-file-input",
+      "sequence_number": 195,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-file-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-file-btn",
+      "sequence_number": 196,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-set-name-input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-set-name-input",
+      "sequence_number": 197,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-set-category-input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-set-category-input",
+      "sequence_number": 198,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-delimiter-select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-delimiter-select",
+      "sequence_number": 199,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-raw-textarea",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-raw-textarea",
+      "sequence_number": 200,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-detected-badge",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-detected-badge",
+      "sequence_number": 201,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-preview-summary",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-preview-summary",
+      "sequence_number": 202,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-preview-table",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-preview-table",
+      "sequence_number": 203,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-swap-toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-swap-toggle",
+      "sequence_number": 204,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-row-checker-0",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-row-checker-0",
+      "sequence_number": 205,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "import-submit-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-submit-btn",
+      "sequence_number": 206,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "flashcard-text-answer",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::flashcard-text-answer",
+      "sequence_number": 207,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "set-selector-import-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::decks::set-selector-import-btn",
+      "sequence_number": 208,
+      "screen_state_id": "decks"
+    },
+    {
+      "control_id": "import-cancel-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-cancel-btn",
+      "sequence_number": 209,
+      "screen_state_id": "import"
+    },
+    {
+      "control_id": "set-selector-delete-0",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::decks::set-selector-delete-0",
+      "sequence_number": 210,
+      "screen_state_id": "decks"
+    },
+    {
+      "control_id": "creator-checker-select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::creator::creator-checker-select",
+      "sequence_number": 211,
+      "screen_state_id": "creator"
+    },
+    {
+      "control_id": "creator-bulk-open-importer-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::creator::creator-bulk-open-importer-btn",
+      "sequence_number": 212,
+      "screen_state_id": "creator"
+    },
+    {
+      "control_id": "import-modal-close-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::import::import-modal-close-btn",
+      "sequence_number": 213,
+      "screen_state_id": "import"
     }
   ]
 }

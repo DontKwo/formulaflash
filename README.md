@@ -12,6 +12,8 @@ FormulaFlash lets STEM students create flashcards with formatted equations, stud
 
 ## Download
 
+**Try Live Web App:** [https://dontkwo.github.io/formulaflash/](https://dontkwo.github.io/formulaflash/) (works offline once loaded; installable as a PWA).
+
 | Platform | Download | How to Install |
 | :--- | :--- | :--- |
 | **Windows** | [FormulaFlash-Windows.exe](https://github.com/DontKwo/formulaflash/releases/latest/download/FormulaFlash-Windows.exe) | [Windows Install Steps](docs/INSTALLATION.md#windows) |

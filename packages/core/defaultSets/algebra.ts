@@ -5,6 +5,7 @@ export const ALGEBRA_DECK: StarterDeck = {
   title: 'Fundamental Algebra',
   description: 'Core identities, formulas, and rules of elementary and intermediate algebra.',
   category: 'Mathematics',
+  discipline: 'Algebra & Trig',
   cards: [
     {
       id: 'alg-quadratic-formula',
@@ -17,6 +18,7 @@ export const ALGEBRA_DECK: StarterDeck = {
       cheatSheetNote: 'Closed-form quadratic roots; discriminant b^2 - 4ac',
       explanation: 'Derived from completing the square on the general quadratic equation.',
       tags: ['quadratics', 'polynomials'],
+      alternates: ['\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} = x'],
     },
     {
       id: 'alg-diff-squares',
@@ -29,6 +31,7 @@ export const ALGEBRA_DECK: StarterDeck = {
       cheatSheetNote: 'Product of difference and sum',
       explanation: 'Fundamental algebraic factorization identity.',
       tags: ['factoring'],
+      alternates: ['(a + b)(a - b) = a^2 - b^2'],
     },
     {
       id: 'alg-square-binomial',
@@ -41,6 +44,7 @@ export const ALGEBRA_DECK: StarterDeck = {
       cheatSheetNote: 'Binomial expansion (deg 2)',
       explanation: 'Result of expanding $(a + b)(a + b)$ via distributive law.',
       tags: ['factoring', 'expansion'],
+      alternates: ['a^2 + 2ab + b^2 = (a + b)^2'],
     },
     {
       id: 'alg-diff-cubes',

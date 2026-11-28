@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import katex from 'katex';
 import { MathDisplay } from './MathDisplay.tsx';
-import type { FlashcardItem } from '../data/sample-deck.ts';
+import type { FlashcardCheckerKind, FlashcardItem } from '../data/sample-deck.ts';
 import type { TermDefinition } from '@formulaflash/core';
 import {
   detectFormulaTerms,
   diffTerms,
   getSuggestionsForSymbol,
   normalizeSymbolKey,
+  parseImportInput,
   resolveCardTerm,
 } from '@formulaflash/core';
 
@@ -19,6 +20,7 @@ export interface CardCreatorModalProps {
   onBulkAdd?: (cards: FlashcardItem[]) => void;
   onDeleteCard?: (cardId: string) => void;
   onApplyTermToSetGlossary?: (term: TermDefinition) => void;
+  onOpenImport?: (initialText?: string) => void;
   setGlossary?: Record<string, TermDefinition>;
   deckName?: string;
 }
@@ -100,6 +102,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
   initialCard,
   onBulkAdd,
   onApplyTermToSetGlossary,
+  onOpenImport,
   setGlossary,
   deckName,
 }) => {
@@ -108,6 +111,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
 
   const [title, setTitle] = useState(initialCard?.title || '');
   const [category, setCategory] = useState(initialCard?.category || '');
+  const [checker, setChecker] = useState<FlashcardCheckerKind>(initialCard?.checker || 'math');
   const [prompt, setPrompt] = useState(initialCard?.prompt || '');
   const [shortPrompt, setShortPrompt] = useState(initialCard?.shortPrompt || '');
   const [latexAnswer, setLatexAnswer] = useState(initialCard?.latexAnswer || '');
@@ -165,7 +169,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
   }, [title, category, prompt, shortPrompt, latexAnswer, hint, cheatSheetNote, explanation, terms, initialCard]);
 
   useEffect(() => {
-    if (!latexAnswer.trim()) {
+    if (!latexAnswer.trim() || checker !== 'math') {
       setValidationError(null);
       return;
     }
@@ -176,7 +180,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
       const msg = err instanceof Error ? err.message : String(err);
       setValidationError(msg.replace('KaTeX parse error: ', ''));
     }
-  }, [latexAnswer]);
+  }, [latexAnswer, checker]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
@@ -292,6 +296,10 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
       cheatSheetNote: cheatSheetNote.trim() || undefined,
       explanation: explanation.trim(),
       terms: terms.length > 0 ? terms : undefined,
+      checker,
+      tags: initialCard?.tags,
+      alternates: initialCard?.alternates,
+      discipline: initialCard?.discipline,
     };
 
     onSave(newCard);
@@ -315,25 +323,24 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
 
   const handleBulkImport = (): void => {
     if (!bulkText.trim() || !onBulkAdd) return;
-    const lines = bulkText.split('\n').filter((l) => l.trim().length > 0);
-    const created: FlashcardItem[] = [];
-
-    for (const line of lines) {
-      const parts = line.split(bulkDelimiter);
-      if (parts.length >= 2) {
-        created.push({
-          id: crypto.randomUUID(),
-          title: parts[0].trim(),
-          prompt: parts[0].trim(),
-          shortPrompt: parts[0].trim(),
-          latexAnswer: parts[1].trim(),
-          category: category.trim() || 'General',
-          hint: parts[2]?.trim() || '',
-          cheatSheetNote: parts[4]?.trim() || parts[2]?.trim() || undefined,
-          explanation: parts[3]?.trim() || '',
-        });
-      }
-    }
+    const parsed = parseImportInput(bulkText, {
+      delimiter: bulkDelimiter,
+      defaultCategory: category.trim() || 'General',
+    });
+    const created: FlashcardItem[] = parsed.cards.map((c): FlashcardItem => ({
+      id: crypto.randomUUID(),
+      title: c.title,
+      prompt: c.prompt,
+      shortPrompt: c.shortPrompt,
+      latexAnswer: c.latexAnswer,
+      category: c.category,
+      hint: c.hint,
+      cheatSheetNote: c.cheatSheetNote,
+      explanation: c.explanation,
+      tags: c.tags,
+      terms: c.terms,
+      checker: c.checker,
+    }));
 
     if (created.length > 0) {
       onBulkAdd(created);
@@ -396,7 +403,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
 
         {activeTab === 'single' ? (
           <div className="modal-form" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 130px', gap: '12px' }}>
               <div className="input-group">
                 <label htmlFor="card-title">Card Title *</label>
                 <input
@@ -404,7 +411,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                   data-testid="creator-title-input"
                   type="text"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e): void => setTitle(e.target.value)}
                   placeholder="e.g. Ideal Gas Law"
                   autoFocus
                 />
@@ -417,9 +424,23 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                   data-testid="creator-category-input"
                   type="text"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  onChange={(e): void => setCategory(e.target.value)}
                   placeholder="e.g. Thermodynamics"
                 />
+              </div>
+
+              <div className="input-group">
+                <label htmlFor="card-checker">Checker</label>
+                <select
+                  id="card-checker"
+                  data-testid="creator-checker-select"
+                  value={checker}
+                  onChange={(e): void => setChecker(e.target.value as FlashcardCheckerKind)}
+                >
+                  <option value="math">Math</option>
+                  <option value="text">Text</option>
+                  <option value="numeric">Numeric</option>
+                </select>
               </div>
             </div>
 
@@ -497,7 +518,11 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
 
               <div className="preview-card" style={{ minHeight: '56px' }}>
                 {latexAnswer.trim() ? (
-                  <MathDisplay latex={latexAnswer} display={true} />
+                  checker === 'text' || checker === 'numeric' ? (
+                    <span>{latexAnswer}</span>
+                  ) : (
+                    <MathDisplay latex={latexAnswer} display={true} />
+                  )
                 ) : (
                   <span className="preview-placeholder">Live rendered equation preview appears here</span>
                 )}
@@ -844,7 +869,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </span>
             </div>
 
-            <div className="modal-actions" style={{ justifyContent: 'space-between', marginTop: '12px' }}>
+            <div className="modal-actions" style={{ justifyContent: 'space-between', marginTop: '12px', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 data-testid="creator-bulk-cancel-btn"
@@ -853,15 +878,30 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                data-testid="creator-bulk-submit-btn"
-                className="btn-primary"
-                onClick={handleBulkImport}
-                disabled={!bulkText.trim()}
-              >
-                Import Cards
-              </button>
+              <div style={{ display: 'flex', gap: '8px', flex: 1, justifyContent: 'flex-end' }}>
+                {onOpenImport && (
+                  <button
+                    type="button"
+                    data-testid="creator-bulk-open-importer-btn"
+                    className="btn-secondary"
+                    onClick={(): void => {
+                      onClose();
+                      onOpenImport(bulkText);
+                    }}
+                  >
+                    File & Preview Importer
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-testid="creator-bulk-submit-btn"
+                  className="btn-primary"
+                  onClick={handleBulkImport}
+                  disabled={!bulkText.trim()}
+                >
+                  Import Cards
+                </button>
+              </div>
             </div>
           </div>
         )}

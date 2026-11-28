@@ -17,15 +17,23 @@ import { SetGlossaryModal } from './components/SetGlossaryModal.tsx';
 import { ExportStudioModal } from './components/ExportStudioModal.tsx';
 import { InteractiveEquation } from './components/InteractiveEquation.tsx';
 import { AnalyticsView, type MasteryStats } from './components/AnalyticsView.tsx';
+import { DisciplinePicker } from './components/DisciplinePicker.tsx';
+import { ImportDeckModal } from './components/ImportDeckModal.tsx';
 import {
   loadSets,
   saveSet,
+  deleteSet,
   saveCard,
+  addCardsToSet,
+  createSetWithCards,
   deleteCard,
   saveSetGlossary,
   importStarterDeck,
   getAvailableStarterDecks,
+  loadOnboardingState,
+  saveOnboardingState,
   type FlashcardSet,
+  type OnboardingState,
 } from './data/storage.ts';
 import type { FlashcardItem } from './data/sample-deck.ts';
 
@@ -83,18 +91,19 @@ function computeMasteryStats(
 export const App: React.FC = () => {
   const [sets, setSets] = useState<FlashcardSet[]>(() => loadSets());
   const [activeSetId, setActiveSetId] = useState<string>(
-    () => loadSets()[0]?.id || 'cfd-complete-reference'
+    () => loadSets()[0]?.id || 'starter-calculus'
   );
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [mode, setMode] = useState<AppMode>('home');
   const [isFlipped, setIsFlipped] = useState(false);
 
-  // Home dashboard state
+  // Home dashboard & onboarding state
   const [homeSearch, setHomeSearch] = useState('');
   const [showHomeCreateSet, setShowHomeCreateSet] = useState(false);
   const [homeNewSetName, setHomeNewSetName] = useState('');
   const [homeNewSetCategory, setHomeNewSetCategory] = useState('');
+  const [onboarding, setOnboarding] = useState<OnboardingState>(() => loadOnboardingState());
 
   // Learn mode state
   const [userAnswer, setUserAnswer] = useState('');
@@ -107,7 +116,7 @@ export const App: React.FC = () => {
   const [toast, setToast] = useState<ToastState | null>(null);
 
   const [progressMap, setProgressMap] = useState<Record<string, CardLearnRecord>>(() =>
-    loadProgressMap(loadSets()[0]?.id || 'cfd-complete-reference')
+    loadProgressMap(loadSets()[0]?.id || 'starter-calculus')
   );
 
   const [settings, setSettings] = useState<AppSettings>(() => {
@@ -124,6 +133,8 @@ export const App: React.FC = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [showGlossaryModal, setShowGlossaryModal] = useState(false);
   const [showExportStudio, setShowExportStudio] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importInitialText, setImportInitialText] = useState('');
 
   useEffect(() => {
     applyTheme(settings.theme);
@@ -330,14 +341,25 @@ export const App: React.FC = () => {
   const handleCheckAnswer = useCallback((): void => {
     if (!userAnswer.trim() || !currentCard) return;
 
-    const checker = registry.getChecker('math');
+    const checkerId = currentCard.checker || 'math';
+    const checker = registry.getChecker(checkerId) || registry.getChecker('math');
     if (!checker) return;
 
-    const result = checker.check(userAnswer.trim(), currentCard.latexAnswer, {
+    const checkerOpts = {
       accentsMatter: settings.accentsMatter,
       greekVariantsEqual: settings.greekVariantsEqual,
       allowSideSwap: settings.allowSideSwap,
-    });
+    };
+    let result = checker.check(userAnswer.trim(), currentCard.latexAnswer, checkerOpts);
+    if (!result.correct && currentCard.alternates && currentCard.alternates.length > 0) {
+      for (const alt of currentCard.alternates) {
+        const altResult = checker.check(userAnswer.trim(), alt, checkerOpts);
+        if (altResult.correct) {
+          result = altResult;
+          break;
+        }
+      }
+    }
     setLearnStageOverride('write');
     setVerdict(result);
     updateCardProgress(currentCard.id, result.correct);
@@ -411,11 +433,95 @@ export const App: React.FC = () => {
   };
 
   const handleBulkAddCards = (cards: FlashcardItem[]): void => {
-    for (const card of cards) {
-      saveCard(activeSetId, card);
-    }
+    addCardsToSet(activeSetId, cards);
     setSets(loadSets());
     showToastNotification(`Imported ${cards.length} cards`);
+  };
+
+  const handleImportCreateSet = (
+    name: string,
+    category: string,
+    cards: FlashcardItem[],
+    glossary?: Record<string, TermDefinition>
+  ): void => {
+    const created = createSetWithCards(name, category, cards, glossary);
+    setSets(loadSets());
+    handleSelectSetId(created.id);
+    showToastNotification(`Created "${created.name}" with ${cards.length} cards`);
+  };
+
+  const handleImportAppendCards = (targetSetId: string, cards: FlashcardItem[]): void => {
+    addCardsToSet(targetSetId, cards);
+    setSets(loadSets());
+    handleSelectSetId(targetSetId);
+    showToastNotification(`Added ${cards.length} cards to study set`);
+  };
+
+  const handleDeleteSet = (setId: string): void => {
+    if (sets.length <= 1) return;
+    const deleted = sets.find((s): boolean => s.id === setId);
+    if (!deleted) return;
+    deleteSet(setId);
+    const nextSets = loadSets();
+    setSets(nextSets);
+    if (activeSetId === setId && nextSets[0]) {
+      handleSelectSetId(nextSets[0].id);
+    }
+    showToastNotification(`Deleted "${deleted.name}"`, (): void => {
+      saveSet(deleted);
+      setSets(loadSets());
+      handleSelectSetId(deleted.id);
+    });
+  };
+
+  const handleSelectDiscipline = (disciplineId: string, deckIds: string[]): void => {
+    const selectedSet = new Set(onboarding.selectedDisciplines);
+    selectedSet.add(disciplineId);
+    const nextOnboarding: OnboardingState = {
+      ...onboarding,
+      selectedDisciplines: Array.from(selectedSet),
+    };
+    setOnboarding(nextOnboarding);
+    saveOnboardingState(nextOnboarding);
+
+    let firstSetName = '';
+    for (const deckId of deckIds) {
+      const existing = sets.find((s): boolean => s.id === deckId);
+      if (existing) {
+        if (!firstSetName) firstSetName = existing.name;
+      } else {
+        const created = importStarterDeck(deckId);
+        if (created && !firstSetName) {
+          firstSetName = created.name;
+        }
+      }
+    }
+
+    const refreshed = loadSets();
+    setSets(refreshed);
+    const targetId = deckIds.find((id): boolean => refreshed.some((s): boolean => s.id === id));
+    if (targetId) {
+      handleSelectSetId(targetId);
+      showToastNotification(`Activated "${firstSetName || targetId}"`);
+    }
+  };
+
+  const handleToggleDisciplineCollapse = (): void => {
+    const next: OnboardingState = { ...onboarding, collapsed: !onboarding.collapsed };
+    setOnboarding(next);
+    saveOnboardingState(next);
+  };
+
+  const handleDismissDisciplinePicker = (): void => {
+    const next: OnboardingState = { ...onboarding, dismissed: true };
+    setOnboarding(next);
+    saveOnboardingState(next);
+  };
+
+  const handleReopenDisciplinePicker = (): void => {
+    const next: OnboardingState = { ...onboarding, dismissed: false, collapsed: false };
+    setOnboarding(next);
+    saveOnboardingState(next);
   };
 
   const handleDeleteCard = (cardId: string): void => {
@@ -592,15 +698,26 @@ export const App: React.FC = () => {
                   data-testid="home-search-input"
                   className="home-search-input"
                   value={homeSearch}
-                  onChange={(e) => setHomeSearch(e.target.value)}
+                  onChange={(e): void => setHomeSearch(e.target.value)}
                   placeholder="Search study sets or topics..."
                   aria-label="Search study sets"
                 />
                 <button
                   type="button"
+                  data-testid="home-import-deck-btn"
+                  className="btn-secondary home-import-cta"
+                  onClick={(): void => {
+                    setImportInitialText('');
+                    setShowImportModal(true);
+                  }}
+                >
+                  Import Deck
+                </button>
+                <button
+                  type="button"
                   data-testid="home-create-set-btn"
                   className="btn-primary home-create-cta"
-                  onClick={() => setShowHomeCreateSet(!showHomeCreateSet)}
+                  onClick={(): void => setShowHomeCreateSet(!showHomeCreateSet)}
                 >
                   + Create New Set
                 </button>
@@ -617,7 +734,7 @@ export const App: React.FC = () => {
                       data-testid="home-create-name-input"
                       type="text"
                       value={homeNewSetName}
-                      onChange={(e) => setHomeNewSetName(e.target.value)}
+                      onChange={(e): void => setHomeNewSetName(e.target.value)}
                       placeholder="e.g. Compressible Flow Exam 2"
                       autoFocus
                     />
@@ -629,7 +746,7 @@ export const App: React.FC = () => {
                       data-testid="home-create-category-input"
                       type="text"
                       value={homeNewSetCategory}
-                      onChange={(e) => setHomeNewSetCategory(e.target.value)}
+                      onChange={(e): void => setHomeNewSetCategory(e.target.value)}
                       placeholder="e.g. Aerospace Engineering"
                     />
                   </div>
@@ -639,7 +756,7 @@ export const App: React.FC = () => {
                     type="button"
                     data-testid="home-create-cancel-btn"
                     className="btn-secondary"
-                    onClick={() => setShowHomeCreateSet(false)}
+                    onClick={(): void => setShowHomeCreateSet(false)}
                   >
                     Cancel
                   </button>
@@ -655,6 +772,16 @@ export const App: React.FC = () => {
                 </div>
               </div>
             )}
+
+            <DisciplinePicker
+              existingSetIds={existingSetIds}
+              activeSetId={activeSetId}
+              onboarding={onboarding}
+              onSelectDiscipline={handleSelectDiscipline}
+              onToggleCollapse={handleToggleDisciplineCollapse}
+              onDismiss={handleDismissDisciplinePicker}
+              onReopen={handleReopenDisciplinePicker}
+            />
 
             <div className="home-section">
               <div className="home-section-header">
@@ -1019,14 +1146,16 @@ export const App: React.FC = () => {
                           <MathText text={currentCard.prompt} />
                         </p>
 
-                        {effectiveTermsMode === 'hint-before-answer' && (
+                        {effectiveTermsMode === 'hint-before-answer' &&
+                          (currentCard.checker || 'math') !== 'text' &&
+                          (currentCard.checker || 'math') !== 'numeric' && (
                           <div style={{ marginTop: '12px', width: '100%', minWidth: 0 }}>
                             <button
                               type="button"
                               data-testid="learn-terms-hint-btn"
                               className="toolbar-btn"
                               style={{ fontSize: '12px', padding: '4px 10px', height: '32px', minHeight: '32px', marginBottom: '6px' }}
-                              onClick={() => setShowLearnTermsHint(!showLearnTermsHint)}
+                              onClick={(): void => setShowLearnTermsHint(!showLearnTermsHint)}
                             >
                               {showLearnTermsHint ? 'Hide Variable Hints' : 'Peek Variables & Definitions'}
                             </button>
@@ -1053,7 +1182,11 @@ export const App: React.FC = () => {
                     {activeLearnStage === 'mc' && mcOptions.length > 0 ? (
                       <div className="mc-stage-container" aria-label="Multiple Choice Formula Options">
                         <div className="mc-stage-header">
-                          <span className="input-label">Choose the matching formula</span>
+                          <span className="input-label">
+                            {(currentCard.checker || 'math') === 'text'
+                              ? 'Choose the matching answer'
+                              : 'Choose the matching formula'}
+                          </span>
                           <span className="input-helper">Master recognition before writing from recall</span>
                         </div>
                         <div className="mc-options-grid">
@@ -1068,6 +1201,8 @@ export const App: React.FC = () => {
                             } else if (isPicked) {
                               optionStateClass = 'mc-selected';
                             }
+                            const optIsText =
+                              (opt.checker || 'math') === 'text' || (opt.checker || 'math') === 'numeric';
 
                             return (
                               <button
@@ -1076,16 +1211,40 @@ export const App: React.FC = () => {
                                 data-testid={`learn-mc-option-${idx}`}
                                 className={`mc-option-btn ${optionStateClass}`}
                                 disabled={!!verdict}
-                                onClick={() => handleSelectMcOption(idx)}
+                                onClick={(): void => handleSelectMcOption(idx)}
                               >
                                 <span className="mc-option-letter">{String.fromCharCode(65 + idx)}</span>
                                 <div className="mc-option-math">
-                                  <MathDisplay latex={opt.latexAnswer} display={false} />
+                                  {optIsText ? (
+                                    <MathText text={opt.latexAnswer} />
+                                  ) : (
+                                    <MathDisplay latex={opt.latexAnswer} display={false} />
+                                  )}
                                 </div>
                               </button>
                             );
                           })}
                         </div>
+                      </div>
+                    ) : (currentCard.checker || 'math') === 'text' || (currentCard.checker || 'math') === 'numeric' ? (
+                      <div className="input-container">
+                        <label htmlFor="text-answer-input" className="input-label">
+                          {currentCard.checker === 'numeric' ? 'Write Numeric Value & Unit' : 'Write Answer (Text)'}
+                        </label>
+                        <input
+                          id="text-answer-input"
+                          type="text"
+                          data-testid="learn-answer-input"
+                          className="math-input"
+                          value={userAnswer}
+                          onChange={(e): void => setUserAnswer(e.target.value)}
+                          placeholder={currentCard.checker === 'numeric' ? 'e.g. 9.81 m/s^2' : 'Type your answer...'}
+                          onKeyDown={(e): void => {
+                            if (e.key === 'Enter') {
+                              handleCheckAnswer();
+                            }
+                          }}
+                        />
                       </div>
                     ) : (
                       <div className="input-container">
@@ -1098,7 +1257,7 @@ export const App: React.FC = () => {
                           onChange={setUserAnswer}
                           placeholder="e.g. PV = nRT"
                           className="math-input"
-                          onKeyDown={(e) => {
+                          onKeyDown={(e): void => {
                             if (e.key === 'Enter') {
                               handleCheckAnswer();
                             }
@@ -1140,20 +1299,30 @@ export const App: React.FC = () => {
                                   </>
                                 )}
                               </span>
-                              {effectiveTermsMode !== 'off' && (
+                              {(currentCard.checker || 'math') === 'text' ||
+                              (currentCard.checker || 'math') === 'numeric' ? (
                                 <div className="verdict-compare-box">
-                                  <strong>Formula & Variables:</strong>
-                                  <InteractiveEquation
-                                    latex={currentCard.latexAnswer}
-                                    cardTerms={currentCard.terms}
-                                    setGlossary={activeSet?.glossary}
-                                    autoShowTerms={effectiveTermsMode === 'after-answer'}
-                                    onEditCardTerms={() => {
-                                      setEditingCard(currentCard);
-                                      setShowCardCreator(true);
-                                    }}
-                                  />
+                                  <strong>Answer:</strong>
+                                  <div className="card-text-answer">
+                                    <MathText text={currentCard.latexAnswer} />
+                                  </div>
                                 </div>
+                              ) : (
+                                effectiveTermsMode !== 'off' && (
+                                  <div className="verdict-compare-box">
+                                    <strong>Formula & Variables:</strong>
+                                    <InteractiveEquation
+                                      latex={currentCard.latexAnswer}
+                                      cardTerms={currentCard.terms}
+                                      setGlossary={activeSet?.glossary}
+                                      autoShowTerms={effectiveTermsMode === 'after-answer'}
+                                      onEditCardTerms={(): void => {
+                                        setEditingCard(currentCard);
+                                        setShowCardCreator(true);
+                                      }}
+                                    />
+                                  </div>
+                                )
                               )}
                             </div>
                           ) : (
@@ -1165,13 +1334,18 @@ export const App: React.FC = () => {
                               )}
                               <div className="verdict-compare-box">
                                 <strong>Expected Answer:</strong>
-                                {effectiveTermsMode !== 'off' ? (
+                                {(currentCard.checker || 'math') === 'text' ||
+                                (currentCard.checker || 'math') === 'numeric' ? (
+                                  <div className="card-text-answer">
+                                    <MathText text={currentCard.latexAnswer} />
+                                  </div>
+                                ) : effectiveTermsMode !== 'off' ? (
                                   <InteractiveEquation
                                     latex={currentCard.latexAnswer}
                                     cardTerms={currentCard.terms}
                                     setGlossary={activeSet?.glossary}
                                     autoShowTerms={effectiveTermsMode === 'after-answer'}
-                                    onEditCardTerms={() => {
+                                    onEditCardTerms={(): void => {
                                       setEditingCard(currentCard);
                                       setShowCardCreator(true);
                                     }}
@@ -1185,9 +1359,16 @@ export const App: React.FC = () => {
                               {activeLearnStage === 'write' && userAnswer && (
                                 <div className="verdict-compare-box">
                                   <strong>Your Input:</strong>
-                                  <div className="card-math-hero">
-                                    <MathDisplay latex={userAnswer} display={false} />
-                                  </div>
+                                  {(currentCard.checker || 'math') === 'text' ||
+                                  (currentCard.checker || 'math') === 'numeric' ? (
+                                    <div className="card-text-answer">
+                                      <MathText text={userAnswer} />
+                                    </div>
+                                  ) : (
+                                    <div className="card-math-hero">
+                                      <MathDisplay latex={userAnswer} display={false} />
+                                    </div>
+                                  )}
                                 </div>
                               )}
                               {currentCard.explanation && (
@@ -1313,7 +1494,11 @@ export const App: React.FC = () => {
           onSave={handleSaveCard}
           onBulkAdd={handleBulkAddCards}
           onApplyTermToSetGlossary={handleApplyTermToSetGlossary}
-          onClose={() => {
+          onOpenImport={(initial): void => {
+            setImportInitialText(initial || '');
+            setShowImportModal(true);
+          }}
+          onClose={(): void => {
             setShowCardCreator(false);
             setEditingCard(undefined);
           }}
@@ -1327,7 +1512,26 @@ export const App: React.FC = () => {
           onSelectSet={handleSelectSetId}
           onCreateSet={handleCreateSet}
           onImportStarterDeck={handleImportStarterDeck}
-          onClose={() => setShowSetSelector(false)}
+          onDeleteSet={handleDeleteSet}
+          onOpenImport={(): void => {
+            setImportInitialText('');
+            setShowImportModal(true);
+          }}
+          onClose={(): void => setShowSetSelector(false)}
+        />
+      )}
+
+      {showImportModal && (
+        <ImportDeckModal
+          activeSetId={activeSetId}
+          activeSetName={activeSet?.name || 'Active Set'}
+          initialText={importInitialText}
+          onCreateSetWithCards={handleImportCreateSet}
+          onAddCardsToSet={handleImportAppendCards}
+          onClose={(): void => {
+            setShowImportModal(false);
+            setImportInitialText('');
+          }}
         />
       )}
 
