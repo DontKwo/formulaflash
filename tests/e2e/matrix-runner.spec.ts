@@ -62,6 +62,11 @@ test.describe('UI Matrix Layer', () => {
     await page.waitForSelector('[data-testid="home-create-set-btn"]');
     await assertInvariants(page, 'home');
 
+    // Switch to set overview page
+    await page.click('[data-testid="mode-tab-set"]');
+    await page.waitForSelector('[data-testid="set-detail-back-btn"]');
+    await assertInvariants(page, 'set');
+
     // Switch to learn mode
     await page.click('[data-testid="mode-tab-learn"]');
     await page.waitForSelector('[data-testid="learn-prev-btn"]');
@@ -85,6 +90,127 @@ test.describe('UI Matrix Layer', () => {
     await page.waitForSelector('[data-testid="settings-close-btn"]');
     await assertInvariants(page, 'settings');
     await page.click('[data-testid="settings-close-btn"]');
+  });
+
+  test('@smoke CFD-only home, dedicated Quizlet-style Set Page, and Shuffle vs Ordered settings', async ({ page }) => {
+    test.setTimeout(60000);
+    await page.goto('/');
+    await page.waitForSelector('[data-testid="home-set-open-0"]');
+
+    const homeBody = await page.innerText('body');
+    expect(homeBody).toContain('CFD: Complete Reference');
+    expect(homeBody).not.toContain('Explore Starter Library');
+    expect(homeBody).not.toContain('+ Add & Study');
+    expect(homeBody).not.toContain('Calculus I-III');
+
+    // Open CFD set dedicated page (Quizlet / Knowt style)
+    await page.click('[data-testid="home-set-open-0"]');
+    await page.waitForSelector('[data-testid="set-detail-flashcards-btn"]');
+    await assertInvariants(page, 'cfd-set-page');
+
+    // Pagination & search inside set page
+    await page.click('[data-testid="set-detail-page-next"]');
+    expect(await page.innerText('.set-pagination-status')).toContain('Page 2');
+    await page.fill('[data-testid="set-detail-card-search"]', 'Reynolds');
+    await page.waitForSelector('[data-testid="set-detail-edit-card-0"]');
+    await page.fill('[data-testid="set-detail-card-search"]', '');
+
+    // Launch Flashcards -> confirm Shuffle is ON by default
+    await page.click('[data-testid="set-detail-flashcards-btn"]');
+    await page.waitForSelector('[data-testid="session-order-toggle"]');
+    expect(await page.innerText('[data-testid="session-order-toggle"]')).toContain('Order: Shuffled');
+    await expect(page.locator('[data-testid="session-reshuffle-btn"]')).toBeVisible();
+
+    const shuffledTitle1 = await page.locator('.card-title').first().innerText();
+    await page.click('[data-testid="study-next-btn"]');
+    const shuffledTitle2 = await page.locator('.card-title').first().innerText();
+    await page.click('[data-testid="study-next-btn"]');
+    const shuffledTitle3 = await page.locator('.card-title').first().innerText();
+    const shuffledFirstThree = [shuffledTitle1, shuffledTitle2, shuffledTitle3];
+    await page.click('[data-testid="session-reshuffle-btn"]');
+    expect(await page.innerText('.card-counter')).toContain('Card 1 of');
+
+    // Switch to Ordered via Settings and verify persistence across reload
+    await page.click('[data-testid="nav-settings-btn"]');
+    await page.waitForSelector('[data-testid="settings-order-shuffled-btn"]');
+    await expect(page.locator('[data-testid="settings-order-shuffled-btn"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('[data-testid="settings-order-ordered-btn"]');
+    await expect(page.locator('[data-testid="settings-order-ordered-btn"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('[data-testid="settings-done-btn"]');
+
+    expect(await page.innerText('[data-testid="session-order-toggle"]')).toContain('Order: Ordered');
+    const orderedTitle1 = await page.locator('.card-title').first().innerText();
+    await page.click('[data-testid="study-next-btn"]');
+    const orderedTitle2 = await page.locator('.card-title').first().innerText();
+    await page.click('[data-testid="study-next-btn"]');
+    const orderedTitle3 = await page.locator('.card-title').first().innerText();
+    const orderedFirstThree = [orderedTitle1, orderedTitle2, orderedTitle3];
+    expect(shuffledFirstThree).not.toEqual(orderedFirstThree);
+
+    await page.reload();
+    await page.click('[data-testid="mode-tab-study"]');
+    await page.waitForSelector('[data-testid="session-order-toggle"]');
+    expect(await page.innerText('[data-testid="session-order-toggle"]')).toContain('Order: Ordered');
+
+    // Switch back to Shuffled via Settings
+    await page.click('[data-testid="nav-settings-btn"]');
+    await page.click('[data-testid="settings-order-shuffled-btn"]');
+    await page.click('[data-testid="settings-done-btn"]');
+    expect(await page.innerText('[data-testid="session-order-toggle"]')).toContain('Order: Shuffled');
+
+    // Create a custom set -> lands directly on Set Page -> edit info, add/edit/delete card, delete set
+    await page.click('[data-testid="back-to-home-btn"]');
+    await page.click('[data-testid="home-create-set-btn"]');
+    await page.fill('[data-testid="home-create-name-input"]', 'Aero Custom Set');
+    await page.fill('[data-testid="home-create-category-input"]', 'Aerodynamics');
+    await page.click('[data-testid="home-create-submit-btn"]');
+    await page.waitForSelector('[data-testid="set-detail-empty-add-btn"]');
+
+    await page.click('[data-testid="set-detail-edit-meta-btn"]');
+    await page.fill('[data-testid="set-detail-meta-name-input"]', 'Aero Edited Set');
+    await page.click('[data-testid="set-detail-meta-save-btn"]');
+    expect(await page.innerText('.set-detail-title')).toBe('Aero Edited Set');
+
+    await page.click('[data-testid="set-detail-empty-add-btn"]');
+    await page.fill('[data-testid="creator-title-input"]', 'Custom Mach Card');
+    await page.fill('[data-testid="creator-prompt-input"]', 'Mach speed ratio:');
+    await page.fill('[data-testid="creator-answer-input"]', 'M = u / a');
+    await page.click('[data-testid="creator-save-btn"]');
+    await page.waitForSelector('[data-testid="set-detail-edit-card-0"]');
+    expect(await page.innerText('.set-card-list')).toContain('Custom Mach Card');
+
+    await page.click('[data-testid="set-detail-edit-card-0"]');
+    await page.fill('[data-testid="creator-title-input"]', 'Edited Mach Card');
+    await page.click('[data-testid="creator-save-btn"]');
+    await page.waitForSelector('[data-testid="set-detail-edit-card-0"]');
+    expect(await page.innerText('.set-card-list')).toContain('Edited Mach Card');
+
+    await page.click('[data-testid="set-detail-delete-card-0"]');
+    await page.click('[data-testid="set-detail-delete-card-confirm-0"]');
+    await page.waitForSelector('[data-testid="set-detail-empty-add-btn"]');
+
+    await page.click('[data-testid="set-detail-delete-btn"]');
+    await page.click('[data-testid="set-detail-delete-confirm-btn"]');
+    await page.waitForSelector('[data-testid="home-set-open-0"]');
+  });
+
+  test('@smoke Mobile 390x844 dark and light theme layout check', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.waitForSelector('[data-testid="home-set-open-0"]');
+    await assertInvariants(page, 'mobile-home-dark');
+
+    await page.click('[data-testid="home-set-open-0"]');
+    await page.waitForSelector('[data-testid="set-detail-flashcards-btn"]');
+    await assertInvariants(page, 'mobile-set-dark');
+
+    await page.click('[data-testid="nav-settings-btn"]');
+    await page.click('[data-testid="settings-theme-light-btn"]');
+    await page.click('[data-testid="settings-done-btn"]');
+    await assertInvariants(page, 'mobile-set-light');
+
+    await page.click('[data-testid="set-detail-flashcards-btn"]');
+    await assertInvariants(page, 'mobile-study-light');
   });
 
   test('@smoke Card creation and validation flow', async ({ page }) => {

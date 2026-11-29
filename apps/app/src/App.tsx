@@ -9,6 +9,7 @@ import { SetSelectorModal } from './components/SetSelectorModal.tsx';
 import {
   SettingsModal,
   loadSettings,
+  saveSettings,
   applyTheme,
   type AppSettings,
   type TermDefinitionsSetting,
@@ -17,27 +18,25 @@ import { SetGlossaryModal } from './components/SetGlossaryModal.tsx';
 import { ExportStudioModal } from './components/ExportStudioModal.tsx';
 import { InteractiveEquation } from './components/InteractiveEquation.tsx';
 import { AnalyticsView, type MasteryStats } from './components/AnalyticsView.tsx';
-import { DisciplinePicker } from './components/DisciplinePicker.tsx';
+import { SetDetailView } from './components/SetDetailView.tsx';
 import { ImportDeckModal } from './components/ImportDeckModal.tsx';
 import {
   loadSets,
   saveSet,
+  updateSetMetadata,
   deleteSet,
   saveCard,
   addCardsToSet,
   createSetWithCards,
   deleteCard,
   saveSetGlossary,
-  importStarterDeck,
-  getAvailableStarterDecks,
-  loadOnboardingState,
-  saveOnboardingState,
+  CFD_DEFAULT_SET_ID,
   type FlashcardSet,
-  type OnboardingState,
 } from './data/storage.ts';
+import { buildStudyOrder, createShuffleSeed } from './data/deck-order.ts';
 import type { FlashcardItem } from './data/sample-deck.ts';
 
-type AppMode = 'home' | 'learn' | 'study' | 'analytics';
+type AppMode = 'home' | 'set' | 'learn' | 'study' | 'analytics';
 type LearnQuestionStage = 'auto' | 'mc' | 'write';
 
 interface CardLearnRecord {
@@ -91,19 +90,19 @@ function computeMasteryStats(
 export const App: React.FC = () => {
   const [sets, setSets] = useState<FlashcardSet[]>(() => loadSets());
   const [activeSetId, setActiveSetId] = useState<string>(
-    () => loadSets()[0]?.id || 'starter-calculus'
+    () => loadSets()[0]?.id || CFD_DEFAULT_SET_ID
   );
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [shuffleSeed, setShuffleSeed] = useState<number>(() => createShuffleSeed());
   const [mode, setMode] = useState<AppMode>('home');
   const [isFlipped, setIsFlipped] = useState(false);
 
-  // Home dashboard & onboarding state
+  // Home dashboard state
   const [homeSearch, setHomeSearch] = useState('');
   const [showHomeCreateSet, setShowHomeCreateSet] = useState(false);
   const [homeNewSetName, setHomeNewSetName] = useState('');
   const [homeNewSetCategory, setHomeNewSetCategory] = useState('');
-  const [onboarding, setOnboarding] = useState<OnboardingState>(() => loadOnboardingState());
 
   // Learn mode state
   const [userAnswer, setUserAnswer] = useState('');
@@ -116,7 +115,7 @@ export const App: React.FC = () => {
   const [toast, setToast] = useState<ToastState | null>(null);
 
   const [progressMap, setProgressMap] = useState<Record<string, CardLearnRecord>>(() =>
-    loadProgressMap(loadSets()[0]?.id || 'starter-calculus')
+    loadProgressMap(loadSets()[0]?.id || CFD_DEFAULT_SET_ID)
   );
 
   const [settings, setSettings] = useState<AppSettings>(() => {
@@ -143,9 +142,6 @@ export const App: React.FC = () => {
   const activeSet = sets.find((s) => s.id === activeSetId) || sets[0];
   const fullDeck = useMemo(() => activeSet?.cards || [], [activeSet]);
 
-  const starterDecks = useMemo(() => getAvailableStarterDecks(), []);
-  const existingSetIds = useMemo(() => new Set(sets.map((s) => s.id)), [sets]);
-
   const filteredHomeSets = useMemo(() => {
     const q = homeSearch.trim().toLowerCase();
     if (!q) return sets;
@@ -153,17 +149,6 @@ export const App: React.FC = () => {
       (s) => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
     );
   }, [sets, homeSearch]);
-
-  const filteredStarterDecks = useMemo(() => {
-    const q = homeSearch.trim().toLowerCase();
-    if (!q) return starterDecks;
-    return starterDecks.filter(
-      (d) =>
-        d.title.toLowerCase().includes(q) ||
-        d.category.toLowerCase().includes(q) ||
-        d.description.toLowerCase().includes(q)
-    );
-  }, [starterDecks, homeSearch]);
 
   const categories = useMemo(() => {
     const seen = new Set<string>();
@@ -173,10 +158,15 @@ export const App: React.FC = () => {
     return Array.from(seen);
   }, [fullDeck]);
 
-  const deck = useMemo(() => {
+  const filteredDeck = useMemo(() => {
     if (categoryFilter === 'all') return fullDeck;
     return fullDeck.filter((c) => c.category === categoryFilter);
   }, [fullDeck, categoryFilter]);
+
+  const deck = useMemo(
+    () => buildStudyOrder(filteredDeck, settings.shuffleCards, shuffleSeed),
+    [filteredDeck, settings.shuffleCards, shuffleSeed]
+  );
 
   const safeIndex = deck.length > 0 ? Math.min(currentIndex, deck.length - 1) : 0;
   const currentCard = deck[safeIndex];
@@ -296,6 +286,7 @@ export const App: React.FC = () => {
       setActiveSetId(id);
       setCategoryFilter('all');
       setCurrentIndex(0);
+      setShuffleSeed(createShuffleSeed());
       setProgressMap(loadProgressMap(id));
       resetCardSessionUi();
     },
@@ -305,6 +296,38 @@ export const App: React.FC = () => {
   const handleOpenSetInMode = (setId: string, nextMode: AppMode): void => {
     handleSelectSetId(setId);
     setMode(nextMode);
+  };
+
+  const handleToggleShuffleOrder = (): void => {
+    const nextShuffle = !settings.shuffleCards;
+    const nextSettings: AppSettings = { ...settings, shuffleCards: nextShuffle };
+    setSettings(nextSettings);
+    saveSettings(nextSettings);
+    setCurrentIndex(0);
+    if (nextShuffle) {
+      setShuffleSeed(createShuffleSeed());
+    }
+    resetCardSessionUi();
+    showToastNotification(nextShuffle ? 'Shuffle mode enabled' : 'Ordered mode enabled');
+  };
+
+  const handleReshuffleDeck = (): void => {
+    setShuffleSeed((prev) => (prev + 1) >>> 0);
+    setCurrentIndex(0);
+    resetCardSessionUi();
+    showToastNotification('Deck reshuffled');
+  };
+
+  const handleSettingsSaved = (newSettings: AppSettings): void => {
+    const orderChanged = newSettings.shuffleCards !== settings.shuffleCards;
+    setSettings(newSettings);
+    if (orderChanged) {
+      setCurrentIndex(0);
+      if (newSettings.shuffleCards) {
+        setShuffleSeed(createShuffleSeed());
+      }
+      resetCardSessionUi();
+    }
   };
 
   const handleInsertSnippet = useCallback((snippet: string): void => {
@@ -398,7 +421,7 @@ export const App: React.FC = () => {
     const updated = loadSets();
     setSets(updated);
     handleSelectSetId(newSet.id);
-    setMode('study');
+    setMode('set');
     showToastNotification(`Created study set "${name}"`);
   };
 
@@ -411,17 +434,11 @@ export const App: React.FC = () => {
     setShowHomeCreateSet(false);
   };
 
-  const handleImportStarterDeck = (deckId: string): void => {
-    const existing = sets.find((s) => s.id === deckId);
-    if (existing) {
-      handleSelectSetId(existing.id);
-      return;
-    }
-    const created = importStarterDeck(deckId);
-    if (created) {
+  const handleUpdateSetMeta = (name: string, category: string): void => {
+    const updated = updateSetMetadata(activeSetId, name, category);
+    if (updated) {
       setSets(loadSets());
-      handleSelectSetId(created.id);
-      showToastNotification(`Added starter set "${created.name}"`);
+      showToastNotification(`Updated "${updated.name}"`);
     }
   };
 
@@ -447,6 +464,7 @@ export const App: React.FC = () => {
     const created = createSetWithCards(name, category, cards, glossary);
     setSets(loadSets());
     handleSelectSetId(created.id);
+    setMode('set');
     showToastNotification(`Created "${created.name}" with ${cards.length} cards`);
   };
 
@@ -466,62 +484,15 @@ export const App: React.FC = () => {
     setSets(nextSets);
     if (activeSetId === setId && nextSets[0]) {
       handleSelectSetId(nextSets[0].id);
+      if (mode === 'set') {
+        setMode('home');
+      }
     }
     showToastNotification(`Deleted "${deleted.name}"`, (): void => {
       saveSet(deleted);
       setSets(loadSets());
       handleSelectSetId(deleted.id);
     });
-  };
-
-  const handleSelectDiscipline = (disciplineId: string, deckIds: string[]): void => {
-    const selectedSet = new Set(onboarding.selectedDisciplines);
-    selectedSet.add(disciplineId);
-    const nextOnboarding: OnboardingState = {
-      ...onboarding,
-      selectedDisciplines: Array.from(selectedSet),
-    };
-    setOnboarding(nextOnboarding);
-    saveOnboardingState(nextOnboarding);
-
-    let firstSetName = '';
-    for (const deckId of deckIds) {
-      const existing = sets.find((s): boolean => s.id === deckId);
-      if (existing) {
-        if (!firstSetName) firstSetName = existing.name;
-      } else {
-        const created = importStarterDeck(deckId);
-        if (created && !firstSetName) {
-          firstSetName = created.name;
-        }
-      }
-    }
-
-    const refreshed = loadSets();
-    setSets(refreshed);
-    const targetId = deckIds.find((id): boolean => refreshed.some((s): boolean => s.id === id));
-    if (targetId) {
-      handleSelectSetId(targetId);
-      showToastNotification(`Activated "${firstSetName || targetId}"`);
-    }
-  };
-
-  const handleToggleDisciplineCollapse = (): void => {
-    const next: OnboardingState = { ...onboarding, collapsed: !onboarding.collapsed };
-    setOnboarding(next);
-    saveOnboardingState(next);
-  };
-
-  const handleDismissDisciplinePicker = (): void => {
-    const next: OnboardingState = { ...onboarding, dismissed: true };
-    setOnboarding(next);
-    saveOnboardingState(next);
-  };
-
-  const handleReopenDisciplinePicker = (): void => {
-    const next: OnboardingState = { ...onboarding, dismissed: false, collapsed: false };
-    setOnboarding(next);
-    saveOnboardingState(next);
   };
 
   const handleDeleteCard = (cardId: string): void => {
@@ -606,6 +577,16 @@ export const App: React.FC = () => {
             onClick={() => setMode('home')}
           >
             Home
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-testid="mode-tab-set"
+            aria-selected={mode === 'set'}
+            className={`mode-tab ${mode === 'set' ? 'active' : ''}`}
+            onClick={() => setMode('set')}
+          >
+            Set
           </button>
           <button
             type="button"
@@ -773,16 +754,6 @@ export const App: React.FC = () => {
               </div>
             )}
 
-            <DisciplinePicker
-              existingSetIds={existingSetIds}
-              activeSetId={activeSetId}
-              onboarding={onboarding}
-              onSelectDiscipline={handleSelectDiscipline}
-              onToggleCollapse={handleToggleDisciplineCollapse}
-              onDismiss={handleDismissDisciplinePicker}
-              onReopen={handleReopenDisciplinePicker}
-            />
-
             <div className="home-section">
               <div className="home-section-header">
                 <h2 className="home-section-title">My Study Sets ({filteredHomeSets.length})</h2>
@@ -815,7 +786,14 @@ export const App: React.FC = () => {
                           </div>
                         </div>
 
-                        <h3 className="home-set-title">{set.name}</h3>
+                        <button
+                          type="button"
+                          className="home-set-title-btn"
+                          data-testid={`home-set-card-title-${idx}`}
+                          onClick={() => handleOpenSetInMode(set.id, 'set')}
+                        >
+                          <h3 className="home-set-title">{set.name}</h3>
+                        </button>
 
                         <div className="home-set-progress">
                           <div className="home-progress-track">
@@ -829,14 +807,14 @@ export const App: React.FC = () => {
                           </span>
                         </div>
 
-                        <div className="home-set-actions">
+                        <div className="home-set-actions home-set-actions-3col">
                           <button
                             type="button"
-                            data-testid={`home-set-learn-${idx}`}
+                            data-testid={`home-set-open-${idx}`}
                             className="home-action-primary"
-                            onClick={() => handleOpenSetInMode(set.id, 'learn')}
+                            onClick={() => handleOpenSetInMode(set.id, 'set')}
                           >
-                            Learn
+                            Open Set
                           </button>
                           <button
                             type="button"
@@ -848,25 +826,11 @@ export const App: React.FC = () => {
                           </button>
                           <button
                             type="button"
-                            data-testid={`home-set-glossary-${idx}`}
+                            data-testid={`home-set-learn-${idx}`}
                             className="home-action-btn"
-                            onClick={() => {
-                              handleSelectSetId(set.id);
-                              setShowGlossaryModal(true);
-                            }}
+                            onClick={() => handleOpenSetInMode(set.id, 'learn')}
                           >
-                            Glossary
-                          </button>
-                          <button
-                            type="button"
-                            data-testid={`home-set-pdf-${idx}`}
-                            className="home-action-btn"
-                            onClick={() => {
-                              handleSelectSetId(set.id);
-                              setShowExportStudio(true);
-                            }}
-                          >
-                            PDF Sheet
+                            Learn
                           </button>
                         </div>
                       </article>
@@ -875,47 +839,34 @@ export const App: React.FC = () => {
                 </div>
               )}
             </div>
-
-            <div className="home-section">
-              <div className="home-section-header">
-                <h2 className="home-section-title">Explore Starter Library</h2>
-                <span className="home-section-subtitle">
-                  Curated STEM formula packs - each starts with its own isolated glossary
-                </span>
-              </div>
-
-              <div className="home-starter-grid">
-                {filteredStarterDecks.map((starter, idx) => {
-                  const alreadyAdded = existingSetIds.has(starter.id);
-                  return (
-                    <article key={starter.id} className="home-starter-card">
-                      <div className="home-set-card-top">
-                        <span className="deck-tag">{starter.category}</span>
-                        <span className="home-stat-pill">{starter.cards.length} cards</span>
-                      </div>
-                      <h3 className="home-starter-title">{starter.title}</h3>
-                      <p className="home-starter-desc">{starter.description}</p>
-                      <button
-                        type="button"
-                        data-testid={`home-starter-btn-${idx}`}
-                        className={alreadyAdded ? 'home-action-btn home-starter-cta' : 'home-action-primary home-starter-cta'}
-                        onClick={() => {
-                          if (!alreadyAdded) {
-                            handleImportStarterDeck(starter.id);
-                          } else {
-                            handleSelectSetId(starter.id);
-                          }
-                          setMode('learn');
-                        }}
-                      >
-                        {alreadyAdded ? 'Open & Study' : '+ Add & Study'}
-                      </button>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
           </section>
+        ) : mode === 'set' && activeSet ? (
+          <SetDetailView
+            activeSet={activeSet}
+            stats={computeMasteryStats(fullDeck, progressMap)}
+            canDeleteSet={sets.length > 1}
+            onBack={() => setMode('home')}
+            onStartFlashcards={() => setMode('study')}
+            onStartLearn={() => setMode('learn')}
+            onOpenProgress={() => setMode('analytics')}
+            onAddCard={() => {
+              setEditingCard(undefined);
+              setShowCardCreator(true);
+            }}
+            onEditCard={(card) => {
+              setEditingCard(card);
+              setShowCardCreator(true);
+            }}
+            onDeleteCard={handleDeleteCard}
+            onOpenGlossary={() => setShowGlossaryModal(true)}
+            onOpenExportPdf={() => setShowExportStudio(true)}
+            onOpenImport={() => {
+              setImportInitialText('');
+              setShowImportModal(true);
+            }}
+            onUpdateMeta={handleUpdateSetMeta}
+            onDeleteSet={() => handleDeleteSet(activeSet.id)}
+          />
         ) : (
           <div className="study-workspace">
             {/* Compact Single-Row Study Context Bar */}
@@ -930,10 +881,16 @@ export const App: React.FC = () => {
                   Back to Sets
                 </button>
 
-                <div className="study-set-identity">
+                <button
+                  type="button"
+                  data-testid="study-set-overview-btn"
+                  className="study-set-identity-btn"
+                  onClick={() => setMode('set')}
+                  title="Open Set Page"
+                >
                   <span className="study-set-name">{activeSet?.name || 'Study Set'}</span>
                   <span className="deck-picker-count">{fullDeck.length}</span>
-                </div>
+                </button>
 
                 {categories.length > 1 && (
                   <select
@@ -958,6 +915,27 @@ export const App: React.FC = () => {
               </div>
 
               <div className="study-set-right">
+                <button
+                  type="button"
+                  data-testid="session-order-toggle"
+                  className={`order-mode-pill ${settings.shuffleCards ? 'is-shuffled' : 'is-ordered'}`}
+                  title="Toggle between shuffled and ordered card sequence"
+                  onClick={handleToggleShuffleOrder}
+                >
+                  <span>{settings.shuffleCards ? 'Order: Shuffled' : 'Order: Ordered'}</span>
+                </button>
+
+                {settings.shuffleCards && deck.length > 1 && (
+                  <button
+                    type="button"
+                    data-testid="session-reshuffle-btn"
+                    className="study-tool-btn"
+                    onClick={handleReshuffleDeck}
+                  >
+                    Reshuffle
+                  </button>
+                )}
+
                 <button
                   type="button"
                   data-testid="session-terms-mode-toggle"
@@ -1509,9 +1487,8 @@ export const App: React.FC = () => {
         <SetSelectorModal
           sets={sets}
           activeSetId={activeSetId}
-          onSelectSet={handleSelectSetId}
+          onSelectSet={(id) => handleOpenSetInMode(id, 'set')}
           onCreateSet={handleCreateSet}
-          onImportStarterDeck={handleImportStarterDeck}
           onDeleteSet={handleDeleteSet}
           onOpenImport={(): void => {
             setImportInitialText('');
@@ -1548,7 +1525,7 @@ export const App: React.FC = () => {
       {showSettings && (
         <SettingsModal
           currentSettings={settings}
-          onSave={(newSettings) => setSettings(newSettings)}
+          onSave={handleSettingsSaved}
           onClose={() => setShowSettings(false)}
         />
       )}

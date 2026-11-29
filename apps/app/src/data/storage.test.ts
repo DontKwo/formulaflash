@@ -19,38 +19,35 @@ const fakeLocalStorage = {
 import {
   loadSets,
   saveSet,
+  updateSetMetadata,
   deleteSet,
   addCardsToSet,
   createSetWithCards,
   saveSetGlossary,
-  importStarterDeck,
-  loadOnboardingState,
-  saveOnboardingState,
   CFD_DEFAULT_SET_ID,
 } from './storage';
 
-describe('Storage and Versioned Seeding', () => {
+describe('Storage and CFD-Only Versioned Seeding', () => {
   beforeEach((): void => {
     fakeLocalStorage.clear();
   });
 
-  it('seeds Calculus I-III and Physics: Mechanics & E&M on fresh installs at v4', () => {
+  it('seeds only the CFD: Complete Reference set on fresh installs at v5', () => {
     const sets = loadSets();
-    expect(sets.length).toBe(2);
-    expect(sets[0].id).toBe('starter-calculus');
-    expect(sets[0].name).toBe('Calculus I-III');
-    expect(sets[0].cards.length).toBeGreaterThanOrEqual(24);
-    expect(sets[1].id).toBe('starter-physics');
-    expect(sets[1].name).toBe('Physics: Mechanics & E&M');
-    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('4');
+    expect(sets.length).toBe(1);
+    expect(sets[0].id).toBe(CFD_DEFAULT_SET_ID);
+    expect(sets[0].name).toBe('CFD: Complete Reference');
+    expect(sets[0].cards.length).toBe(1500);
+    expect(sets[0].glossary.k?.name).toBe('TKE / thermal conductivity');
+    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('5');
   });
 
-  it('non-destructively keeps CFD on v3 installs that already have it while preserving user sets', () => {
+  it('migrates v4 installs by stripping removed non-CFD starter sets while preserving custom sets and CFD glossary', () => {
     const userCustomSet = {
       id: 'my-custom-deck',
       name: 'Aerospace Propulsion 101',
       category: 'Aerospace',
-      glossary: {},
+      glossary: { Isp: { symbol: 'I_{sp}', name: 'Specific impulse', definition: 'Thrust per unit propellant weight flow.' } },
       cards: [
         {
           id: 'custom-01',
@@ -63,6 +60,8 @@ describe('Storage and Versioned Seeding', () => {
         },
       ],
     };
+    const oldStarterCalc = { id: 'starter-calculus', name: 'Calculus I-III', category: 'Mathematics', glossary: {}, cards: [] };
+    const oldStarterPhys = { id: 'starter-physics', name: 'Physics: Mechanics & E&M', category: 'Physics', glossary: {}, cards: [] };
     const existingCfd = {
       id: CFD_DEFAULT_SET_ID,
       name: 'CFD: Complete Reference',
@@ -70,11 +69,18 @@ describe('Storage and Versioned Seeding', () => {
       glossary: { customSym: { symbol: 'customSym', name: 'Custom', definition: 'User term' } },
       cards: [],
     };
-    fakeLocalStorage.setItem('formulaflash_sets', JSON.stringify([existingCfd, userCustomSet]));
-    fakeLocalStorage.setItem('formulaflash_seed_version', '3');
+    fakeLocalStorage.setItem(
+      'formulaflash_sets',
+      JSON.stringify([oldStarterCalc, oldStarterPhys, existingCfd, userCustomSet])
+    );
+    fakeLocalStorage.setItem('formulaflash_seed_version', '4');
+    fakeLocalStorage.setItem('formulaflash_onboarding', JSON.stringify({ dismissed: false }));
 
     const sets = loadSets();
+    expect(sets.some((s): boolean => s.id === 'starter-calculus')).toBe(false);
+    expect(sets.some((s): boolean => s.id === 'starter-physics')).toBe(false);
     expect(sets.length).toBe(2);
+
     const foundUserSet = sets.find((s): boolean => s.id === 'my-custom-deck');
     expect(foundUserSet?.cards[0].title).toBe('Thrust Equation');
 
@@ -82,10 +88,11 @@ describe('Storage and Versioned Seeding', () => {
     expect(foundCfd).toBeDefined();
     expect(foundCfd?.cards.length).toBe(1500);
     expect(foundCfd?.glossary.customSym?.name).toBe('Custom');
-    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('4');
+    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('5');
+    expect(fakeLocalStorage.getItem('formulaflash_onboarding')).toBeNull();
   });
 
-  it('upgrades v3 installs without CFD without forcing the 1500-card CFD deck into sets[0]', () => {
+  it('adds CFD set during migration if user previously only had removed starter sets or custom sets', () => {
     const customSet = {
       id: 'user-only-set',
       name: 'Linear Systems',
@@ -103,56 +110,51 @@ describe('Storage and Versioned Seeding', () => {
         },
       ],
     };
-    fakeLocalStorage.setItem('formulaflash_sets', JSON.stringify([customSet]));
-    fakeLocalStorage.setItem('formulaflash_seed_version', '3');
+    const oldChem = { id: 'starter-chemistry', name: 'General Chemistry', category: 'Chemistry', glossary: {}, cards: [] };
+    fakeLocalStorage.setItem('formulaflash_sets', JSON.stringify([oldChem, customSet]));
+    fakeLocalStorage.setItem('formulaflash_seed_version', '4');
 
     const sets = loadSets();
-    expect(sets.length).toBe(1);
-    expect(sets[0].id).toBe('user-only-set');
-    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('4');
+    expect(sets.length).toBe(2);
+    expect(sets[0].id).toBe(CFD_DEFAULT_SET_ID);
+    expect(sets[1].id).toBe('user-only-set');
+    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('5');
   });
 
-  it('imports starter decks by both key and id and copies metadata, tags, alternates, checker, and glossary', () => {
+  it('updates set title and category via updateSetMetadata', () => {
     loadSets();
-    const algById = importStarterDeck('starter-algebra');
-    expect(algById).not.toBeNull();
-    expect(algById?.id).toBe('starter-algebra');
-    expect(algById?.cards[0].tags).toContain('quadratics');
-    expect(algById?.cards[0].alternates?.length).toBeGreaterThan(0);
-
-    const chemById = importStarterDeck('starter-chemistry');
-    expect(chemById).not.toBeNull();
-    const textCard = chemById?.cards.find((c): boolean => c.checker === 'text');
-    expect(textCard).toBeDefined();
-
-    const cfdById = importStarterDeck(CFD_DEFAULT_SET_ID);
-    expect(cfdById).not.toBeNull();
-    expect(cfdById?.cards.length).toBe(1500);
-    expect(cfdById?.glossary.k?.name).toBe('TKE / thermal conductivity');
+    const created = createSetWithCards('Draft Deck', 'Draft Cat', []);
+    const updated = updateSetMetadata(created.id, 'Hypersonic Flow', 'Aerodynamics');
+    expect(updated).not.toBeNull();
+    expect(updated?.name).toBe('Hypersonic Flow');
+    expect(updated?.category).toBe('Aerodynamics');
+    expect(loadSets().find((s): boolean => s.id === created.id)?.name).toBe('Hypersonic Flow');
+    expect(updateSetMetadata(created.id, '   ', 'Cat')).toBeNull();
+    expect(updateSetMetadata('nonexistent', 'Title', 'Cat')).toBeNull();
   });
 
   it('supports batched addCardsToSet and createSetWithCards without looping', () => {
     loadSets();
-    const created = createSetWithCards('Organic Batch', 'Chemistry', [
+    const created = createSetWithCards('Propulsion Batch', 'Aerospace', [
       {
         id: 'b1',
-        category: 'Organic',
-        title: 'Alkene',
-        prompt: 'C=C hybridization',
-        latexAnswer: 'sp2',
-        hint: '',
-        explanation: '',
-        checker: 'text',
-      },
-      {
-        id: 'b2',
-        category: 'Organic',
-        title: 'Huckel',
-        prompt: 'Aromatic pi count',
-        latexAnswer: '4n + 2',
+        category: 'Nozzles',
+        title: 'Choked Mass Flow',
+        prompt: 'Choked flow condition',
+        latexAnswer: 'Ma = 1',
         hint: '',
         explanation: '',
         checker: 'math',
+      },
+      {
+        id: 'b2',
+        category: 'Nozzles',
+        title: 'Rayleigh Pitot',
+        prompt: 'Supersonic total pressure loss regime',
+        latexAnswer: 'normal shock wave',
+        hint: '',
+        explanation: '',
+        checker: 'text',
       },
     ]);
     expect(created.cards.length).toBe(2);
@@ -160,43 +162,40 @@ describe('Storage and Versioned Seeding', () => {
     const updated = addCardsToSet(created.id, [
       {
         id: 'b2',
-        category: 'Organic',
-        title: 'Huckel Updated',
-        prompt: 'Aromatic pi count',
-        latexAnswer: '4n + 2',
-        hint: 'n >= 0',
-        explanation: '',
-        checker: 'math',
-      },
-      {
-        id: 'b3',
-        category: 'Organic',
-        title: 'Aldehyde',
-        prompt: 'R-CHO group',
-        latexAnswer: 'Aldehyde',
-        hint: '',
+        category: 'Nozzles',
+        title: 'Rayleigh Pitot Updated',
+        prompt: 'Supersonic total pressure loss regime',
+        latexAnswer: 'normal shock wave',
+        hint: 'Check upstream Mach number',
         explanation: '',
         checker: 'text',
       },
+      {
+        id: 'b3',
+        category: 'Nozzles',
+        title: 'Area-Mach',
+        prompt: 'Isentropic area ratio',
+        latexAnswer: 'A / A^*',
+        hint: '',
+        explanation: '',
+        checker: 'math',
+      },
     ]);
     expect(updated?.cards.length).toBe(3);
-    expect(updated?.cards.find((c): boolean => c.id === 'b2')?.title).toBe('Huckel Updated');
+    expect(updated?.cards.find((c): boolean => c.id === 'b2')?.title).toBe('Rayleigh Pitot Updated');
   });
 
   it('allows deleting non-last sets cleanly while protecting the final set', () => {
     loadSets();
-    importStarterDeck(CFD_DEFAULT_SET_ID);
-    expect(loadSets().length).toBe(3);
-
-    deleteSet(CFD_DEFAULT_SET_ID);
-    expect(loadSets().some((s): boolean => s.id === CFD_DEFAULT_SET_ID)).toBe(false);
+    const extra = createSetWithCards('Extra Set', 'General', []);
     expect(loadSets().length).toBe(2);
 
-    deleteSet('starter-physics');
+    deleteSet(extra.id);
+    expect(loadSets().some((s): boolean => s.id === extra.id)).toBe(false);
     expect(loadSets().length).toBe(1);
 
     // Deleting the last remaining set is prevented cleanly.
-    deleteSet('starter-calculus');
+    deleteSet(CFD_DEFAULT_SET_ID);
     expect(loadSets().length).toBe(1);
   });
 
@@ -209,36 +208,15 @@ describe('Storage and Versioned Seeding', () => {
       cards: [],
       glossary: {},
     });
-    const imported = importStarterDeck('algebra');
-    expect(imported).not.toBeNull();
-    expect(imported?.glossary).toEqual({});
 
     saveSetGlossary('deck-a', {
       k: { symbol: 'k', name: 'Spring constant', definition: 'Hooke stiffness.', units: 'N/m' },
     });
-    const cfd = importStarterDeck(CFD_DEFAULT_SET_ID);
-    expect(cfd?.glossary.k?.name).toBe('TKE / thermal conductivity');
 
     const setsAfter = loadSets();
     const deckA = setsAfter.find((s): boolean => s.id === 'deck-a');
-    const deckB = setsAfter.find((s): boolean => s.id === 'starter-algebra');
+    const cfd = setsAfter.find((s): boolean => s.id === CFD_DEFAULT_SET_ID);
     expect(deckA?.glossary.k?.name).toBe('Spring constant');
-    expect(deckB?.glossary.k).toBeUndefined();
-  });
-
-  it('persists onboarding discipline state under formulaflash_onboarding', () => {
-    const initial = loadOnboardingState();
-    expect(initial.dismissed).toBe(false);
-    saveOnboardingState({
-      selectedDisciplines: ['calculus', 'chemistry'],
-      dismissed: true,
-      collapsed: true,
-    });
-    const reloaded = loadOnboardingState();
-    expect(reloaded).toEqual({
-      selectedDisciplines: ['calculus', 'chemistry'],
-      dismissed: true,
-      collapsed: true,
-    });
+    expect(cfd?.glossary.k?.name).toBe('TKE / thermal conductivity');
   });
 });

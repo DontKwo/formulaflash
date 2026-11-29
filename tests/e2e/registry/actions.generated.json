@@ -2198,114 +2198,6 @@
     "expectedEffect": "Opens Quizlet/Anki/flashset import modal"
   },
   {
-    "screen": "home",
-    "testId": "discipline-picker-card",
-    "role": "region",
-    "label": "STEM Discipline Quick Picker",
-    "preconditions": "Home library dashboard active and picker not dismissed",
-    "inputs": [],
-    "expectedEffect": "Displays inline collapsible STEM subject chips"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-picker-toggle-btn",
-    "role": "button",
-    "label": "Collapse / Expand",
-    "preconditions": "Discipline picker card visible on Home",
-    "inputs": [],
-    "expectedEffect": "Toggles discipline chips visibility and persists state"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-picker-dismiss-btn",
-    "role": "button",
-    "label": "Dismiss",
-    "preconditions": "Discipline picker card visible on Home",
-    "inputs": [],
-    "expectedEffect": "Hides discipline picker card and persists dismissal"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-picker-reopen-btn",
-    "role": "button",
-    "label": "Choose STEM Disciplines",
-    "preconditions": "Discipline picker dismissed on Home",
-    "inputs": [],
-    "expectedEffect": "Reopens inline discipline picker card"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-chip-calculus",
-    "role": "button",
-    "label": "Calculus",
-    "preconditions": "Discipline picker expanded on Home",
-    "inputs": [],
-    "expectedEffect": "Adds or activates Calculus starter deck"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-chip-physics",
-    "role": "button",
-    "label": "Physics",
-    "preconditions": "Discipline picker expanded on Home",
-    "inputs": [],
-    "expectedEffect": "Adds or activates Physics starter deck"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-chip-linear-algebra",
-    "role": "button",
-    "label": "Linear Algebra",
-    "preconditions": "Discipline picker expanded on Home",
-    "inputs": [],
-    "expectedEffect": "Adds or activates Linear Algebra starter deck"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-chip-differential-equations",
-    "role": "button",
-    "label": "Differential Equations",
-    "preconditions": "Discipline picker expanded on Home",
-    "inputs": [],
-    "expectedEffect": "Adds or activates Differential Equations starter deck"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-chip-thermodynamics",
-    "role": "button",
-    "label": "Thermodynamics",
-    "preconditions": "Discipline picker expanded on Home",
-    "inputs": [],
-    "expectedEffect": "Adds or activates Thermodynamics starter deck"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-chip-chemistry",
-    "role": "button",
-    "label": "Chemistry",
-    "preconditions": "Discipline picker expanded on Home",
-    "inputs": [],
-    "expectedEffect": "Adds or activates Chemistry starter deck"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-chip-cfd",
-    "role": "button",
-    "label": "Fluid Dynamics / CFD",
-    "preconditions": "Discipline picker expanded on Home",
-    "inputs": [],
-    "expectedEffect": "Adds or activates CFD Complete Reference deck"
-  },
-  {
-    "screen": "home",
-    "testId": "discipline-chip-algebra-trig",
-    "role": "button",
-    "label": "Algebra & Trig",
-    "preconditions": "Discipline picker expanded on Home",
-    "inputs": [],
-    "expectedEffect": "Adds or activates Algebra and Trigonometry starter decks"
-  },
-  {
     "screen": "creator",
     "testId": "creator-checker-select",
     "role": "combobox",
@@ -2523,5 +2415,256 @@
     "preconditions": "ImportDeckModal with valid parsed cards",
     "inputs": [],
     "expectedEffect": "Creates set or appends cards in a single batch save"
+  },
+  {
+    "screen": "nav",
+    "testId": "mode-tab-set",
+    "role": "tab",
+    "label": "Set",
+    "preconditions": "Active set selected",
+    "inputs": [],
+    "expectedEffect": "Opens the active set Quizlet-style overview page"
+  },
+  {
+    "screen": "study",
+    "testId": "study-set-overview-btn",
+    "role": "button",
+    "label": "Set Overview",
+    "preconditions": "Inside Flashcards, Learn, or Progress workspace",
+    "inputs": [],
+    "expectedEffect": "Navigates to the active set detail page"
+  },
+  {
+    "screen": "study",
+    "testId": "session-order-toggle",
+    "role": "button",
+    "label": "Order Mode",
+    "preconditions": "Inside Flashcards or Learn workspace",
+    "inputs": [],
+    "expectedEffect": "Toggles between Shuffled and Ordered card sequence and persists setting"
+  },
+  {
+    "screen": "study",
+    "testId": "session-reshuffle-btn",
+    "role": "button",
+    "label": "Reshuffle",
+    "preconditions": "Inside Flashcards or Learn workspace with shuffle enabled",
+    "inputs": [],
+    "expectedEffect": "Generates a new shuffled card order and restarts at card 1"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-back-btn",
+    "role": "button",
+    "label": "Back to Sets",
+    "preconditions": "Set detail page active",
+    "inputs": [],
+    "expectedEffect": "Returns to Home sets dashboard"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-edit-meta-btn",
+    "role": "button",
+    "label": "Edit Set Info",
+    "preconditions": "Set detail page active",
+    "inputs": [],
+    "expectedEffect": "Reveals inline set title and category inputs"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-meta-name-input",
+    "role": "textbox",
+    "label": "Set Title",
+    "preconditions": "Set metadata inline editor open",
+    "inputs": [
+      "Aerodynamics Midterm"
+    ],
+    "expectedEffect": "Updates edited set title input"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-meta-category-input",
+    "role": "textbox",
+    "label": "Subject / Category",
+    "preconditions": "Set metadata inline editor open",
+    "inputs": [
+      "Aerospace"
+    ],
+    "expectedEffect": "Updates edited set category input"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-meta-cancel-btn",
+    "role": "button",
+    "label": "Cancel",
+    "preconditions": "Set metadata inline editor open",
+    "inputs": [],
+    "expectedEffect": "Discards metadata edits and closes editor"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-meta-save-btn",
+    "role": "button",
+    "label": "Save Changes",
+    "preconditions": "Set metadata inline editor open with non-empty title",
+    "inputs": [],
+    "expectedEffect": "Saves updated set title and category to storage"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-flashcards-btn",
+    "role": "button",
+    "label": "Flashcards",
+    "preconditions": "Set detail page active",
+    "inputs": [],
+    "expectedEffect": "Starts Flashcards mode for this set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-learn-btn",
+    "role": "button",
+    "label": "Learn",
+    "preconditions": "Set detail page active",
+    "inputs": [],
+    "expectedEffect": "Starts adaptive Learn mode for this set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-progress-btn",
+    "role": "button",
+    "label": "Progress",
+    "preconditions": "Set detail page active",
+    "inputs": [],
+    "expectedEffect": "Opens mastery analytics view for this set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-add-card-btn",
+    "role": "button",
+    "label": "+ Add Card",
+    "preconditions": "Set detail page active",
+    "inputs": [],
+    "expectedEffect": "Opens CardCreatorModal to add a card to this set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-glossary-btn",
+    "role": "button",
+    "label": "Glossary",
+    "preconditions": "Set detail page active",
+    "inputs": [],
+    "expectedEffect": "Opens isolated symbol glossary modal for this set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-export-pdf-btn",
+    "role": "button",
+    "label": "Export PDF",
+    "preconditions": "Set detail page active",
+    "inputs": [],
+    "expectedEffect": "Opens PDF Cheat Sheet Export Studio for this set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-import-btn",
+    "role": "button",
+    "label": "Import Cards",
+    "preconditions": "Set detail page active",
+    "inputs": [],
+    "expectedEffect": "Opens ImportDeckModal targeting this set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-delete-btn",
+    "role": "button",
+    "label": "Delete Set",
+    "preconditions": "Set detail page active and multiple sets exist",
+    "inputs": [],
+    "expectedEffect": "Reveals inline set deletion confirmation"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-delete-cancel-btn",
+    "role": "button",
+    "label": "Cancel",
+    "preconditions": "Set deletion confirmation open",
+    "inputs": [],
+    "expectedEffect": "Cancels set deletion"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-delete-confirm-btn",
+    "role": "button",
+    "label": "Confirm Delete",
+    "preconditions": "Set deletion confirmation open",
+    "inputs": [],
+    "expectedEffect": "Deletes the set with undo toast and returns Home"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-card-search",
+    "role": "searchbox",
+    "label": "Search cards in set",
+    "preconditions": "Set detail page active",
+    "inputs": [
+      "Reynolds"
+    ],
+    "expectedEffect": "Filters displayed set cards by title, prompt, answer, or category"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-category-filter",
+    "role": "combobox",
+    "label": "Filter cards by topic",
+    "preconditions": "Set detail page active with multiple card categories",
+    "inputs": [
+      "all"
+    ],
+    "expectedEffect": "Filters set cards to chosen category"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-empty-add-btn",
+    "role": "button",
+    "label": "+ Add First Card",
+    "preconditions": "Empty custom set detail page active",
+    "inputs": [],
+    "expectedEffect": "Opens CardCreatorModal to create first card"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-page-prev",
+    "role": "button",
+    "label": "Previous Page",
+    "preconditions": "Set detail page with multiple card pages",
+    "inputs": [],
+    "expectedEffect": "Navigates to previous 50-card page"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-page-next",
+    "role": "button",
+    "label": "Next Page",
+    "preconditions": "Set detail page with > 50 cards",
+    "inputs": [],
+    "expectedEffect": "Navigates to next 50-card page"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings-order-shuffled-btn",
+    "role": "button",
+    "label": "Shuffled (Default)",
+    "preconditions": "SettingsModal open",
+    "inputs": [],
+    "expectedEffect": "Enables default shuffled study card ordering"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings-order-ordered-btn",
+    "role": "button",
+    "label": "Ordered",
+    "preconditions": "SettingsModal open",
+    "inputs": [],
+    "expectedEffect": "Switches study card ordering back to sequential deck order"
   }
 ]

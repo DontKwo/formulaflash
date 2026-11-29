@@ -42,8 +42,8 @@ Browse release notes on [All Releases](https://github.com/DontKwo/formulaflash/r
 
 1. **Download FormulaFlash** from the table above for your computer or Android phone.
 2. **Open the app** following [Desktop Installation Guide](docs/INSTALLATION.md) or [Android APK Installation Guide](docs/APK_INSTALLATION.md) if prompted by your device.
-3. **Select a starter formula deck** or tap **Add Card** to build your own equation, numeric, or text cards.
-4. **Practice in Learn or Cards mode** using the built-in math keyboard, and export backups or PDF cheat sheets anytime.
+3. **Open the CFD: Complete Reference set** or create your own set to access its dedicated Set page with Flashcards, Learn, Progress, card editing, Glossary, and PDF tools.
+4. **Practice in Learn or Flashcards mode** (shuffled by default; switch to Ordered in Settings or the study bar), using the built-in math keyboard, and export backups or PDF cheat sheets anytime.
 
 ---
 

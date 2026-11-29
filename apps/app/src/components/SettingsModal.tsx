@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 export type TermDefinitionsSetting = 'off' | 'on-request' | 'after-answer' | 'hint-before-answer';
 
 export interface AppSettings {
+  shuffleCards: boolean;
   accentsMatter: boolean;
   greekVariantsEqual: boolean;
   allowSideSwap: boolean;
@@ -11,6 +12,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  shuffleCards: true,
   accentsMatter: true,
   greekVariantsEqual: true,
   allowSideSwap: true,
@@ -66,10 +68,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  const handleToggle = (key: keyof Omit<AppSettings, 'theme' | 'termDefinitionsMode'>): void => {
+  const handleToggle = (key: keyof Omit<AppSettings, 'theme' | 'termDefinitionsMode' | 'shuffleCards'>): void => {
     const nextSettings: AppSettings = {
       ...settings,
       [key]: !settings[key],
+    };
+    setSettings(nextSettings);
+    saveSettings(nextSettings);
+    onSave(nextSettings);
+  };
+
+  const handleStudyOrderChange = (shuffleCards: boolean): void => {
+    const nextSettings: AppSettings = {
+      ...settings,
+      shuffleCards,
     };
     setSettings(nextSettings);
     saveSettings(nextSettings);
@@ -129,6 +141,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
           >
             ×
           </button>
+        </div>
+
+        <div className="settings-section">
+          <span className="settings-section-title">Study Order</span>
+          <div className="settings-group">
+            <div className="settings-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+              <div className="settings-label-group">
+                <span className="settings-label">Card Presentation Order</span>
+                <span className="settings-desc">
+                  Shuffle randomizes card order every study session by default; switch to Ordered to step sequentially.
+                </span>
+              </div>
+              <div className="segmented-control" role="group" aria-label="Card Presentation Order" style={{ width: '100%' }}>
+                <button
+                  type="button"
+                  data-testid="settings-order-shuffled-btn"
+                  className={`segmented-btn ${settings.shuffleCards ? 'active' : ''}`}
+                  onClick={() => handleStudyOrderChange(true)}
+                  aria-pressed={settings.shuffleCards}
+                >
+                  Shuffled (Default)
+                </button>
+                <button
+                  type="button"
+                  data-testid="settings-order-ordered-btn"
+                  className={`segmented-btn ${!settings.shuffleCards ? 'active' : ''}`}
+                  onClick={() => handleStudyOrderChange(false)}
+                  aria-pressed={!settings.shuffleCards}
+                >
+                  Ordered
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="settings-section">

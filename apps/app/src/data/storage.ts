@@ -1,12 +1,6 @@
 import { loadCfdCompleteDeck } from './cfd-loader';
 import { CFD_GLOSSARY, type FlashcardItem } from './sample-deck';
-import {
-  CALCULUS_DECK,
-  PHYSICS_DECK,
-  STARTER_DECKS,
-  type StarterDeck,
-  type TermDefinition,
-} from '@formulaflash/core';
+import type { TermDefinition } from '@formulaflash/core';
 
 export interface FlashcardSet {
   id: string;
@@ -18,61 +12,23 @@ export interface FlashcardSet {
   isDefault?: boolean;
 }
 
-export interface OnboardingState {
-  selectedDisciplines: string[];
-  dismissed: boolean;
-  collapsed: boolean;
-}
-
 const STORAGE_KEY_SETS = 'formulaflash_sets';
 const STORAGE_KEY_SEED_VERSION = 'formulaflash_seed_version';
 const STORAGE_KEY_ONBOARDING = 'formulaflash_onboarding';
-const CURRENT_SEED_VERSION = 4;
+const CURRENT_SEED_VERSION = 5;
 
 export const CFD_DEFAULT_SET_ID = 'cfd-complete-reference';
 
-const DEFAULT_ONBOARDING_STATE: OnboardingState = {
-  selectedDisciplines: ['calculus', 'physics'],
-  dismissed: false,
-  collapsed: false,
-};
-
-function findStarterDeck(deckId: string): StarterDeck | undefined {
-  return STARTER_DECKS[deckId] ?? Object.values(STARTER_DECKS).find((d: StarterDeck): boolean => d.id === deckId);
-}
-
-function mapStarterDeckToSet(deck: StarterDeck): FlashcardSet {
-  const glossary = deck.glossary
-    ? structuredClone(deck.glossary)
-    : deck.id === CFD_DEFAULT_SET_ID
-    ? structuredClone(CFD_GLOSSARY)
-    : {};
-
-  return {
-    id: deck.id,
-    name: deck.title,
-    category: deck.category,
-    discipline: deck.discipline,
-    cards: deck.cards.map((c): FlashcardItem => ({
-      id: c.id,
-      category: c.category,
-      title: c.title,
-      prompt: c.prompt,
-      shortPrompt: c.shortPrompt,
-      latexAnswer: c.latexAnswer,
-      hint: c.hint ?? '',
-      cheatSheetNote: c.cheatSheetNote,
-      explanation: c.explanation,
-      terms: c.terms,
-      tags: c.tags ? [...c.tags] : undefined,
-      alternates: c.alternates ? [...c.alternates] : undefined,
-      checker: c.checker,
-      discipline: c.discipline ?? deck.discipline,
-    })),
-    glossary,
-    isDefault: true,
-  };
-}
+const REMOVED_STARTER_IDS = new Set<string>([
+  'starter-algebra',
+  'starter-trigonometry',
+  'starter-calculus',
+  'starter-linear-algebra',
+  'starter-differential-equations',
+  'starter-physics',
+  'starter-thermodynamics',
+  'starter-chemistry',
+]);
 
 export function createCfdDefaultSet(): FlashcardSet {
   return {
@@ -109,26 +65,33 @@ export function loadSets(): FlashcardSet[] {
   let sets = [...rawSets];
 
   if (sets.length === 0) {
-    sets = [mapStarterDeckToSet(CALCULUS_DECK), mapStarterDeckToSet(PHYSICS_DECK)];
+    sets = [createCfdDefaultSet()];
     localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
     localStorage.setItem(STORAGE_KEY_SEED_VERSION, CURRENT_SEED_VERSION.toString());
+    localStorage.removeItem(STORAGE_KEY_ONBOARDING);
     return sets;
   }
 
-  const cfdIdx = sets.findIndex((s): boolean => s.id === CFD_DEFAULT_SET_ID);
-  if (cfdIdx >= 0 && seedVersion < CURRENT_SEED_VERSION) {
-    // Refresh built-in CFD cards and glossary while preserving user glossary additions.
-    const refreshedCfd = createCfdDefaultSet();
-    sets[cfdIdx] = {
-      ...sets[cfdIdx],
-      cards: refreshedCfd.cards,
-      glossary: { ...refreshedCfd.glossary, ...(sets[cfdIdx].glossary || {}) },
-    };
-    localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
-  }
-
   if (seedVersion < CURRENT_SEED_VERSION) {
+    sets = sets.filter((s): boolean => !REMOVED_STARTER_IDS.has(s.id));
+
+    const cfdIdx = sets.findIndex((s): boolean => s.id === CFD_DEFAULT_SET_ID);
+    const refreshedCfd = createCfdDefaultSet();
+    if (cfdIdx >= 0) {
+      // Refresh built-in CFD cards while preserving custom glossary additions.
+      sets[cfdIdx] = {
+        ...sets[cfdIdx],
+        cards: refreshedCfd.cards,
+        glossary: { ...refreshedCfd.glossary, ...(sets[cfdIdx].glossary || {}) },
+        isDefault: true,
+      };
+    } else {
+      sets.unshift(refreshedCfd);
+    }
+
+    localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
     localStorage.setItem(STORAGE_KEY_SEED_VERSION, CURRENT_SEED_VERSION.toString());
+    localStorage.removeItem(STORAGE_KEY_ONBOARDING);
   }
 
   return sets;
@@ -147,6 +110,22 @@ export function saveSet(set: FlashcardSet): void {
     sets.push(normalizedSet);
   }
   localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+}
+
+export function updateSetMetadata(setId: string, name: string, category: string): FlashcardSet | null {
+  const trimmedName = name.trim();
+  if (!trimmedName) return null;
+  const sets = loadSets();
+  const idx = sets.findIndex((s): boolean => s.id === setId);
+  if (idx < 0) return null;
+  const updated: FlashcardSet = {
+    ...sets[idx],
+    name: trimmedName,
+    category: category.trim() || 'General',
+  };
+  sets[idx] = updated;
+  localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+  return updated;
 }
 
 export function deleteSet(setId: string): void {
@@ -234,37 +213,4 @@ export function saveSetGlossary(setId: string, glossary: Record<string, TermDefi
     sets[setIndex].glossary = { ...glossary };
     localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
   }
-}
-
-export function importStarterDeck(deckId: string): FlashcardSet | null {
-  const deck = findStarterDeck(deckId);
-  if (!deck) return null;
-  const set = mapStarterDeckToSet(deck);
-  saveSet(set);
-  return set;
-}
-
-export function getAvailableStarterDecks(): StarterDeck[] {
-  return Object.values(STARTER_DECKS);
-}
-
-export function loadOnboardingState(): OnboardingState {
-  const raw = localStorage.getItem(STORAGE_KEY_ONBOARDING);
-  if (!raw) return { ...DEFAULT_ONBOARDING_STATE };
-  try {
-    const parsed = JSON.parse(raw) as Partial<OnboardingState>;
-    return {
-      selectedDisciplines: Array.isArray(parsed.selectedDisciplines)
-        ? parsed.selectedDisciplines.filter((x): x is string => typeof x === 'string')
-        : [...DEFAULT_ONBOARDING_STATE.selectedDisciplines],
-      dismissed: Boolean(parsed.dismissed),
-      collapsed: Boolean(parsed.collapsed),
-    };
-  } catch {
-    return { ...DEFAULT_ONBOARDING_STATE };
-  }
-}
-
-export function saveOnboardingState(state: OnboardingState): void {
-  localStorage.setItem(STORAGE_KEY_ONBOARDING, JSON.stringify(state));
 }

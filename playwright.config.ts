@@ -1,4 +1,8 @@
-import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { chromium, defineConfig, devices } from '@playwright/test';
+
+const localChannel =
+  !process.env.CI && !existsSync(chromium.executablePath()) ? 'chrome' : undefined;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -22,11 +26,17 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop-chrome',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        ...(localChannel ? { channel: localChannel } : {}),
+      },
     },
     {
       name: 'mobile-chrome',
-      use: { ...devices['Pixel 5'] },
+      use: {
+        ...devices['Pixel 5'],
+        ...(localChannel ? { channel: localChannel } : {}),
+      },
     },
   ],
   webServer: {

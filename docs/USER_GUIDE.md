@@ -2,20 +2,36 @@
 
 Welcome to the Formula Flash user guide! This document will walk you through how to create flashcard sets, use the math input features, study effectively, and manage your data.
 
-## 1. Creating and Managing Sets
+## 1. Study Sets and Set Overview Page
+
+Formula Flash includes the built-in **CFD: Complete Reference** set ready to open immediately, and lets you create or import unlimited custom sets.
+
+### Opening a Set Page
+Click any study set on **Home** (or choose **Open Set** / **All Sets**) to open that set's dedicated Quizlet-style page:
+- View mastery progress, card counts, and isolated glossary term count.
+- Launch **Flashcards**, **Learn**, **Progress**, **Glossary**, **Export PDF**, or **Import Cards** directly.
+- Click **Edit Set Info** to rename the set or update its subject category, or **Delete Set** when multiple sets exist.
+- Search, filter by topic, paginate, edit, or delete individual cards inside **Cards in this Set**.
 
 ### Creating a New Set
 1. On the home screen, click **+ Create New Set**.
-2. Give your set a descriptive title (e.g., "Calculus 101" or "Physics Kinematics").
-3. You will be taken to the set editor where you can begin adding cards.
+2. Give your set a descriptive title (e.g., "Compressible Flow" or "Navier-Stokes Midterm").
+3. The app opens your new Set page where you can click **+ Add Card** or **Import Cards**.
 
 ### Adding Cards
-1. Inside the set editor, click **Add Card**.
+1. Inside the Set page or top bar, click **+ Add Card**.
 2. **Front:** Type the question or prompt. You can insert inline math by wrapping it in standard LaTeX delimiters or by focusing a math field.
 3. **Back (Answer):** Enter the expected answer. For math formulas, use the dedicated math field.
-4. **Card Types:** You can select different card types (e.g., Text, Math, Cloze) from the card settings if needed.
+4. **Card Types:** Select Math, Text, Numeric, or Cloze card types as needed.
 
-## 2. Using LaTeX Math
+## 2. Study Order (Shuffle Default & Ordered Mode)
+
+By default, Flashcards and Learn sessions shuffle cards automatically so you practice direct formula recall independently of list position.
+
+- Open **Settings** -> **Study Order** to switch between **Shuffled (Default)** and **Ordered**.
+- You can also click the **Order: Shuffled / Order: Ordered** toggle (or **Reshuffle**) directly in the study workspace toolbar.
+
+## 3. Using LaTeX Math
 
 Formula Flash has deep integration with MathLive and KaTeX to render and input mathematical formulas.
 
@@ -33,7 +49,7 @@ If you are comfortable with LaTeX, you can type it directly into a math field. F
 
 The app's algebraic engine will evaluate the math you enter. This means that if the answer is $x + y$, the engine will correctly mark $y + x$ as correct!
 
-## 3. Study Modes
+## 4. Study Modes
 
 Formula Flash offers multiple ways to review your cards.
 
@@ -50,7 +66,7 @@ The adaptive learn mode tracks your progress and tests you interactively.
 - The computer algebra system checks your answer for true mathematical equivalence.
 - Cards you get wrong will be shown more frequently until you master them.
 
-## 4. Export & Import
+## 5. Export & Import
 
 You can easily share your sets with friends or backup your data.
 
