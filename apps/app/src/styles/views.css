@@ -35,7 +35,9 @@
 
 .home-search-input {
   height: 44px;
-  min-width: 220px;
+  width: 220px;
+  min-width: 0;
+  max-width: 100%;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
@@ -337,6 +339,8 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .set-detail-header {
@@ -465,7 +469,7 @@
 /* Quizlet 4-Tile Mode Strip */
 .set-mode-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -481,6 +485,8 @@
   gap: 14px;
   text-align: left;
   cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
   min-height: 74px;
   transition: transform 0.14s ease, box-shadow 0.14s ease, border-bottom-color 0.14s ease;
 }
@@ -554,6 +560,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   width: 100%;
   gap: 12px;
 }
@@ -629,6 +636,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .set-cards-header {
@@ -644,10 +653,15 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .deck-category-select {
   height: 44px;
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
@@ -661,6 +675,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .set-card-row {
@@ -700,12 +716,17 @@
   font-size: 15px;
   font-weight: 700;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .set-card-prompt {
   font-size: 14px;
   color: var(--text-secondary);
   line-height: 1.45;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .set-card-answer {
@@ -1484,41 +1505,64 @@
 
 @media (max-width: 900px) {
   .set-mode-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .home-overview-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .analytics-stat-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 767px) {
   .home-create-fields {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .home-sets-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .home-set-actions {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .home-action-primary {
     grid-column: span 2;
   }
 
+  .home-search-input {
+    width: 100%;
+  }
+
   .set-detail-title {
     font-size: 24px;
   }
 
+  .set-mode-tile {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .set-preview-controls {
+    gap: 8px;
+  }
+
+  .set-cards-filters {
+    width: 100%;
+  }
+
+  .deck-category-select {
+    width: 100%;
+  }
+
   .set-card-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+    min-width: 0;
     gap: 10px;
     padding: 14px;
   }
@@ -1529,8 +1573,13 @@
     min-height: 1px;
   }
 
+  .knowt-stage-pill {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .mc-options-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .flashcard-face {
