@@ -55,7 +55,11 @@ def capture_screenshots(out_dir: Path, dist_dir: Path) -> None:
             page.wait_for_timeout(800)
             page.screenshot(path=str(out_resolved / "01_main.png"), full_page=False)
 
-            page.click('[data-testid="mode-tab-study"]')
+            if page.locator('[data-testid="home-set-study-0"]').is_visible():
+                page.click('[data-testid="home-set-study-0"]')
+            else:
+                page.click('[data-testid="mode-tab-study"]')
+            page.wait_for_selector('[data-testid="study-flip-btn"]', timeout=15000)
             page.wait_for_timeout(600)
             page.click('[data-testid="study-flip-btn"]')
             page.wait_for_timeout(800)
