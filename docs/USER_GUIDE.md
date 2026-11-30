@@ -7,11 +7,17 @@ Welcome to the Formula Flash user guide! This document will walk you through how
 Formula Flash includes the built-in **CFD: Complete Reference** set ready to open immediately, and lets you create or import unlimited custom sets.
 
 ### Opening a Set Page
-Click any study set on **Home** (or choose **Open Set** / **All Sets**) to open that set's dedicated Quizlet-style page:
-- View mastery progress, card counts, and isolated glossary term count.
-- Launch **Flashcards**, **Learn**, **Progress**, **Glossary**, **Export PDF**, or **Import Cards** directly.
-- Click **Edit Set Info** to rename the set or update its subject category, or **Delete Set** when multiple sets exist.
-- Search, filter by topic, paginate, edit, or delete individual cards inside **Cards in this Set**.
+Click any study set on **Home** (or choose **All Sets** in the sidebar) to open that set's dedicated Set Overview page:
+- View mastery readiness, term counts, and isolated glossary symbol count.
+- Launch **Flashcards**, **Learn**, **Write Recall**, or **Progress** directly from the mode cards.
+- Practice inside the embedded **Flashcard Preview** carousel (flip, star, step through cards, or expand full screen).
+- Filter terms by mastery stage (**New**, **Still learning**, **Almost done**, **Mastered**, or **Starred**) using the filter pills.
+- Click **Edit Info** to rename the set or update its subject category, or **Delete** when multiple sets exist.
+- Search, filter by topic, star, paginate, edit, or delete individual cards inside **Terms in this Set**.
+
+### Theme & Navigation
+- Use the collapsible left sidebar on desktop (or the bottom navigation bar on mobile) to switch between **Home**, **Set Overview**, **Flashcards**, **Learn**, and **Progress**.
+- Toggle between the default **Light Mode** and dark navy **Dark Mode** directly from the sidebar footer or inside **Settings**.
 
 ### Creating a New Set
 1. On the home screen, click **+ Create New Set**.
@@ -53,11 +59,10 @@ The app's algebraic engine will evaluate the math you enter. This means that if 
 
 Formula Flash offers multiple ways to review your cards.
 
-### Flashcards (Standard Mode)
-A traditional review mode.
-- You are shown the front of the card.
-- Think of the answer, then click or tap the card to flip it and reveal the back.
-- Self-assess how well you knew the answer.
+### Flashcards (Standard & Track Progress Modes)
+A fast flip-and-sort review mode.
+- Click the card or press **Space** to flip between prompt and equation.
+- Toggle **Track progress** on to sort cards into **Still learning** (press **1**) and **Know** (press **2**) piles, or toggle **Starred** to focus on flagged terms (**S** to star/unstar, **Left/Right** arrows to navigate).
 
 ### Learn Mode (Spaced Repetition)
 The adaptive learn mode tracks your progress and tests you interactively.

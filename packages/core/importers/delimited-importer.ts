@@ -463,12 +463,12 @@ export function parseImportInput(rawInput: string, options: DelimitedImportOptio
     if (headerInfo.columns && headerInfo.columns.length > 2) {
       for (let c = 2; c < row.length; c++) {
         const colName = headerInfo.columns[c] || '';
-        const val = stripHtmlAndDecodeEntities(row[c] ?? '');
-        if (!val) continue;
-        if (colName.includes('tag')) tags = parseTagsValue(val);
-        else if (colName.includes('hint')) hint = val;
-        else if (colName.includes('note')) cheatSheetNote = val;
-        else if (colName.includes('exp')) explanation = val;
+        const cellText = stripHtmlAndDecodeEntities(row[c] ?? '');
+        if (!cellText) continue;
+        if (colName.includes('tag')) tags = parseTagsValue(cellText);
+        else if (colName.includes('hint')) hint = cellText;
+        else if (colName.includes('note')) cheatSheetNote = cellText;
+        else if (colName.includes('exp')) explanation = cellText;
       }
     } else {
       if (headerInfo.tagsColIndex !== 2 && row[2]) {

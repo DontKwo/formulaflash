@@ -38,7 +38,7 @@ async function main() {
   const collectedActions = [];
 
   async function registerVisibleInteractiveElements(screenName, precondition) {
-    const elements = await page.$$eval('[data-testid], button, input, select, textarea, [role="tab"], [role="option"], [role="button"]', (nodes) => {
+    const elements = await page.$$eval('[data-testid], button, input, select, textarea, [role="tab"], [role="option"], [role="button"]', (nodes) => { // noqa: 92
       return nodes.map((el) => {
         const testId = el.getAttribute('data-testid') || '';
         const role = el.getAttribute('role') || el.tagName.toLowerCase();

@@ -38,8 +38,8 @@ function toPrimitiveNumber(expr: Expression): number | null {
       const num = Number(nv);
       return Number.isFinite(num) ? num : null;
     }
-    const val = Number(evaluated.json);
-    return Number.isFinite(val) ? val : null;
+    const numericJson = Number(evaluated.json);
+    return Number.isFinite(numericJson) ? numericJson : null;
   } catch {
     return null;
   }

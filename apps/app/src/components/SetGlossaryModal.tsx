@@ -3,6 +3,7 @@ import type { TermDefinition } from '@formulaflash/core';
 import { normalizeSymbolKey, getSuggestionsForSymbol, detectFormulaTerms } from '@formulaflash/core';
 import { MathDisplay, MathText } from './MathDisplay.tsx';
 import type { FlashcardSet } from '../data/storage.ts';
+import { CloseIcon } from './Icons.tsx';
 
 export interface SetGlossaryModalProps {
   activeSet: FlashcardSet;
@@ -128,7 +129,7 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
             onClick={onClose}
             aria-label="Close glossary modal"
           >
-            x
+            <CloseIcon size={18} />
           </button>
         </div>
 

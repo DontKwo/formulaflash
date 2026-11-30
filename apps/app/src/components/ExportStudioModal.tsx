@@ -11,6 +11,7 @@ import {
 import type { FlashcardSet } from '../data/storage.ts';
 import { generatePdfAsync, sharePdfNative, type ExportProgress } from '../export/export-platform.ts';
 import { MathDisplay } from './MathDisplay.tsx';
+import { CloseIcon } from './Icons.tsx';
 
 export interface ExportStudioModalProps {
   activeSet: FlashcardSet;
@@ -269,7 +270,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
             onClick={onClose}
             aria-label="Close Export Studio"
           >
-            x
+            <CloseIcon size={18} />
           </button>
         </header>
 
@@ -1198,8 +1199,8 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                         placeholder="Off"
                         value={options.fitToPageCount || ''}
                         onChange={(e) => {
-                          const val = e.target.value ? parseInt(e.target.value, 10) : undefined;
-                          setOptions((prev) => ({ ...prev, fitToPageCount: val }));
+                          const parsedPageCount = e.target.value ? parseInt(e.target.value, 10) : undefined;
+                          setOptions((prev) => ({ ...prev, fitToPageCount: parsedPageCount }));
                         }}
                         style={{ width: '80px', minHeight: '36px', height: '36px' }}
                       />

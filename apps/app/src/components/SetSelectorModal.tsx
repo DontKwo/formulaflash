@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { FlashcardSet } from '../data/storage.ts';
+import { CloseIcon } from './Icons.tsx';
 
 export interface SetSelectorModalProps {
   sets: FlashcardSet[];
@@ -71,7 +72,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
             onClick={onClose}
             aria-label="Close dialog"
           >
-            ×
+            <CloseIcon size={18} />
           </button>
         </div>
 

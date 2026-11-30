@@ -25,9 +25,9 @@ export function buildStudyOrder<T>(cards: readonly T[], shuffle: boolean, seed: 
     const step = nextRand(rngState);
     rngState = step.nextState;
     const j = Math.floor(step.value * (i + 1));
-    const tmp = copy[i];
+    const swappedCard = copy[i];
     copy[i] = copy[j];
-    copy[j] = tmp;
+    copy[j] = swappedCard;
   }
 
   // Guarantee non-identity order when shuffling at least two cards.

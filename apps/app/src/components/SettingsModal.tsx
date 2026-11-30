@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { CloseIcon } from './Icons.tsx';
 
 export type TermDefinitionsSetting = 'off' | 'on-request' | 'after-answer' | 'hint-before-answer';
 
@@ -16,11 +17,19 @@ export const DEFAULT_SETTINGS: AppSettings = {
   accentsMatter: true,
   greekVariantsEqual: true,
   allowSideSwap: true,
-  theme: 'dark',
+  theme: 'light',
   termDefinitionsMode: 'on-request',
 };
 
 const STORAGE_KEY = 'formulaflash_settings';
+
+// Resolve theme setting ('light' | 'dark' | 'system') to an explicit theme name.
+export function resolveThemeName(theme: AppSettings['theme']): 'light' | 'dark' {
+  if (theme === 'system' && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return theme === 'dark' ? 'dark' : 'light';
+}
 
 export const loadSettings = (): AppSettings => {
   const data = localStorage.getItem(STORAGE_KEY);
@@ -40,11 +49,11 @@ export const saveSettings = (settings: AppSettings): void => {
 
 export const applyTheme = (theme: AppSettings['theme']): void => {
   const root = document.documentElement;
-  if (theme === 'system') {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    root.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-  } else {
-    root.setAttribute('data-theme', theme);
+  const resolved = resolveThemeName(theme);
+  root.setAttribute('data-theme', resolved);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', resolved === 'dark' ? '#0a092d' : '#f6f7fb');
   }
 };
 
@@ -139,7 +148,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
             onClick={onClose}
             aria-label="Close Settings dialog"
           >
-            ×
+            <CloseIcon size={18} />
           </button>
         </div>
 

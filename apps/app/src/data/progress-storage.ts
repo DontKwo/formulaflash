@@ -1,0 +1,223 @@
+import type { FlashcardItem } from './sample-deck.ts';
+
+export interface CardLearnRecord {
+  level: 0 | 1 | 2 | 3;
+  streak: number;
+  seen: number;
+  right: number;
+  wrong: number;
+}
+
+export type MasteryBucket = 'new' | 'learning' | 'almost' | 'mastered';
+
+export interface MasteryStats {
+  mastered: number;
+  proficient: number;
+  familiar: number;
+  unseen: number;
+}
+
+export interface StudyActivity {
+  dates: string[];
+  totalReviewed: number;
+}
+
+export interface DayActivityItem {
+  label: string;
+  iso: string;
+  active: boolean;
+}
+
+const PROGRESS_KEY_PREFIX = 'formulaflash_progress_';
+const STARRED_KEY_PREFIX = 'formulaflash_starred_';
+const ACTIVITY_KEY = 'formulaflash_study_activity';
+
+// Format a local Date into YYYY-MM-DD for streak tracking.
+export function toIsoDay(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+// Map a card learn record onto Knowt's 4 mastery stages.
+export function getCardMasteryBucket(record?: CardLearnRecord): MasteryBucket {
+  const level = record?.level ?? 0;
+  if (level >= 3) return 'mastered';
+  if (level === 2) return 'almost';
+  if (level === 1) return 'learning';
+  return 'new';
+}
+
+// Load per-card mastery progress for a deck from localStorage.
+export function loadProgressMap(setId: string): Record<string, CardLearnRecord> {
+  try {
+    const raw = localStorage.getItem(`${PROGRESS_KEY_PREFIX}${setId}`);
+    if (raw) return JSON.parse(raw) as Record<string, CardLearnRecord>;
+  } catch {
+    // Ignore storage read failures.
+  }
+  return {};
+}
+
+// Persist per-card mastery progress for a deck to localStorage.
+export function saveProgressMap(setId: string, map: Record<string, CardLearnRecord>): void {
+  try {
+    localStorage.setItem(`${PROGRESS_KEY_PREFIX}${setId}`, JSON.stringify(map));
+  } catch {
+    // Ignore storage write failures.
+  }
+}
+
+// Return an updated progress map after recording a correct or missed recall.
+export function recordCardOutcome(
+  prev: Record<string, CardLearnRecord>,
+  cardId: string,
+  correct: boolean
+): Record<string, CardLearnRecord> {
+  const cur = prev[cardId] || { level: 0 as const, streak: 0, seen: 0, right: 0, wrong: 0 };
+  const nextLevel = correct
+    ? (Math.min(3, cur.level + 1) as 0 | 1 | 2 | 3)
+    : (Math.max(0, cur.level - 1) as 0 | 1 | 2 | 3);
+
+  return {
+    ...prev,
+    [cardId]: {
+      level: nextLevel,
+      streak: correct ? cur.streak + 1 : 0,
+      seen: cur.seen + 1,
+      right: cur.right + (correct ? 1 : 0),
+      wrong: cur.wrong + (correct ? 0 : 1),
+    },
+  };
+}
+
+// Summarize card counts across New, Familiar, Proficient, and Mastered stages.
+export function computeMasteryStats(
+  cards: readonly FlashcardItem[],
+  progress: Record<string, CardLearnRecord>
+): MasteryStats {
+  let mastered = 0;
+  let proficient = 0;
+  let familiar = 0;
+  let unseen = 0;
+  for (const card of cards) {
+    const lvl = progress[card.id]?.level ?? 0;
+    if (lvl === 3) mastered++;
+    else if (lvl === 2) proficient++;
+    else if (lvl === 1) familiar++;
+    else unseen++;
+  }
+  return { mastered, proficient, familiar, unseen };
+}
+
+// Load starred card IDs for a given set.
+export function loadStarredIds(setId: string): string[] {
+  try {
+    const raw = localStorage.getItem(`${STARRED_KEY_PREFIX}${setId}`);
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item): item is string => typeof item === 'string');
+      }
+    }
+  } catch {
+    // Ignore storage read failures.
+  }
+  return [];
+}
+
+// Toggle whether a card ID is starred in a set and persist the new list.
+export function toggleStarredId(setId: string, cardId: string): string[] {
+  const current = loadStarredIds(setId);
+  const next = current.includes(cardId)
+    ? current.filter((id): boolean => id !== cardId)
+    : [...current, cardId];
+  try {
+    localStorage.setItem(`${STARRED_KEY_PREFIX}${setId}`, JSON.stringify(next));
+  } catch {
+    // Ignore storage write failures.
+  }
+  return next;
+}
+
+// Load cumulative study activity dates and review counts.
+export function loadStudyActivity(): StudyActivity {
+  try {
+    const raw = localStorage.getItem(ACTIVITY_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<StudyActivity>;
+      return {
+        dates: Array.isArray(parsed.dates)
+          ? parsed.dates.filter((d): d is string => typeof d === 'string')
+          : [],
+        totalReviewed: typeof parsed.totalReviewed === 'number' ? parsed.totalReviewed : 0,
+      };
+    }
+  } catch {
+    // Ignore storage read failures.
+  }
+  return { dates: [], totalReviewed: 0 };
+}
+
+// Increment total reviews and mark today's ISO date active for streak tracking.
+export function recordStudyActivityDay(now: Date = new Date()): StudyActivity {
+  const current = loadStudyActivity();
+  const todayIso = toIsoDay(now);
+  const dates = current.dates.includes(todayIso) ? current.dates : [...current.dates, todayIso];
+  const updated: StudyActivity = {
+    dates,
+    totalReviewed: current.totalReviewed + 1,
+  };
+  try {
+    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(updated));
+  } catch {
+    // Ignore storage write failures.
+  }
+  return updated;
+}
+
+function stepIsoDay(iso: string, deltaDays: number): string {
+  const [y, m, d] = iso.split('-').map((n): number => parseInt(n, 10));
+  const dt = new Date(y, (m || 1) - 1, d || 1);
+  dt.setDate(dt.getDate() + deltaDays);
+  return toIsoDay(dt);
+}
+
+// Count consecutive active study days ending today (or yesterday if not yet studied today).
+export function computeStreakDays(dates: readonly string[], todayIso: string = toIsoDay(new Date())): number {
+  if (dates.length === 0) return 0;
+  const dateSet = new Set(dates);
+  let cursor = dateSet.has(todayIso) ? todayIso : stepIsoDay(todayIso, -1);
+  if (!dateSet.has(cursor)) return 0;
+
+  let streak = 0;
+  while (dateSet.has(cursor)) {
+    streak += 1;
+    cursor = stepIsoDay(cursor, -1);
+  }
+  return streak;
+}
+
+// Build a 7-day strip ending at todayIso for the Quizlet-style streak bar.
+export function getLastSevenDayActivity(
+  dates: readonly string[],
+  todayIso: string = toIsoDay(new Date())
+): DayActivityItem[] {
+  const dateSet = new Set(dates);
+  const weekdayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  const items: DayActivityItem[] = [];
+
+  for (let offset = -6; offset <= 0; offset++) {
+    const iso = stepIsoDay(todayIso, offset);
+    const [y, m, d] = iso.split('-').map((n): number => parseInt(n, 10));
+    const dt = new Date(y, (m || 1) - 1, d || 1);
+    items.push({
+      label: weekdayLetters[dt.getDay()] || 'D',
+      iso,
+      active: dateSet.has(iso),
+    });
+  }
+
+  return items;
+}

@@ -6,6 +6,7 @@ import {
   normalizeSymbolKey,
 } from '@formulaflash/core';
 import { MathDisplay, MathText } from './MathDisplay.tsx';
+import { CloseIcon } from './Icons.tsx';
 
 export interface InteractiveEquationProps {
   latex: string;
@@ -169,7 +170,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
               onClick={() => setActiveSymbol(null)}
               aria-label="Close definition"
             >
-              x
+              <CloseIcon size={15} />
             </button>
           </div>
 

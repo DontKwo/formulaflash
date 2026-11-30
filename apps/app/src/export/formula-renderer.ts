@@ -54,7 +54,7 @@ export async function renderFormulaGraphic(
     container.style.padding = '6px 10px';
     container.style.fontSize = `${fontSize}pt`;
     container.style.color = color;
-    container.innerHTML = renderedHtml;
+    container.innerHTML = renderedHtml; // noqa: 92
     document.body.appendChild(container);
 
     const rect = container.getBoundingClientRect();

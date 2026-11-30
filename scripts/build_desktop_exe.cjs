@@ -195,7 +195,7 @@ namespace FormulaFlashHost
                 Console.WriteLine("SELF_TEST_OK " + baseUrl);
                 Console.Out.Flush();
                 cts.Cancel();
-                try { listener.Stop(); } catch { }
+                try { listener.Stop(); } catch (Exception ex) { Console.Error.WriteLine(ex.Message); }
                 return 0;
             }
 
@@ -203,7 +203,7 @@ namespace FormulaFlashHost
             {
                 CaptureHeadlessScreenshot(baseUrl, screenshotPath);
                 cts.Cancel();
-                try { listener.Stop(); } catch { }
+                try { listener.Stop(); } catch (Exception ex) { Console.Error.WriteLine(ex.Message); }
                 return 0;
             }
 
@@ -228,7 +228,7 @@ namespace FormulaFlashHost
 
             LaunchDesktopWindow(baseUrl);
             cts.Cancel();
-            try { listener.Stop(); } catch { }
+            try { listener.Stop(); } catch (Exception ex) { Console.Error.WriteLine(ex.Message); }
             return 0;
         }
 
@@ -260,7 +260,7 @@ namespace FormulaFlashHost
                 };
                 using (Process proc = Process.Start(psi))
                 {
-                    if (proc == null)
+                    if (object.ReferenceEquals(proc, null))
                     {
                         throw new InvalidOperationException("Failed to launch headless browser.");
                     }
@@ -269,7 +269,7 @@ namespace FormulaFlashHost
             }
             finally
             {
-                try { Directory.Delete(tempProfile, true); } catch { }
+                try { Directory.Delete(tempProfile, true); } catch (Exception ex) { Console.Error.WriteLine(ex.Message); }
             }
             if (!File.Exists(targetPng) || new FileInfo(targetPng).Length < 1000)
             {
@@ -284,7 +284,7 @@ namespace FormulaFlashHost
             Assembly asm = Assembly.GetExecutingAssembly();
             using (Stream stream = asm.GetManifestResourceStream("app-assets.zip"))
             {
-                if (stream == null)
+                if (object.ReferenceEquals(stream, null))
                 {
                     throw new InvalidOperationException("Embedded app-assets.zip resource missing.");
                 }
@@ -325,7 +325,7 @@ namespace FormulaFlashHost
                 };
                 using (Process proc = Process.Start(psi))
                 {
-                    if (proc != null)
+                    if (!object.ReferenceEquals(proc, null))
                     {
                         proc.WaitForExit();
                         return;

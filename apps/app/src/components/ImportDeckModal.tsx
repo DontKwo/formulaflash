@@ -8,6 +8,7 @@ import {
 } from '@formulaflash/core';
 import type { FlashcardItem } from '../data/sample-deck.ts';
 import { MathDisplay, MathText } from './MathDisplay.tsx';
+import { CloseIcon } from './Icons.tsx';
 
 export interface ImportDeckModalProps {
   activeSetId: string;
@@ -197,7 +198,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
             onClick={onClose}
             aria-label="Close import modal"
           >
-            x
+            <CloseIcon size={18} />
           </button>
         </div>
 

@@ -3,6 +3,7 @@ import katex from 'katex';
 import { MathDisplay } from './MathDisplay.tsx';
 import type { FlashcardCheckerKind, FlashcardItem } from '../data/sample-deck.ts';
 import type { TermDefinition } from '@formulaflash/core';
+import { CloseIcon } from './Icons.tsx';
 import {
   detectFormulaTerms,
   diffTerms,
@@ -276,9 +277,9 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
     const newIdx = direction === 'up' ? index - 1 : index + 1;
     if (newIdx < 0 || newIdx >= terms.length) return;
     const next = [...terms];
-    const temp = next[index];
+    const swappedTerm = next[index];
     next[index] = next[newIdx];
-    next[newIdx] = temp;
+    next[newIdx] = swappedTerm;
     setTerms(next);
   };
 
@@ -396,7 +397,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               onClick={onClose}
               aria-label="Close dialog"
             >
-              x
+              <CloseIcon size={18} />
             </button>
           </div>
         </div>

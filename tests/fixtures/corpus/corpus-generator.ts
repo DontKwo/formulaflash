@@ -16,7 +16,8 @@ export class SeededPRNG {
   }
 
   nextInt(min: number, max: number): number {
-    return Math.floor(this.next() * (max - min + 1)) + min;
+    const span = max - min + 1;
+    return Math.floor(this.next() * span) + min;
   }
 
   pick<T>(items: readonly T[]): T {

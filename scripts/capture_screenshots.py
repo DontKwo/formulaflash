@@ -57,7 +57,7 @@ def capture_screenshots(out_dir: Path, dist_dir: Path) -> None:
 
             page.click('[data-testid="mode-tab-study"]')
             page.wait_for_timeout(600)
-            page.locator("button", has_text="Flip Card").click()
+            page.click('[data-testid="study-flip-btn"]')
             page.wait_for_timeout(800)
             page.screenshot(path=str(out_resolved / "02_flashcards.png"), full_page=False)
             desktop_ctx.close()

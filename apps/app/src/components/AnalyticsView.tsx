@@ -1,178 +1,140 @@
 import React from 'react';
-
-export interface MasteryStats {
-  mastered: number;
-  proficient: number;
-  familiar: number;
-  unseen: number;
-}
+import type { DayActivityItem, MasteryBucket, MasteryStats } from '../data/progress-storage.ts';
+import { FlashcardsIcon, FlameIcon, LearnIcon, MasteryRingIcon } from './Icons.tsx';
 
 export interface AnalyticsProps {
   stats: MasteryStats;
   totalSessions: number;
   streakDays: number;
+  recentDays?: readonly DayActivityItem[];
+  totalReviewed?: number;
+  onStartLearn?: () => void;
+  onStartFlashcards?: () => void;
 }
 
-// Renders the mastery analytics view.
-export const AnalyticsView: React.FC<AnalyticsProps> = ({ stats, totalSessions, streakDays }) => {
+function calcPercent(part: number, total: number): number {
+  return total > 0 ? Math.round((part / total) * 100) : 0;
+}
+
+// Render Knowt-style proportional Study Progress pills and Quizlet streak summary.
+export const AnalyticsView: React.FC<AnalyticsProps> = ({
+  stats,
+  totalSessions,
+  streakDays,
+  recentDays = [],
+  totalReviewed = 0,
+  onStartLearn,
+  onStartFlashcards,
+}) => {
   const totalCards = stats.mastered + stats.proficient + stats.familiar + stats.unseen;
+  const pctReady = calcPercent(stats.mastered + stats.proficient, totalCards);
 
-  const getPercent = (count: number): number => {
-    if (totalCards === 0) return 0;
-    return (count / totalCards) * 100;
-  };
-
-  const pMastered = getPercent(stats.mastered);
-  const pProficient = getPercent(stats.proficient);
-  const pFamiliar = getPercent(stats.familiar);
-  const pUnseen = getPercent(stats.unseen);
+  const stages: Array<{
+    bucket: MasteryBucket;
+    cls: string;
+    label: string;
+    count: number;
+  }> = [
+    { bucket: 'new', cls: 'stage-new', label: 'New cards', count: stats.unseen },
+    { bucket: 'learning', cls: 'stage-learning', label: 'Still learning', count: stats.familiar },
+    { bucket: 'almost', cls: 'stage-almost', label: 'Almost done', count: stats.proficient },
+    { bucket: 'mastered', cls: 'stage-mastered', label: 'Mastered', count: stats.mastered },
+  ];
 
   return (
-    <div
-      className="analytics-container"
-      style={{
-        padding: '24px',
-        background: 'var(--bg-card)',
-        borderRadius: '16px',
-        border: '1px solid var(--border)',
-        boxShadow: 'var(--shadow-md)',
-      }}
-    >
-      <h2 style={{ marginBottom: '24px', fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)' }}>
-        Mastery Analytics
-      </h2>
+    <div className="analytics-container">
+      <div className="analytics-stat-grid">
+        <div className="analytics-stat-card">
+          <div className="analytics-stat-label">Mastery Readiness</div>
+          <div className="analytics-stat-value">{pctReady}%</div>
+        </div>
 
-      <div style={{ display: 'flex', gap: '16px', marginBottom: '28px' }}>
-        <div
-          style={{
-            flex: 1,
-            background: 'var(--bg-card-secondary)',
-            padding: '16px',
-            borderRadius: '12px',
-            border: '1px solid var(--border)',
-          }}
-        >
-          <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '6px', fontWeight: 600 }}>
-            Total Sessions
-          </div>
-          <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text-primary)' }}>
-            {totalSessions}
+        <div className="analytics-stat-card">
+          <div className="analytics-stat-label">Study Streak</div>
+          <div className="analytics-stat-value" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FlameIcon size={24} />
+            <span>
+              {streakDays} {streakDays === 1 ? 'day' : 'days'}
+            </span>
           </div>
         </div>
-        <div
-          style={{
-            flex: 1,
-            background: 'var(--bg-card-secondary)',
-            padding: '16px',
-            borderRadius: '12px',
-            border: '1px solid var(--border)',
-          }}
-        >
-          <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '6px', fontWeight: 600 }}>
-            Study Streak
-          </div>
-          <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text-primary)' }}>
-            {streakDays}{' '}
-            <span style={{ fontSize: '16px', color: 'var(--accent-text)', fontWeight: 600 }}>days</span>
-          </div>
+
+        <div className="analytics-stat-card">
+          <div className="analytics-stat-label">Total Reviews</div>
+          <div className="analytics-stat-value">{Math.max(totalReviewed, totalSessions)}</div>
         </div>
       </div>
 
-      <div style={{ marginBottom: '16px' }}>
-        <h3 style={{ fontSize: '16px', marginBottom: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>
-          Mastery Breakdown
-        </h3>
-        <div
-          style={{
-            display: 'flex',
-            height: '14px',
-            borderRadius: '9999px',
-            overflow: 'hidden',
-            marginBottom: '20px',
-            background: 'var(--bg-card-secondary)',
-            border: '1px solid var(--border)',
-          }}
-        >
-          {pMastered > 0 && <div style={{ width: `${pMastered}%`, background: 'var(--success)' }} />}
-          {pProficient > 0 && <div style={{ width: `${pProficient}%`, background: 'var(--info)' }} />}
-          {pFamiliar > 0 && <div style={{ width: `${pFamiliar}%`, background: 'var(--warning)' }} />}
-          {pUnseen > 0 && <div style={{ width: `${pUnseen}%`, background: 'var(--border)' }} />}
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '10px 14px',
-              background: 'var(--success-bg)',
-              borderRadius: '10px',
-              border: '1px solid rgba(16, 185, 129, 0.2)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--success)' }} />
-              <span style={{ fontSize: '14px', color: 'var(--text-primary)', fontWeight: 600 }}>Mastered</span>
-            </div>
-            <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{stats.mastered}</span>
+      <section className="knowt-progress-card" aria-label="Study progress breakdown">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+          <div>
+            <h2 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)' }}>
+              Study progress
+            </h2>
+            <p className="overview-meta">
+              Cards move automatically from New cards to Mastered as you rate and write formulas correctly.
+            </p>
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '10px 14px',
-              background: 'var(--info-bg)',
-              borderRadius: '10px',
-              border: '1px solid rgba(59, 130, 246, 0.2)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--info)' }} />
-              <span style={{ fontSize: '14px', color: 'var(--text-primary)', fontWeight: 600 }}>Proficient</span>
-            </div>
-            <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{stats.proficient}</span>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '10px 14px',
-              background: 'var(--warning-bg)',
-              borderRadius: '10px',
-              border: '1px solid rgba(245, 158, 11, 0.2)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--warning)' }} />
-              <span style={{ fontSize: '14px', color: 'var(--text-primary)', fontWeight: 600 }}>Familiar</span>
-            </div>
-            <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{stats.familiar}</span>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '10px 14px',
-              background: 'var(--bg-card-secondary)',
-              borderRadius: '10px',
-              border: '1px solid var(--border)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--text-muted)' }} />
-              <span style={{ fontSize: '14px', color: 'var(--text-secondary)', fontWeight: 600 }}>Unseen</span>
-            </div>
-            <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{stats.unseen}</span>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {onStartFlashcards && (
+              <button
+                type="button"
+                data-testid="analytics-start-flashcards-btn"
+                className="btn-secondary"
+                onClick={onStartFlashcards}
+              >
+                <FlashcardsIcon size={16} />
+                <span>Flashcards</span>
+              </button>
+            )}
+            {onStartLearn && (
+              <button
+                type="button"
+                data-testid="analytics-start-learn-btn"
+                className="btn-primary"
+                onClick={onStartLearn}
+              >
+                <LearnIcon size={16} />
+                <span>Practice in Learn</span>
+              </button>
+            )}
           </div>
         </div>
-      </div>
+
+        <div className="knowt-stage-bars">
+          {stages.map((stage): React.ReactElement => {
+            const pct = calcPercent(stage.count, totalCards);
+            const pillWidthPct = Math.min(82, Math.max(24, pct));
+            return (
+              <div key={stage.bucket} className="knowt-stage-track">
+                <div
+                  className={`knowt-stage-pill ${stage.cls}`}
+                  style={{ width: `${pillWidthPct}%` }}
+                >
+                  <MasteryRingIcon bucket={stage.bucket} size={17} />
+                  <span>{stage.label}</span>
+                </div>
+                <span className="knowt-stage-count">
+                  {stage.count} ({pct}%)
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {recentDays.length > 0 && (
+          <div className="streak-days-strip" aria-label="Recent 7-day study strip">
+            {recentDays.map((day): React.ReactElement => (
+              <div key={day.iso} className="streak-day-cell">
+                <span className={`streak-day-circle ${day.active ? 'active' : ''}`} title={day.iso}>
+                  {day.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 };

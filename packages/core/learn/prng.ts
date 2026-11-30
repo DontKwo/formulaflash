@@ -21,9 +21,9 @@ export class SeededRng {
     const arr = [...array];
     for (let i = arr.length - 1; i > 0; i--) {
       const j = this.nextInt(0, i + 1);
-      const temp = arr[i] as T;
+      const swappedItem = arr[i] as T;
       arr[i] = arr[j] as T;
-      arr[j] = temp;
+      arr[j] = swappedItem;
     }
     return arr;
   }

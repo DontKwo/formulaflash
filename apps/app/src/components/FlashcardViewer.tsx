@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { FlashcardItem } from '../data/sample-deck.ts';
 import type { TermDefinition } from '@formulaflash/core';
 import { InteractiveEquation } from './InteractiveEquation.tsx';
 import { MathDisplay, MathText } from './MathDisplay.tsx';
+import { EditIcon, LightbulbIcon, StarIcon, TrashIcon } from './Icons.tsx';
 
 export interface FlashcardViewerProps {
   card: FlashcardItem;
@@ -11,8 +12,15 @@ export interface FlashcardViewerProps {
   setGlossary?: Record<string, TermDefinition>;
   termDefinitionsMode?: 'off' | 'on-request' | 'after-answer' | 'hint-before-answer';
   onEditTerms?: () => void;
+  compact?: boolean;
+  isStarred?: boolean;
+  onToggleStar?: () => void;
+  showCardActions?: boolean;
+  onEditCard?: () => void;
+  onDeleteCard?: () => void;
 }
 
+// Render Quizlet/Knowt tactile 3D flip flashcard with inside-card utility bar and hint pill.
 export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
   card,
   isFlipped,
@@ -20,30 +28,38 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
   setGlossary,
   termDefinitionsMode = 'on-request',
   onEditTerms,
+  compact = false,
+  isStarred = false,
+  onToggleStar,
+  showCardActions = false,
+  onEditCard,
+  onDeleteCard,
 }) => {
+  const [showFrontHint, setShowFrontHint] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
   const checkerKind = card.checker || 'math';
   const isTextOrNumeric = checkerKind === 'text' || checkerKind === 'numeric';
   const showTerms = termDefinitionsMode !== 'off' && !isTextOrNumeric;
 
+  const handleCardClick = (e: React.MouseEvent): void => {
+    const target = e.target as HTMLElement | null;
+    if (
+      target?.closest(
+        'button, input, textarea, a, .flashcard-top-bar, .hint-box, .interactive-equation-container, .card-math-hero'
+      )
+    ) {
+      return;
+    }
+    onFlip();
+  };
+
   return (
-    <div
-      className="flashcard-viewer-container"
-      style={{ perspective: '1000px', width: '100%', maxWidth: '100%', marginBottom: '20px' }}
-    >
+    <div className="flashcard-viewer-container">
       <div
-        className="flashcard-inner"
+        className={`flashcard-inner ${isFlipped ? 'flipped' : ''} ${compact ? 'compact' : ''}`}
         data-testid="flashcard-card-inner"
-        style={{
-          position: 'relative',
-          width: '100%',
-          maxWidth: '100%',
-          minHeight: '280px',
-          transition: 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
-          transformStyle: 'preserve-3d',
-          transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-          cursor: 'pointer',
-        }}
-        onClick={onFlip}
+        onClick={handleCardClick}
         role="button"
         tabIndex={0}
         aria-label={
@@ -58,19 +74,94 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
           }
         }}
       >
-        {/* Front of Card */}
+        {/* Front Face */}
         <div
-          className="flashcard-face flashcard-front flashcard"
+          className="flashcard-face flashcard-front"
           aria-hidden={isFlipped}
-          style={{
-            position: isFlipped ? 'absolute' : 'relative',
-            width: '100%',
-            height: '100%',
-            backfaceVisibility: 'hidden',
-            visibility: isFlipped ? 'hidden' : 'visible',
-          }}
+          style={{ display: isFlipped ? 'none' : 'flex' }}
         >
-          <div className="card-body">
+          <div className="flashcard-top-bar">
+            <div className="flashcard-side-label">
+              <span>Prompt</span>
+              {card.category && <span className="deck-tag">{card.category}</span>}
+              {card.hint && (
+                <button
+                  type="button"
+                  data-testid="flashcard-hint-btn"
+                  className="study-tool-btn card-hint-pill"
+                  onClick={(): void => setShowFrontHint((prev): boolean => !prev)}
+                >
+                  <LightbulbIcon size={14} />
+                  <span>{showFrontHint ? 'Hide Hint' : 'Get a hint'}</span>
+                </button>
+              )}
+            </div>
+
+            <div className="flashcard-top-actions">
+              {onToggleStar && (
+                <button
+                  type="button"
+                  data-testid="flashcard-star-btn"
+                  className={`card-action-icon ${isStarred ? 'starred' : ''}`}
+                  onClick={onToggleStar}
+                  aria-label={isStarred ? 'Unstar card' : 'Star card'}
+                  title={isStarred ? 'Unstar card' : 'Star card'}
+                >
+                  <StarIcon size={17} filled={isStarred} />
+                </button>
+              )}
+              {showCardActions && onEditCard && (
+                <button
+                  type="button"
+                  data-testid="study-edit-btn"
+                  className="card-action-icon"
+                  onClick={onEditCard}
+                  aria-label="Edit Card"
+                  title="Edit Card"
+                >
+                  <EditIcon size={17} />
+                </button>
+              )}
+              {showCardActions && onDeleteCard && (
+                confirmDelete ? (
+                  <>
+                    <button
+                      type="button"
+                      data-testid="study-delete-cancel-btn"
+                      className="study-tool-btn card-hint-pill"
+                      onClick={(): void => setConfirmDelete(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="study-delete-confirm-btn"
+                      className="study-tool-btn danger card-hint-pill"
+                      onClick={(): void => {
+                        setConfirmDelete(false);
+                        onDeleteCard();
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="study-delete-btn"
+                    className="card-action-icon danger"
+                    onClick={(): void => setConfirmDelete(true)}
+                    aria-label="Delete Card"
+                    title="Delete Card"
+                  >
+                    <TrashIcon size={17} />
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="card-center-stage">
             <h2 className="card-title">
               <MathText text={card.title} />
             </h2>
@@ -78,11 +169,15 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
               <MathText text={card.prompt} />
             </p>
 
-            {!isTextOrNumeric && termDefinitionsMode === 'hint-before-answer' && (
-              <div
-                style={{ marginTop: '16px', width: '100%', minWidth: 0 }}
-                onClick={(e): void => e.stopPropagation()}
-              >
+            {showFrontHint && card.hint && (
+              <div className="hint-box">
+                <strong>Hint: </strong>
+                <MathText text={card.hint} />
+              </div>
+            )}
+
+            {!compact && !isTextOrNumeric && termDefinitionsMode === 'hint-before-answer' && (
+              <div style={{ width: '100%', minWidth: 0 }}>
                 <InteractiveEquation
                   latex={card.latexAnswer}
                   cardTerms={card.terms}
@@ -92,45 +187,47 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
                 />
               </div>
             )}
+          </div>
 
-            <div style={{ marginTop: '20px' }}>
-              <span className="card-flip-prompt">
-                {isTextOrNumeric ? 'Tap card to flip for answer' : 'Tap card to flip for equation'}
-              </span>
-            </div>
+          <div className="card-flip-footer">
+            {isTextOrNumeric ? 'Click card to flip for answer' : 'Click card to flip for equation'}
           </div>
         </div>
 
-        {/* Back of Card */}
+        {/* Back Face */}
         <div
-          className="flashcard-face flashcard-back flashcard"
+          className="flashcard-face flashcard-back"
           aria-hidden={!isFlipped}
-          style={{
-            position: isFlipped ? 'relative' : 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            backfaceVisibility: 'hidden',
-            transform: 'rotateY(180deg)',
-            visibility: isFlipped ? 'visible' : 'hidden',
-          }}
-          onClick={(e): void => {
-            if ((e.target as HTMLElement).closest('button, input, textarea, .interactive-equation-container, .card-math-hero')) {
-              e.stopPropagation();
-            }
-          }}
+          style={{ display: isFlipped ? 'flex' : 'none' }}
         >
-          <div className="card-body">
-            <span className="deck-tag" style={{ marginBottom: '8px' }}>
-              {isTextOrNumeric ? 'Target Answer' : 'Target Equation'}
-            </span>
+          <div className="flashcard-top-bar">
+            <div className="flashcard-side-label">
+              <span className="deck-tag">{isTextOrNumeric ? 'Target Answer' : 'Equation'}</span>
+              {card.category && <span>{card.category}</span>}
+            </div>
 
+            <div className="flashcard-top-actions">
+              {onToggleStar && (
+                <button
+                  type="button"
+                  data-testid="flashcard-back-star-btn"
+                  className={`card-action-icon ${isStarred ? 'starred' : ''}`}
+                  onClick={onToggleStar}
+                  aria-label={isStarred ? 'Unstar card' : 'Star card'}
+                  title={isStarred ? 'Unstar card' : 'Star card'}
+                >
+                  <StarIcon size={17} filled={isStarred} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="card-center-stage">
             {isTextOrNumeric ? (
               <div className="card-text-answer" data-testid="flashcard-text-answer">
                 <MathText text={card.latexAnswer} />
               </div>
-            ) : showTerms ? (
+            ) : !compact && showTerms ? (
               <div style={{ width: '100%', minWidth: 0 }}>
                 <InteractiveEquation
                   latex={card.latexAnswer}
@@ -147,16 +244,14 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
             )}
 
             {card.explanation && (
-              <div className="card-explanation" style={{ marginTop: '12px' }}>
-                <strong>Explanation: </strong>
+              <div className="card-explanation">
+                <strong>Note: </strong>
                 <MathText text={card.explanation} />
               </div>
             )}
-
-            <div style={{ marginTop: '16px' }}>
-              <span className="card-flip-prompt">Tap background to flip back</span>
-            </div>
           </div>
+
+          <div className="card-flip-footer">Click card background to flip back</div>
         </div>
       </div>
     </div>

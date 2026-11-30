@@ -75,7 +75,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-1",
     "role": "button",
-    "label": "x²",
+    "label": "x\u00b2",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-1 on screen learn"
@@ -84,7 +84,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-2",
     "role": "button",
-    "label": "xₙ",
+    "label": "x\u2099",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-2 on screen learn"
@@ -93,7 +93,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-3",
     "role": "button",
-    "label": "√x",
+    "label": "\u221ax",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-3 on screen learn"
@@ -102,7 +102,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-4",
     "role": "button",
-    "label": "·",
+    "label": "\u00b7",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-4 on screen learn"
@@ -111,7 +111,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-5",
     "role": "button",
-    "label": "±",
+    "label": "\u00b1",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-5 on screen learn"
@@ -120,7 +120,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-6",
     "role": "button",
-    "label": "Δ",
+    "label": "\u0394",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-6 on screen learn"
@@ -129,7 +129,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-7",
     "role": "button",
-    "label": "x̂",
+    "label": "x\u0302",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-7 on screen learn"
@@ -138,7 +138,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-8",
     "role": "button",
-    "label": "x̄",
+    "label": "x\u0304",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-8 on screen learn"
@@ -147,7 +147,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-9",
     "role": "button",
-    "label": "π",
+    "label": "\u03c0",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-9 on screen learn"
@@ -156,7 +156,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-10",
     "role": "button",
-    "label": "ρ",
+    "label": "\u03c1",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-10 on screen learn"
@@ -165,7 +165,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-11",
     "role": "button",
-    "label": "θ",
+    "label": "\u03b8",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-11 on screen learn"
@@ -183,7 +183,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-13",
     "role": "button",
-    "label": "≤",
+    "label": "\u2264",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-13 on screen learn"
@@ -192,7 +192,7 @@
     "screen": "learn",
     "testId": "math-toolbar-btn-14",
     "role": "button",
-    "label": "≥",
+    "label": "\u2265",
     "preconditions": "Main learn mode with sample deck",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-14 on screen learn"
@@ -318,7 +318,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-1",
     "role": "button",
-    "label": "x²",
+    "label": "x\u00b2",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-1 on screen learn-verdict"
@@ -327,7 +327,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-2",
     "role": "button",
-    "label": "xₙ",
+    "label": "x\u2099",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-2 on screen learn-verdict"
@@ -336,7 +336,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-3",
     "role": "button",
-    "label": "√x",
+    "label": "\u221ax",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-3 on screen learn-verdict"
@@ -345,7 +345,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-4",
     "role": "button",
-    "label": "·",
+    "label": "\u00b7",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-4 on screen learn-verdict"
@@ -354,7 +354,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-5",
     "role": "button",
-    "label": "±",
+    "label": "\u00b1",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-5 on screen learn-verdict"
@@ -363,7 +363,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-6",
     "role": "button",
-    "label": "Δ",
+    "label": "\u0394",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-6 on screen learn-verdict"
@@ -372,7 +372,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-7",
     "role": "button",
-    "label": "x̂",
+    "label": "x\u0302",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-7 on screen learn-verdict"
@@ -381,7 +381,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-8",
     "role": "button",
-    "label": "x̄",
+    "label": "x\u0304",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-8 on screen learn-verdict"
@@ -390,7 +390,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-9",
     "role": "button",
-    "label": "π",
+    "label": "\u03c0",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-9 on screen learn-verdict"
@@ -399,7 +399,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-10",
     "role": "button",
-    "label": "ρ",
+    "label": "\u03c1",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-10 on screen learn-verdict"
@@ -408,7 +408,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-11",
     "role": "button",
-    "label": "θ",
+    "label": "\u03b8",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-11 on screen learn-verdict"
@@ -426,7 +426,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-13",
     "role": "button",
-    "label": "≤",
+    "label": "\u2264",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-13 on screen learn-verdict"
@@ -435,7 +435,7 @@
     "screen": "learn-verdict",
     "testId": "math-toolbar-btn-14",
     "role": "button",
-    "label": "≥",
+    "label": "\u2265",
     "preconditions": "Answer checked or revealed",
     "inputs": [],
     "expectedEffect": "Interacts with math-toolbar-btn-14 on screen learn-verdict"
@@ -1089,7 +1089,7 @@
     "screen": "card-creator-modal",
     "testId": "creator-toolbar-item-1",
     "role": "button",
-    "label": "xⁿ",
+    "label": "x\u207f",
     "preconditions": "Single card creator mode",
     "inputs": [],
     "expectedEffect": "Interacts with creator-toolbar-item-1 on screen card-creator-modal"
@@ -1098,7 +1098,7 @@
     "screen": "card-creator-modal",
     "testId": "creator-toolbar-item-2",
     "role": "button",
-    "label": "xₙ",
+    "label": "x\u2099",
     "preconditions": "Single card creator mode",
     "inputs": [],
     "expectedEffect": "Interacts with creator-toolbar-item-2 on screen card-creator-modal"
@@ -1107,7 +1107,7 @@
     "screen": "card-creator-modal",
     "testId": "creator-toolbar-item-3",
     "role": "button",
-    "label": "√x",
+    "label": "\u221ax",
     "preconditions": "Single card creator mode",
     "inputs": [],
     "expectedEffect": "Interacts with creator-toolbar-item-3 on screen card-creator-modal"
@@ -1116,7 +1116,7 @@
     "screen": "card-creator-modal",
     "testId": "creator-toolbar-item-4",
     "role": "button",
-    "label": "·",
+    "label": "\u00b7",
     "preconditions": "Single card creator mode",
     "inputs": [],
     "expectedEffect": "Interacts with creator-toolbar-item-4 on screen card-creator-modal"
@@ -1125,7 +1125,7 @@
     "screen": "card-creator-modal",
     "testId": "creator-toolbar-item-5",
     "role": "button",
-    "label": "×",
+    "label": "\u00d7",
     "preconditions": "Single card creator mode",
     "inputs": [],
     "expectedEffect": "Interacts with creator-toolbar-item-5 on screen card-creator-modal"
@@ -1134,7 +1134,7 @@
     "screen": "card-creator-modal",
     "testId": "creator-toolbar-item-6",
     "role": "button",
-    "label": "±",
+    "label": "\u00b1",
     "preconditions": "Single card creator mode",
     "inputs": [],
     "expectedEffect": "Interacts with creator-toolbar-item-6 on screen card-creator-modal"
@@ -1143,7 +1143,7 @@
     "screen": "card-creator-modal",
     "testId": "creator-toolbar-item-7",
     "role": "button",
-    "label": "≈",
+    "label": "\u2248",
     "preconditions": "Single card creator mode",
     "inputs": [],
     "expectedEffect": "Interacts with creator-toolbar-item-7 on screen card-creator-modal"
@@ -1152,7 +1152,7 @@
     "screen": "card-creator-modal",
     "testId": "creator-toolbar-item-8",
     "role": "button",
-    "label": "≤",
+    "label": "\u2264",
     "preconditions": "Single card creator mode",
     "inputs": [],
     "expectedEffect": "Interacts with creator-toolbar-item-8 on screen card-creator-modal"
@@ -1161,7 +1161,7 @@
     "screen": "card-creator-modal",
     "testId": "creator-toolbar-item-9",
     "role": "button",
-    "label": "≥",
+    "label": "\u2265",
     "preconditions": "Single card creator mode",
     "inputs": [],
     "expectedEffect": "Interacts with creator-toolbar-item-9 on screen card-creator-modal"
@@ -2666,5 +2666,295 @@
     "preconditions": "SettingsModal open",
     "inputs": [],
     "expectedEffect": "Switches study card ordering back to sequential deck order"
+  },
+  {
+    "screen": "global",
+    "testId": "brand-home-btn",
+    "role": "button",
+    "label": "FormulaFlash Home",
+    "preconditions": "Screen global active",
+    "inputs": [],
+    "expectedEffect": "Interacts with brand-home-btn on global"
+  },
+  {
+    "screen": "global",
+    "testId": "sidebar-collapse-btn",
+    "role": "button",
+    "label": "Toggle sidebar width",
+    "preconditions": "Screen global active",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar-collapse-btn on global"
+  },
+  {
+    "screen": "global",
+    "testId": "sidebar-import-btn",
+    "role": "button",
+    "label": "Import Deck from sidebar",
+    "preconditions": "Screen global active",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar-import-btn on global"
+  },
+  {
+    "screen": "global",
+    "testId": "sidebar-theme-toggle",
+    "role": "button",
+    "label": "Switch Light/Dark theme",
+    "preconditions": "Screen global active",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar-theme-toggle on global"
+  },
+  {
+    "screen": "global",
+    "testId": "topbar-search-input",
+    "role": "textbox",
+    "label": "Global library search",
+    "preconditions": "Screen global active",
+    "inputs": [
+      "text"
+    ],
+    "expectedEffect": "Interacts with topbar-search-input on global"
+  },
+  {
+    "screen": "home",
+    "testId": "home-hero-flashcards-btn",
+    "role": "button",
+    "label": "Study Flashcards from Continue card",
+    "preconditions": "Screen home active",
+    "inputs": [],
+    "expectedEffect": "Interacts with home-hero-flashcards-btn on home"
+  },
+  {
+    "screen": "home",
+    "testId": "home-hero-learn-btn",
+    "role": "button",
+    "label": "Launch Learn Mode from Continue card",
+    "preconditions": "Screen home active",
+    "inputs": [],
+    "expectedEffect": "Interacts with home-hero-learn-btn on home"
+  },
+  {
+    "screen": "set",
+    "testId": "set-detail-write-btn",
+    "role": "button",
+    "label": "Open Write Recall mode",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-detail-write-btn on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-preview-flip-btn",
+    "role": "button",
+    "label": "Flip embedded preview card",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-preview-flip-btn on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-preview-prev-btn",
+    "role": "button",
+    "label": "Previous embedded preview card",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-preview-prev-btn on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-preview-next-btn",
+    "role": "button",
+    "label": "Next embedded preview card",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-preview-next-btn on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-preview-expand-btn",
+    "role": "button",
+    "label": "Expand preview card into full Flashcards",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-preview-expand-btn on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-bucket-all",
+    "role": "button",
+    "label": "Show all cards in set",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-bucket-all on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-bucket-new",
+    "role": "button",
+    "label": "Filter New cards",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-bucket-new on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-bucket-learning",
+    "role": "button",
+    "label": "Filter Still learning cards",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-bucket-learning on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-bucket-almost",
+    "role": "button",
+    "label": "Filter Almost done cards",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-bucket-almost on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-bucket-mastered",
+    "role": "button",
+    "label": "Filter Mastered cards",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-bucket-mastered on set"
+  },
+  {
+    "screen": "set",
+    "testId": "set-bucket-starred",
+    "role": "button",
+    "label": "Filter Starred cards",
+    "preconditions": "Screen set active",
+    "inputs": [],
+    "expectedEffect": "Interacts with set-bucket-starred on set"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcards-starred-only-btn",
+    "role": "button",
+    "label": "Filter Flashcards to Starred only",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcards-starred-only-btn on study"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcard-hint-btn",
+    "role": "button",
+    "label": "Toggle card hint",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard-hint-btn on study"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcard-star-btn",
+    "role": "button",
+    "label": "Toggle star on front of flashcard",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard-star-btn on study"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcard-back-star-btn",
+    "role": "button",
+    "label": "Toggle star on back of flashcard",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard-back-star-btn on study"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcard-learning-count",
+    "role": "status",
+    "label": "Count of Still learning ratings",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard-learning-count on study"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcard-know-count",
+    "role": "status",
+    "label": "Count of Know ratings",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard-know-count on study"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcard-track-toggle",
+    "role": "button",
+    "label": "Toggle Track Progress sorting mode",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard-track-toggle on study"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcard-learning-btn",
+    "role": "button",
+    "label": "Mark card Still learning",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard-learning-btn on study"
+  },
+  {
+    "screen": "study",
+    "testId": "flashcard-know-btn",
+    "role": "button",
+    "label": "Mark card Know",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard-know-btn on study"
+  },
+  {
+    "screen": "study",
+    "testId": "study-delete-cancel-btn",
+    "role": "button",
+    "label": "Cancel flashcard deletion",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with study-delete-cancel-btn on study"
+  },
+  {
+    "screen": "study",
+    "testId": "study-delete-confirm-btn",
+    "role": "button",
+    "label": "Confirm flashcard deletion",
+    "preconditions": "Screen study active",
+    "inputs": [],
+    "expectedEffect": "Interacts with study-delete-confirm-btn on study"
+  },
+  {
+    "screen": "learn",
+    "testId": "learn-star-btn",
+    "role": "button",
+    "label": "Toggle star in Learn mode",
+    "preconditions": "Screen learn active",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn-star-btn on learn"
+  },
+  {
+    "screen": "analytics",
+    "testId": "analytics-start-flashcards-btn",
+    "role": "button",
+    "label": "Launch Flashcards from Progress",
+    "preconditions": "Screen analytics active",
+    "inputs": [],
+    "expectedEffect": "Interacts with analytics-start-flashcards-btn on analytics"
+  },
+  {
+    "screen": "analytics",
+    "testId": "analytics-start-learn-btn",
+    "role": "button",
+    "label": "Launch Learn from Progress",
+    "preconditions": "Screen analytics active",
+    "inputs": [],
+    "expectedEffect": "Interacts with analytics-start-learn-btn on analytics"
   }
 ]

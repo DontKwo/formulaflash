@@ -2009,6 +2009,276 @@
       "test_node_id": "playwright::settings::settings-order-ordered-btn",
       "sequence_number": 240,
       "screen_state_id": "settings"
+    },
+    {
+      "control_id": "brand-home-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::brand-home-btn",
+      "sequence_number": 241,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "sidebar-collapse-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::sidebar-collapse-btn",
+      "sequence_number": 242,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "sidebar-import-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::sidebar-import-btn",
+      "sequence_number": 243,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "sidebar-theme-toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::sidebar-theme-toggle",
+      "sequence_number": 244,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "topbar-search-input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::topbar-search-input",
+      "sequence_number": 245,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "home-hero-flashcards-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::home-hero-flashcards-btn",
+      "sequence_number": 246,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "home-hero-learn-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::home-hero-learn-btn",
+      "sequence_number": 247,
+      "screen_state_id": "home"
+    },
+    {
+      "control_id": "set-detail-write-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-detail-write-btn",
+      "sequence_number": 248,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-preview-flip-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-preview-flip-btn",
+      "sequence_number": 249,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-preview-prev-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-preview-prev-btn",
+      "sequence_number": 250,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-preview-next-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-preview-next-btn",
+      "sequence_number": 251,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-preview-expand-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-preview-expand-btn",
+      "sequence_number": 252,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-bucket-all",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-bucket-all",
+      "sequence_number": 253,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-bucket-new",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-bucket-new",
+      "sequence_number": 254,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-bucket-learning",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-bucket-learning",
+      "sequence_number": 255,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-bucket-almost",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-bucket-almost",
+      "sequence_number": 256,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-bucket-mastered",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-bucket-mastered",
+      "sequence_number": 257,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "set-bucket-starred",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::set::set-bucket-starred",
+      "sequence_number": 258,
+      "screen_state_id": "set"
+    },
+    {
+      "control_id": "flashcards-starred-only-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::flashcards-starred-only-btn",
+      "sequence_number": 259,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "flashcard-hint-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::flashcard-hint-btn",
+      "sequence_number": 260,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "flashcard-star-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::flashcard-star-btn",
+      "sequence_number": 261,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "flashcard-back-star-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::flashcard-back-star-btn",
+      "sequence_number": 262,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "flashcard-track-toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::flashcard-track-toggle",
+      "sequence_number": 263,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "flashcard-learning-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::flashcard-learning-btn",
+      "sequence_number": 264,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "flashcard-know-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::flashcard-know-btn",
+      "sequence_number": 265,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "study-delete-cancel-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::study-delete-cancel-btn",
+      "sequence_number": 266,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "study-delete-confirm-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::study-delete-confirm-btn",
+      "sequence_number": 267,
+      "screen_state_id": "study"
+    },
+    {
+      "control_id": "learn-star-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learn::learn-star-btn",
+      "sequence_number": 268,
+      "screen_state_id": "learn"
+    },
+    {
+      "control_id": "analytics-start-flashcards-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::analytics::analytics-start-flashcards-btn",
+      "sequence_number": 269,
+      "screen_state_id": "analytics"
+    },
+    {
+      "control_id": "analytics-start-learn-btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::analytics::analytics-start-learn-btn",
+      "sequence_number": 270,
+      "screen_state_id": "analytics"
     }
   ]
 }

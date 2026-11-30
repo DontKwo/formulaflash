@@ -45,7 +45,8 @@ export class SpacedScheduler {
     }
     const elapsedDays = Math.max(0, (now - card.lastReview) / MS_PER_DAY);
     // Standard power-law retrievability model: R(t, S) = (1 + 0.2346 * t / S)^-1
-    return 1 / (1 + (19 / 81) * (elapsedDays / card.stability));
+    const decayRatio = (19 / 81) * (elapsedDays / card.stability);
+    return 1 / (1 + decayRatio);
   }
 
   /**

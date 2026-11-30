@@ -1,9 +1,11 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { registry, type Verdict, type TermDefinition } from '@formulaflash/core';
-import { MathDisplay, MathText } from './components/MathDisplay.tsx';
-import { VirtualMathToolbar } from './components/VirtualMathToolbar.tsx';
-import { MathLiveField } from './components/MathLiveField.tsx';
-import { FlashcardViewer } from './components/FlashcardViewer.tsx';
+import { AppShell, type ShellMode } from './components/AppShell.tsx';
+import { HomeLibraryView } from './components/HomeLibraryView.tsx';
+import { SetPageView } from './components/SetPageView.tsx';
+import { FlashcardsStudyView } from './components/FlashcardsStudyView.tsx';
+import { LearnStudyView } from './components/LearnStudyView.tsx';
+import { AnalyticsView } from './components/AnalyticsView.tsx';
 import { CardCreatorModal } from './components/CardCreatorModal.tsx';
 import { SetSelectorModal } from './components/SetSelectorModal.tsx';
 import {
@@ -11,14 +13,12 @@ import {
   loadSettings,
   saveSettings,
   applyTheme,
+  resolveThemeName,
   type AppSettings,
   type TermDefinitionsSetting,
 } from './components/SettingsModal.tsx';
 import { SetGlossaryModal } from './components/SetGlossaryModal.tsx';
 import { ExportStudioModal } from './components/ExportStudioModal.tsx';
-import { InteractiveEquation } from './components/InteractiveEquation.tsx';
-import { AnalyticsView, type MasteryStats } from './components/AnalyticsView.tsx';
-import { SetDetailView } from './components/SetDetailView.tsx';
 import { ImportDeckModal } from './components/ImportDeckModal.tsx';
 import {
   loadSets,
@@ -33,19 +33,24 @@ import {
   CFD_DEFAULT_SET_ID,
   type FlashcardSet,
 } from './data/storage.ts';
+import {
+  computeMasteryStats,
+  computeStreakDays,
+  getLastSevenDayActivity,
+  loadProgressMap,
+  loadStarredIds,
+  loadStudyActivity,
+  recordCardOutcome,
+  recordStudyActivityDay,
+  saveProgressMap,
+  toggleStarredId,
+  type CardLearnRecord,
+  type StudyActivity,
+} from './data/progress-storage.ts';
 import { buildStudyOrder, createShuffleSeed } from './data/deck-order.ts';
 import type { FlashcardItem } from './data/sample-deck.ts';
 
-type AppMode = 'home' | 'set' | 'learn' | 'study' | 'analytics';
 type LearnQuestionStage = 'auto' | 'mc' | 'write';
-
-interface CardLearnRecord {
-  level: 0 | 1 | 2 | 3;
-  streak: number;
-  seen: number;
-  right: number;
-  wrong: number;
-}
 
 interface ToastState {
   message: string;
@@ -59,52 +64,24 @@ const TERMS_MODE_LABELS: Record<TermDefinitionsSetting, string> = {
   'off': 'Terms: Off',
 };
 
-function loadProgressMap(setId: string): Record<string, CardLearnRecord> {
-  try {
-    const raw = localStorage.getItem(`formulaflash_progress_${setId}`);
-    if (raw) return JSON.parse(raw) as Record<string, CardLearnRecord>;
-  } catch {
-    // Ignore storage errors
-  }
-  return {};
-}
-
-function computeMasteryStats(
-  cards: FlashcardItem[],
-  progress: Record<string, CardLearnRecord>
-): MasteryStats {
-  let mastered = 0;
-  let proficient = 0;
-  let familiar = 0;
-  let unseen = 0;
-  for (const c of cards) {
-    const lvl = progress[c.id]?.level ?? 0;
-    if (lvl === 3) mastered++;
-    else if (lvl === 2) proficient++;
-    else if (lvl === 1) familiar++;
-    else unseen++;
-  }
-  return { mastered, proficient, familiar, unseen };
-}
-
+// Orchestrate Quizlet/Knowt study shell, active set state, recall sessions, and modals.
 export const App: React.FC = () => {
   const [sets, setSets] = useState<FlashcardSet[]>(() => loadSets());
   const [activeSetId, setActiveSetId] = useState<string>(
     () => loadSets()[0]?.id || CFD_DEFAULT_SET_ID
   );
+  const [mode, setMode] = useState<ShellMode>('home');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [starredOnly, setStarredOnly] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [shuffleSeed, setShuffleSeed] = useState<number>(() => createShuffleSeed());
-  const [mode, setMode] = useState<AppMode>('home');
   const [isFlipped, setIsFlipped] = useState(false);
 
-  // Home dashboard state
   const [homeSearch, setHomeSearch] = useState('');
   const [showHomeCreateSet, setShowHomeCreateSet] = useState(false);
   const [homeNewSetName, setHomeNewSetName] = useState('');
   const [homeNewSetCategory, setHomeNewSetCategory] = useState('');
 
-  // Learn mode state
   const [userAnswer, setUserAnswer] = useState('');
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [showHint, setShowHint] = useState(false);
@@ -117,6 +94,10 @@ export const App: React.FC = () => {
   const [progressMap, setProgressMap] = useState<Record<string, CardLearnRecord>>(() =>
     loadProgressMap(loadSets()[0]?.id || CFD_DEFAULT_SET_ID)
   );
+  const [starredIds, setStarredIds] = useState<string[]>(() =>
+    loadStarredIds(loadSets()[0]?.id || CFD_DEFAULT_SET_ID)
+  );
+  const [studyActivity, setStudyActivity] = useState<StudyActivity>(() => loadStudyActivity());
 
   const [settings, setSettings] = useState<AppSettings>(() => {
     const loaded = loadSettings();
@@ -125,7 +106,6 @@ export const App: React.FC = () => {
   });
 
   const [sessionTermsMode, setSessionTermsMode] = useState<TermDefinitionsSetting | null>(null);
-
   const [showCardCreator, setShowCardCreator] = useState(false);
   const [editingCard, setEditingCard] = useState<FlashcardItem | undefined>(undefined);
   const [showSetSelector, setShowSetSelector] = useState(false);
@@ -135,22 +115,27 @@ export const App: React.FC = () => {
   const [showImportModal, setShowImportModal] = useState(false);
   const [importInitialText, setImportInitialText] = useState('');
 
-  useEffect(() => {
+  useEffect((): void => {
     applyTheme(settings.theme);
   }, [settings.theme]);
 
-  const activeSet = sets.find((s) => s.id === activeSetId) || sets[0];
-  const fullDeck = useMemo(() => activeSet?.cards || [], [activeSet]);
+  useEffect((): void => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [mode]);
 
-  const filteredHomeSets = useMemo(() => {
+  const activeSet = sets.find((s): boolean => s.id === activeSetId) || sets[0];
+  const fullDeck = useMemo((): FlashcardItem[] => activeSet?.cards || [], [activeSet]);
+
+  const filteredHomeSets = useMemo((): FlashcardSet[] => {
     const q = homeSearch.trim().toLowerCase();
     if (!q) return sets;
     return sets.filter(
-      (s) => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
+      (s): boolean =>
+        s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
     );
   }, [sets, homeSearch]);
 
-  const categories = useMemo(() => {
+  const categories = useMemo((): string[] => {
     const seen = new Set<string>();
     for (const c of fullDeck) {
       if (c.category) seen.add(c.category);
@@ -158,41 +143,31 @@ export const App: React.FC = () => {
     return Array.from(seen);
   }, [fullDeck]);
 
-  const filteredDeck = useMemo(() => {
-    if (categoryFilter === 'all') return fullDeck;
-    return fullDeck.filter((c) => c.category === categoryFilter);
-  }, [fullDeck, categoryFilter]);
+  const filteredDeck = useMemo((): FlashcardItem[] => {
+    return fullDeck.filter((c): boolean => {
+      if (categoryFilter !== 'all' && c.category !== categoryFilter) return false;
+      if (starredOnly && mode === 'study' && !starredIds.includes(c.id)) return false;
+      return true;
+    });
+  }, [fullDeck, categoryFilter, starredOnly, mode, starredIds]);
 
   const deck = useMemo(
-    () => buildStudyOrder(filteredDeck, settings.shuffleCards, shuffleSeed),
+    (): FlashcardItem[] => buildStudyOrder(filteredDeck, settings.shuffleCards, shuffleSeed),
     [filteredDeck, settings.shuffleCards, shuffleSeed]
   );
 
   const safeIndex = deck.length > 0 ? Math.min(currentIndex, deck.length - 1) : 0;
   const currentCard = deck[safeIndex];
-
   const effectiveTermsMode: TermDefinitionsSetting = sessionTermsMode || settings.termDefinitionsMode;
 
   const updateCardProgress = useCallback(
     (cardId: string, correct: boolean): void => {
-      setProgressMap((prev) => {
-        const cur = prev[cardId] || { level: 0, streak: 0, seen: 0, right: 0, wrong: 0 };
-        const nextLevel = correct
-          ? (Math.min(3, cur.level + 1) as 0 | 1 | 2 | 3)
-          : (Math.max(0, cur.level - 1) as 0 | 1 | 2 | 3);
-        const updated: Record<string, CardLearnRecord> = {
-          ...prev,
-          [cardId]: {
-            level: nextLevel,
-            streak: correct ? cur.streak + 1 : 0,
-            seen: cur.seen + 1,
-            right: cur.right + (correct ? 1 : 0),
-            wrong: cur.wrong + (correct ? 0 : 1),
-          },
-        };
-        localStorage.setItem(`formulaflash_progress_${activeSetId}`, JSON.stringify(updated));
+      setProgressMap((prev): Record<string, CardLearnRecord> => {
+        const updated = recordCardOutcome(prev, cardId, correct);
+        saveProgressMap(activeSetId, updated);
         return updated;
       });
+      setStudyActivity(recordStudyActivityDay());
     },
     [activeSetId]
   );
@@ -208,14 +183,13 @@ export const App: React.FC = () => {
       ? 'mc'
       : 'write';
 
-  // Build deterministic 4-choice options for the current card in MC stage
-  const mcOptions = useMemo(() => {
+  const mcOptions = useMemo((): FlashcardItem[] => {
     if (!currentCard) return [];
     const pool = fullDeck.filter(
-      (c) => c.id !== currentCard.id && c.latexAnswer !== currentCard.latexAnswer
+      (c): boolean => c.id !== currentCard.id && c.latexAnswer !== currentCard.latexAnswer
     );
-    const sameCat = pool.filter((c) => c.category === currentCard.category);
-    const diffCat = pool.filter((c) => c.category !== currentCard.category);
+    const sameCat = pool.filter((c): boolean => c.category === currentCard.category);
+    const diffCat = pool.filter((c): boolean => c.category !== currentCard.category);
     const orderedPool = [...sameCat, ...diffCat];
 
     let seed = 17;
@@ -232,7 +206,7 @@ export const App: React.FC = () => {
     while (distractors.length < 3 && working.length > 0) {
       const idx = Math.floor(rand() * working.length);
       const picked = working.splice(idx, 1)[0];
-      if (!distractors.some((d) => d.latexAnswer === picked.latexAnswer)) {
+      if (!distractors.some((d): boolean => d.latexAnswer === picked.latexAnswer)) {
         distractors.push(picked);
       }
     }
@@ -240,22 +214,30 @@ export const App: React.FC = () => {
     const choices = [currentCard, ...distractors];
     for (let i = choices.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
-      const tmp = choices[i];
+      const swappedChoice = choices[i];
       choices[i] = choices[j];
-      choices[j] = tmp;
+      choices[j] = swappedChoice;
     }
     return choices;
   }, [currentCard, fullDeck]);
 
   const analyticsStats = useMemo(
-    () => computeMasteryStats(deck, progressMap),
-    [deck, progressMap]
+    () => computeMasteryStats(fullDeck, progressMap),
+    [fullDeck, progressMap]
+  );
+  const streakDays = useMemo(
+    () => computeStreakDays(studyActivity.dates),
+    [studyActivity.dates]
+  );
+  const recentDays = useMemo(
+    () => getLastSevenDayActivity(studyActivity.dates),
+    [studyActivity.dates]
   );
 
   const showToastNotification = useCallback((message: string, onUndo?: () => void): void => {
     setToast({ message, onUndo });
-    setTimeout(() => {
-      setToast((prev) => (prev?.message === message ? null : prev));
+    setTimeout((): void => {
+      setToast((prev): ToastState | null => (prev?.message === message ? null : prev));
     }, 4500);
   }, []);
 
@@ -271,13 +253,13 @@ export const App: React.FC = () => {
 
   const handleNext = useCallback((): void => {
     if (deck.length === 0) return;
-    setCurrentIndex((prev) => (prev + 1) % deck.length);
+    setCurrentIndex((prev): number => (prev + 1) % deck.length);
     resetCardSessionUi();
   }, [deck.length, resetCardSessionUi]);
 
   const handlePrev = useCallback((): void => {
     if (deck.length === 0) return;
-    setCurrentIndex((prev) => (prev - 1 + deck.length) % deck.length);
+    setCurrentIndex((prev): number => (prev - 1 + deck.length) % deck.length);
     resetCardSessionUi();
   }, [deck.length, resetCardSessionUi]);
 
@@ -285,17 +267,28 @@ export const App: React.FC = () => {
     (id: string): void => {
       setActiveSetId(id);
       setCategoryFilter('all');
+      setStarredOnly(false);
       setCurrentIndex(0);
       setShuffleSeed(createShuffleSeed());
       setProgressMap(loadProgressMap(id));
+      setStarredIds(loadStarredIds(id));
       resetCardSessionUi();
     },
     [resetCardSessionUi]
   );
 
-  const handleOpenSetInMode = (setId: string, nextMode: AppMode): void => {
+  const handleOpenSetInMode = (setId: string, nextMode: ShellMode): void => {
     handleSelectSetId(setId);
     setMode(nextMode);
+  };
+
+  const handleToggleTheme = (): void => {
+    const resolved = resolveThemeName(settings.theme);
+    const nextTheme = resolved === 'dark' ? 'light' : 'dark';
+    const nextSettings: AppSettings = { ...settings, theme: nextTheme };
+    setSettings(nextSettings);
+    saveSettings(nextSettings);
+    applyTheme(nextTheme);
   };
 
   const handleToggleShuffleOrder = (): void => {
@@ -312,7 +305,7 @@ export const App: React.FC = () => {
   };
 
   const handleReshuffleDeck = (): void => {
-    setShuffleSeed((prev) => (prev + 1) >>> 0);
+    setShuffleSeed((prev): number => (prev + 1) >>> 0);
     setCurrentIndex(0);
     resetCardSessionUi();
     showToastNotification('Deck reshuffled');
@@ -330,9 +323,13 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleInsertSnippet = useCallback((snippet: string): void => {
-    setUserAnswer((prev) => prev + snippet);
-  }, []);
+  const handleToggleStarCard = useCallback(
+    (cardId: string): void => {
+      const updated = toggleStarredId(activeSetId, cardId);
+      setStarredIds(updated);
+    },
+    [activeSetId]
+  );
 
   const handleSelectMcOption = useCallback(
     (idx: number): void => {
@@ -340,18 +337,16 @@ export const App: React.FC = () => {
       const picked = mcOptions[idx];
       if (!picked) return;
 
-      // Lock display to 'mc' until user chooses Next Card or Now Write This Formula
       setLearnStageOverride('mc');
       setSelectedMcIdx(idx);
       const isRight = picked.id === currentCard.id || picked.latexAnswer === currentCard.latexAnswer;
-      const result: Verdict = {
+      setVerdict({
         correct: isRight,
         via: 'exact',
         message: isRight
-          ? 'Multiple choice mastered! You are ready to write this equation from recall.'
-          : `Selected incorrect option (${String.fromCharCode(65 + idx)}). Compare with the target equation below.`,
-      };
-      setVerdict(result);
+          ? 'Multiple choice mastered. Write this formula from recall next.'
+          : `Selected incorrect option (${idx + 1}). Compare with the target equation below.`,
+      });
       updateCardProgress(currentCard.id, isRight);
       setScore((prev) => ({
         correct: prev.correct + (isRight ? 1 : 0),
@@ -402,13 +397,6 @@ export const App: React.FC = () => {
     });
   }, [currentCard, activeLearnStage]);
 
-  const handleAdvanceToWrite = useCallback((): void => {
-    setLearnStageOverride('write');
-    setVerdict(null);
-    setUserAnswer('');
-    setSelectedMcIdx(null);
-  }, []);
-
   const handleCreateSet = (name: string, category: string): void => {
     const newSet: FlashcardSet = {
       id: crypto.randomUUID(),
@@ -418,8 +406,7 @@ export const App: React.FC = () => {
       glossary: {},
     };
     saveSet(newSet);
-    const updated = loadSets();
-    setSets(updated);
+    setSets(loadSets());
     handleSelectSetId(newSet.id);
     setMode('set');
     showToastNotification(`Created study set "${name}"`);
@@ -449,32 +436,6 @@ export const App: React.FC = () => {
     showToastNotification(`Card "${card.title}" saved`);
   };
 
-  const handleBulkAddCards = (cards: FlashcardItem[]): void => {
-    addCardsToSet(activeSetId, cards);
-    setSets(loadSets());
-    showToastNotification(`Imported ${cards.length} cards`);
-  };
-
-  const handleImportCreateSet = (
-    name: string,
-    category: string,
-    cards: FlashcardItem[],
-    glossary?: Record<string, TermDefinition>
-  ): void => {
-    const created = createSetWithCards(name, category, cards, glossary);
-    setSets(loadSets());
-    handleSelectSetId(created.id);
-    setMode('set');
-    showToastNotification(`Created "${created.name}" with ${cards.length} cards`);
-  };
-
-  const handleImportAppendCards = (targetSetId: string, cards: FlashcardItem[]): void => {
-    addCardsToSet(targetSetId, cards);
-    setSets(loadSets());
-    handleSelectSetId(targetSetId);
-    showToastNotification(`Added ${cards.length} cards to study set`);
-  };
-
   const handleDeleteSet = (setId: string): void => {
     if (sets.length <= 1) return;
     const deleted = sets.find((s): boolean => s.id === setId);
@@ -484,9 +445,7 @@ export const App: React.FC = () => {
     setSets(nextSets);
     if (activeSetId === setId && nextSets[0]) {
       handleSelectSetId(nextSets[0].id);
-      if (mode === 'set') {
-        setMode('home');
-      }
+      if (mode === 'set') setMode('home');
     }
     showToastNotification(`Deleted "${deleted.name}"`, (): void => {
       saveSet(deleted);
@@ -496,14 +455,12 @@ export const App: React.FC = () => {
   };
 
   const handleDeleteCard = (cardId: string): void => {
-    const cardToDelete = fullDeck.find((c) => c.id === cardId);
+    const cardToDelete = fullDeck.find((c): boolean => c.id === cardId);
     if (!cardToDelete) return;
-
     deleteCard(activeSetId, cardId);
     setSets(loadSets());
-    setCurrentIndex((prev) => Math.max(0, Math.min(prev, deck.length - 2)));
-
-    showToastNotification('Card deleted', () => {
+    setCurrentIndex((prev): number => Math.max(0, Math.min(prev, deck.length - 2)));
+    showToastNotification('Card deleted', (): void => {
       saveCard(activeSetId, cardToDelete);
       setSets(loadSets());
     });
@@ -516,18 +473,17 @@ export const App: React.FC = () => {
 
   const handleApplyTermToSetGlossary = (term: TermDefinition): void => {
     const currentGlossary = activeSet?.glossary || {};
-    const updatedGlossary = { ...currentGlossary, [term.symbol]: term };
-    handleSaveSetGlossary(updatedGlossary);
+    handleSaveSetGlossary({ ...currentGlossary, [term.symbol]: term });
     showToastNotification(`Added "${term.symbol}" to ${activeSet?.name || 'deck'} glossary`);
   };
 
   const handleApplyGlossaryDefinitionToCards = (symbol: string, term: TermDefinition): void => {
     const currentSets = loadSets();
-    const setIdx = currentSets.findIndex((s) => s.id === activeSetId);
+    const setIdx = currentSets.findIndex((s): boolean => s.id === activeSetId);
     if (setIdx >= 0) {
       for (const card of currentSets[setIdx].cards) {
         if (!card.terms) card.terms = [];
-        const existing = card.terms.find((t) => t.symbol === symbol);
+        const existing = card.terms.find((t): boolean => t.symbol === symbol);
         if (!existing || !existing.definition) {
           if (existing) {
             existing.name = term.name;
@@ -546,904 +502,237 @@ export const App: React.FC = () => {
     }
   };
 
-  const progressPercent = deck.length > 0 ? ((safeIndex + 1) / deck.length) * 100 : 0;
+  const handleCycleTermsMode = (): void => {
+    const modes: TermDefinitionsSetting[] = ['on-request', 'after-answer', 'hint-before-answer', 'off'];
+    const nextMode = modes[(modes.indexOf(effectiveTermsMode) + 1) % modes.length];
+    setSessionTermsMode(nextMode);
+    showToastNotification(TERMS_MODE_LABELS[nextMode]);
+  };
 
   return (
     <>
-      {/* Quizlet / Knowt Style Global Navigation Bar */}
-      <header className="app-topbar" role="banner">
-        <div className="topbar-left">
-          <button
-            type="button"
-            className="brand-btn"
-            onClick={() => setMode('home')}
-            aria-label="Formula Flash Home"
-          >
-            <span className="brand-emblem" aria-hidden="true">f(x)</span>
-            <div className="brand-copy">
-              <span className="brand-title">Formula Flash</span>
-              <span className="brand-subtitle">Symbolic Recall & Cheat Sheet Studio</span>
-            </div>
-          </button>
-        </div>
-
-        <nav className="mode-toggle" role="tablist" aria-label="Primary navigation">
-          <button
-            type="button"
-            role="tab"
-            data-testid="mode-tab-home"
-            aria-selected={mode === 'home'}
-            className={`mode-tab ${mode === 'home' ? 'active' : ''}`}
-            onClick={() => setMode('home')}
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            role="tab"
-            data-testid="mode-tab-set"
-            aria-selected={mode === 'set'}
-            className={`mode-tab ${mode === 'set' ? 'active' : ''}`}
-            onClick={() => setMode('set')}
-          >
-            Set
-          </button>
-          <button
-            type="button"
-            role="tab"
-            data-testid="mode-tab-learn"
-            aria-selected={mode === 'learn'}
-            className={`mode-tab ${mode === 'learn' ? 'active' : ''}`}
-            onClick={() => setMode('learn')}
-          >
-            Learn
-          </button>
-          <button
-            type="button"
-            role="tab"
-            data-testid="mode-tab-study"
-            aria-selected={mode === 'study'}
-            className={`mode-tab ${mode === 'study' ? 'active' : ''}`}
-            onClick={() => setMode('study')}
-          >
-            Flashcards
-          </button>
-          <button
-            type="button"
-            role="tab"
-            data-testid="mode-tab-analytics"
-            aria-selected={mode === 'analytics'}
-            className={`mode-tab ${mode === 'analytics' ? 'active' : ''}`}
-            onClick={() => setMode('analytics')}
-          >
-            Progress
-          </button>
-        </nav>
-
-        <div className="topbar-actions">
-          <button
-            type="button"
-            data-testid="nav-decks-btn"
-            className="header-btn"
-            onClick={() => setShowSetSelector(true)}
-            aria-label="All Study Sets"
-          >
-            All Sets
-          </button>
-          <button
-            type="button"
-            data-testid="nav-export-pdf-btn"
-            className="header-btn"
-            onClick={() => setShowExportStudio(true)}
-            aria-label="Export PDF"
-          >
-            Export PDF
-          </button>
-          <button
-            type="button"
-            data-testid="nav-add-card-btn"
-            className="header-btn header-btn-accent"
-            onClick={() => {
-              setEditingCard(undefined);
-              setShowCardCreator(true);
-            }}
-            aria-label="Add Card"
-          >
-            + Add Card
-          </button>
-          <button
-            type="button"
-            data-testid="nav-settings-btn"
-            className="header-btn"
-            onClick={() => setShowSettings(true)}
-            aria-label="Settings"
-          >
-            Settings
-          </button>
-        </div>
-      </header>
-
-      <main className="app-main">
+      <AppShell
+        mode={mode}
+        sets={sets}
+        activeSetId={activeSetId}
+        searchQuery={homeSearch}
+        resolvedTheme={resolveThemeName(settings.theme)}
+        onChangeMode={(next): void => {
+          setMode(next);
+          if (next === 'learn') {
+            resetCardSessionUi();
+          }
+        }}
+        onSelectSet={handleSelectSetId}
+        onChangeSearch={(q): void => {
+          setHomeSearch(q);
+          if (mode !== 'home' && q.trim()) {
+            setMode('home');
+          }
+        }}
+        onToggleTheme={handleToggleTheme}
+        onOpenAllSets={(): void => setShowSetSelector(true)}
+        onOpenExportPdf={(): void => setShowExportStudio(true)}
+        onOpenImport={(): void => {
+          setImportInitialText('');
+          setShowImportModal(true);
+        }}
+        onOpenAddCard={(): void => {
+          setEditingCard(undefined);
+          setShowCardCreator(true);
+        }}
+        onOpenSettings={(): void => setShowSettings(true)}
+      >
         {mode === 'home' ? (
-          <section className="home-dashboard" aria-label="Study Library Home">
-            <div className="home-hero">
-              <div className="home-hero-copy">
-                <h1 className="home-hero-title">Your Study Sets</h1>
-                <p className="home-hero-desc">
-                  Choose a set to practice in Learn or Flashcards mode, manage its symbol glossary, or build a custom PDF cheat sheet.
-                </p>
-              </div>
-              <div className="home-toolbar">
-                <input
-                  type="search"
-                  data-testid="home-search-input"
-                  className="home-search-input"
-                  value={homeSearch}
-                  onChange={(e): void => setHomeSearch(e.target.value)}
-                  placeholder="Search study sets or topics..."
-                  aria-label="Search study sets"
-                />
-                <button
-                  type="button"
-                  data-testid="home-import-deck-btn"
-                  className="btn-secondary home-import-cta"
-                  onClick={(): void => {
-                    setImportInitialText('');
-                    setShowImportModal(true);
-                  }}
-                >
-                  Import Deck
-                </button>
-                <button
-                  type="button"
-                  data-testid="home-create-set-btn"
-                  className="btn-primary home-create-cta"
-                  onClick={(): void => setShowHomeCreateSet(!showHomeCreateSet)}
-                >
-                  + Create New Set
-                </button>
-              </div>
-            </div>
-
-            {showHomeCreateSet && (
-              <div className="home-create-card" role="region" aria-label="Create New Study Set">
-                <div className="home-create-fields">
-                  <div className="input-group">
-                    <label htmlFor="home-create-name">Set Title *</label>
-                    <input
-                      id="home-create-name"
-                      data-testid="home-create-name-input"
-                      type="text"
-                      value={homeNewSetName}
-                      onChange={(e): void => setHomeNewSetName(e.target.value)}
-                      placeholder="e.g. Compressible Flow Exam 2"
-                      autoFocus
-                    />
-                  </div>
-                  <div className="input-group">
-                    <label htmlFor="home-create-category">Subject / Category</label>
-                    <input
-                      id="home-create-category"
-                      data-testid="home-create-category-input"
-                      type="text"
-                      value={homeNewSetCategory}
-                      onChange={(e): void => setHomeNewSetCategory(e.target.value)}
-                      placeholder="e.g. Aerospace Engineering"
-                    />
-                  </div>
-                </div>
-                <div className="home-create-actions">
-                  <button
-                    type="button"
-                    data-testid="home-create-cancel-btn"
-                    className="btn-secondary"
-                    onClick={(): void => setShowHomeCreateSet(false)}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="home-create-submit-btn"
-                    className="btn-primary"
-                    disabled={!homeNewSetName.trim()}
-                    onClick={handleHomeCreateSetSubmit}
-                  >
-                    Create Set
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="home-section">
-              <div className="home-section-header">
-                <h2 className="home-section-title">My Study Sets ({filteredHomeSets.length})</h2>
-              </div>
-
-              {filteredHomeSets.length === 0 ? (
-                <div className="home-empty-state">
-                  No saved sets match "{homeSearch}". Clear the search or create a new set.
-                </div>
-              ) : (
-                <div className="home-sets-grid">
-                  {filteredHomeSets.map((set, idx) => {
-                    const setProgress = loadProgressMap(set.id);
-                    const stats = computeMasteryStats(set.cards, setProgress);
-                    const total = set.cards.length;
-                    const pctMastered = total > 0 ? Math.round(((stats.mastered + stats.proficient) / total) * 100) : 0;
-                    const glossaryCount = Object.keys(set.glossary || {}).length;
-                    const isCurrent = set.id === activeSetId;
-
-                    return (
-                      <article
-                        key={set.id}
-                        className={`home-set-card ${isCurrent ? 'active-set' : ''}`}
-                      >
-                        <div className="home-set-card-top">
-                          <span className="deck-tag">{set.category}</span>
-                          <div className="home-set-badges">
-                            <span className="home-stat-pill">{total} cards</span>
-                            <span className="home-stat-pill">{glossaryCount} terms</span>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          className="home-set-title-btn"
-                          data-testid={`home-set-card-title-${idx}`}
-                          onClick={() => handleOpenSetInMode(set.id, 'set')}
-                        >
-                          <h3 className="home-set-title">{set.name}</h3>
-                        </button>
-
-                        <div className="home-set-progress">
-                          <div className="home-progress-track">
-                            <div
-                              className="home-progress-fill"
-                              style={{ width: `${pctMastered}%` }}
-                            />
-                          </div>
-                          <span className="home-progress-label">
-                            {stats.mastered + stats.proficient} mastered · {stats.unseen} unseen
-                          </span>
-                        </div>
-
-                        <div className="home-set-actions home-set-actions-3col">
-                          <button
-                            type="button"
-                            data-testid={`home-set-open-${idx}`}
-                            className="home-action-primary"
-                            onClick={() => handleOpenSetInMode(set.id, 'set')}
-                          >
-                            Open Set
-                          </button>
-                          <button
-                            type="button"
-                            data-testid={`home-set-study-${idx}`}
-                            className="home-action-btn"
-                            onClick={() => handleOpenSetInMode(set.id, 'study')}
-                          >
-                            Flashcards
-                          </button>
-                          <button
-                            type="button"
-                            data-testid={`home-set-learn-${idx}`}
-                            className="home-action-btn"
-                            onClick={() => handleOpenSetInMode(set.id, 'learn')}
-                          >
-                            Learn
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </section>
-        ) : mode === 'set' && activeSet ? (
-          <SetDetailView
+          <HomeLibraryView
+            sets={sets}
+            filteredSets={filteredHomeSets}
             activeSet={activeSet}
-            stats={computeMasteryStats(fullDeck, progressMap)}
+            searchQuery={homeSearch}
+            streakDays={streakDays}
+            recentDays={recentDays}
+            totalReviewed={studyActivity.totalReviewed}
+            showCreateCard={showHomeCreateSet}
+            newSetName={homeNewSetName}
+            newSetCategory={homeNewSetCategory}
+            onChangeSearch={setHomeSearch}
+            onOpenImport={(): void => {
+              setImportInitialText('');
+              setShowImportModal(true);
+            }}
+            onToggleCreateCard={(): void => setShowHomeCreateSet((prev): boolean => !prev)}
+            onChangeNewSetName={setHomeNewSetName}
+            onChangeNewSetCategory={setHomeNewSetCategory}
+            onCreateSetSubmit={handleHomeCreateSetSubmit}
+            onCancelCreateSet={(): void => setShowHomeCreateSet(false)}
+            onOpenSetInMode={handleOpenSetInMode}
+          />
+        ) : mode === 'set' && activeSet ? (
+          <SetPageView
+            activeSet={activeSet}
+            stats={analyticsStats}
+            progressMap={progressMap}
+            starredIds={starredIds}
             canDeleteSet={sets.length > 1}
-            onBack={() => setMode('home')}
-            onStartFlashcards={() => setMode('study')}
-            onStartLearn={() => setMode('learn')}
-            onOpenProgress={() => setMode('analytics')}
-            onAddCard={() => {
+            onBack={(): void => setMode('home')}
+            onStartFlashcards={(): void => setMode('study')}
+            onStartLearn={(): void => {
+              resetCardSessionUi();
+              setMode('learn');
+            }}
+            onStartWrite={(): void => {
+              resetCardSessionUi();
+              setLearnStageOverride('write');
+              setMode('learn');
+            }}
+            onOpenProgress={(): void => setMode('analytics')}
+            onAddCard={(): void => {
               setEditingCard(undefined);
               setShowCardCreator(true);
             }}
-            onEditCard={(card) => {
+            onEditCard={(card): void => {
               setEditingCard(card);
               setShowCardCreator(true);
             }}
             onDeleteCard={handleDeleteCard}
-            onOpenGlossary={() => setShowGlossaryModal(true)}
-            onOpenExportPdf={() => setShowExportStudio(true)}
-            onOpenImport={() => {
+            onToggleStarCard={handleToggleStarCard}
+            onOpenGlossary={(): void => setShowGlossaryModal(true)}
+            onOpenExportPdf={(): void => setShowExportStudio(true)}
+            onOpenImport={(): void => {
               setImportInitialText('');
               setShowImportModal(true);
             }}
             onUpdateMeta={handleUpdateSetMeta}
-            onDeleteSet={() => handleDeleteSet(activeSet.id)}
+            onDeleteSet={(): void => handleDeleteSet(activeSet.id)}
+          />
+        ) : mode === 'study' ? (
+          <FlashcardsStudyView
+            setName={activeSet?.name || 'Study Set'}
+            totalDeckCount={fullDeck.length}
+            cardsCount={deck.length}
+            currentIndex={safeIndex}
+            currentCard={currentCard}
+            categories={categories}
+            categoryFilter={categoryFilter}
+            isFlipped={isFlipped}
+            starredIds={starredIds}
+            starredOnly={starredOnly}
+            shuffleCards={settings.shuffleCards}
+            effectiveTermsMode={effectiveTermsMode}
+            termsModeLabel={TERMS_MODE_LABELS[effectiveTermsMode]}
+            glossary={activeSet?.glossary}
+            onBackToSets={(): void => setMode('home')}
+            onOpenSetPage={(): void => setMode('set')}
+            onChangeCategory={(cat): void => {
+              setCategoryFilter(cat);
+              setCurrentIndex(0);
+              resetCardSessionUi();
+            }}
+            onToggleStarredOnly={(): void => {
+              setStarredOnly((prev): boolean => !prev);
+              setCurrentIndex(0);
+              resetCardSessionUi();
+            }}
+            onToggleStarCard={handleToggleStarCard}
+            onToggleOrder={handleToggleShuffleOrder}
+            onReshuffle={handleReshuffleDeck}
+            onCycleTermsMode={handleCycleTermsMode}
+            onOpenGlossary={(): void => setShowGlossaryModal(true)}
+            onFlip={(): void => setIsFlipped((prev): boolean => !prev)}
+            onPrev={handlePrev}
+            onNext={handleNext}
+            onRateCard={(cardId, know): void => {
+              updateCardProgress(cardId, know);
+              showToastNotification(know ? 'Marked Know' : 'Marked Still learning');
+            }}
+            onEditCard={(card): void => {
+              setEditingCard(card);
+              setShowCardCreator(true);
+            }}
+            onDeleteCard={handleDeleteCard}
+            onAddCard={(): void => {
+              setEditingCard(undefined);
+              setShowCardCreator(true);
+            }}
+          />
+        ) : mode === 'analytics' ? (
+          <AnalyticsView
+            stats={analyticsStats}
+            totalSessions={score.total > 0 ? 1 : 0}
+            streakDays={Math.max(streakDays, 1)}
+            recentDays={recentDays}
+            totalReviewed={studyActivity.totalReviewed}
+            onStartLearn={(): void => setMode('learn')}
+            onStartFlashcards={(): void => setMode('study')}
           />
         ) : (
-          <div className="study-workspace">
-            {/* Compact Single-Row Study Context Bar */}
-            <section className="study-set-bar" aria-label="Active study set controls">
-              <div className="study-set-left">
-                <button
-                  type="button"
-                  data-testid="back-to-home-btn"
-                  className="back-home-btn"
-                  onClick={() => setMode('home')}
-                >
-                  Back to Sets
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="study-set-overview-btn"
-                  className="study-set-identity-btn"
-                  onClick={() => setMode('set')}
-                  title="Open Set Page"
-                >
-                  <span className="study-set-name">{activeSet?.name || 'Study Set'}</span>
-                  <span className="deck-picker-count">{fullDeck.length}</span>
-                </button>
-
-                {categories.length > 1 && (
-                  <select
-                    data-testid="deck-category-filter"
-                    className="deck-category-select"
-                    aria-label="Filter by topic category"
-                    value={categoryFilter}
-                    onChange={(e) => {
-                      setCategoryFilter(e.target.value);
-                      setCurrentIndex(0);
-                      resetCardSessionUi();
-                    }}
-                  >
-                    <option value="all">All Topics ({fullDeck.length})</option>
-                    {categories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-
-              <div className="study-set-right">
-                <button
-                  type="button"
-                  data-testid="session-order-toggle"
-                  className={`order-mode-pill ${settings.shuffleCards ? 'is-shuffled' : 'is-ordered'}`}
-                  title="Toggle between shuffled and ordered card sequence"
-                  onClick={handleToggleShuffleOrder}
-                >
-                  <span>{settings.shuffleCards ? 'Order: Shuffled' : 'Order: Ordered'}</span>
-                </button>
-
-                {settings.shuffleCards && deck.length > 1 && (
-                  <button
-                    type="button"
-                    data-testid="session-reshuffle-btn"
-                    className="study-tool-btn"
-                    onClick={handleReshuffleDeck}
-                  >
-                    Reshuffle
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  data-testid="session-terms-mode-toggle"
-                  className={`terms-mode-pill mode-${effectiveTermsMode}`}
-                  title="Cycle variable & term definition visibility mode for this session"
-                  onClick={() => {
-                    const modes: TermDefinitionsSetting[] = [
-                      'on-request',
-                      'after-answer',
-                      'hint-before-answer',
-                      'off',
-                    ];
-                    const nextMode = modes[(modes.indexOf(effectiveTermsMode) + 1) % modes.length];
-                    setSessionTermsMode(nextMode);
-                    showToastNotification(TERMS_MODE_LABELS[nextMode]);
-                  }}
-                >
-                  <span className="terms-mode-dot" aria-hidden="true" />
-                  <span>{TERMS_MODE_LABELS[effectiveTermsMode]}</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="nav-glossary-btn"
-                  className="study-tool-btn"
-                  onClick={() => setShowGlossaryModal(true)}
-                  aria-label="Deck Glossary"
-                >
-                  Deck Glossary
-                </button>
-
-                {mode === 'study' && currentCard && (
-                  <>
-                    <button
-                      type="button"
-                      data-testid="study-edit-btn"
-                      className="study-tool-btn"
-                      onClick={() => {
-                        setEditingCard(currentCard);
-                        setShowCardCreator(true);
-                      }}
-                    >
-                      Edit Card
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="study-delete-btn"
-                      className="study-tool-btn danger"
-                      onClick={() => handleDeleteCard(currentCard.id)}
-                    >
-                      Delete Card
-                    </button>
-                  </>
-                )}
-              </div>
-            </section>
-
-            {deck.length === 0 ? (
-              <section className="flashcard" style={{ textAlign: 'center', padding: '44px 20px', justifyContent: 'center' }}>
-                <h2 className="card-title">This study set has no cards yet</h2>
-                <p className="card-prompt" style={{ marginBottom: '24px' }}>
-                  {categoryFilter !== 'all'
-                    ? 'No cards match this topic filter. Reset the topic filter or add a new card.'
-                    : 'Add equations or terms to start practicing in Learn or Flashcards mode.'}
-                </p>
-                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    data-testid="empty-add-card-btn"
-                    className="btn-primary"
-                    style={{ flex: 'none', minWidth: '180px' }}
-                    onClick={() => {
-                      setEditingCard(undefined);
-                      setShowCardCreator(true);
-                    }}
-                  >
-                    Add Your First Card
-                  </button>
-                </div>
-              </section>
-            ) : (
-              <>
-                <section className="deck-meta" aria-label="Session status and progress">
-                  <div className="deck-meta-tags">
-                    <span className="deck-tag">{currentCard.category}</span>
-                    {mode === 'learn' && (
-                      <span className="session-score-inline">
-                        Session Score: {score.correct} / {score.total}
-                      </span>
-                    )}
-                  </div>
-                  <span className="card-counter">
-                    Card {safeIndex + 1} of {deck.length}
-                  </span>
-                </section>
-
-                <div
-                  className="progress-bar-container"
-                  role="progressbar"
-                  aria-valuenow={Math.round(progressPercent)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label="Session progress"
-                >
-                  <div className="progress-bar-fill" style={{ width: `${progressPercent}%` }} />
-                </div>
-
-                {mode === 'analytics' ? (
-                  <AnalyticsView
-                    stats={analyticsStats}
-                    totalSessions={score.total > 0 ? 1 : 0}
-                    streakDays={1}
-                  />
-                ) : mode === 'study' ? (
-                  <section className="flashcard-wrapper" aria-label="Flashcard Viewer">
-                    <FlashcardViewer
-                      card={currentCard}
-                      isFlipped={isFlipped}
-                      onFlip={() => setIsFlipped(!isFlipped)}
-                      setGlossary={activeSet?.glossary}
-                      termDefinitionsMode={effectiveTermsMode}
-                      onEditTerms={() => {
-                        setEditingCard(currentCard);
-                        setShowCardCreator(true);
-                      }}
-                    />
-
-                    <div className="study-bottom-bar study-bottom-centered">
-                      <button
-                        type="button"
-                        data-testid="study-prev-btn"
-                        className="btn-secondary"
-                        onClick={handlePrev}
-                        aria-label="Previous card"
-                      >
-                        Previous
-                      </button>
-                      <button
-                        type="button"
-                        data-testid="study-flip-btn"
-                        className="btn-primary"
-                        onClick={() => setIsFlipped(!isFlipped)}
-                        aria-label="Flip Card"
-                      >
-                        Flip Card
-                      </button>
-                      <button
-                        type="button"
-                        data-testid="study-next-btn"
-                        className="btn-secondary"
-                        onClick={handleNext}
-                        aria-label="Next card"
-                      >
-                        Next
-                      </button>
-                    </div>
-                  </section>
-                ) : (
-                  <section className="learn-panel" aria-label="Learn Interactive Mode">
-                    <article className="flashcard learn-question-card" style={{ minHeight: 'auto', cursor: 'default' }}>
-                      <div className="card-body" style={{ alignItems: 'flex-start', textAlign: 'left', width: '100%' }}>
-                        <div className="learn-card-stage-row">
-                          <span className={`stage-badge stage-${activeLearnStage}`}>
-                            {activeLearnStage === 'mc'
-                              ? 'Step 1 of 2 - Multiple Choice'
-                              : 'Step 2 of 2 - Write Equation'}
-                          </span>
-                          <button
-                            type="button"
-                            data-testid="learn-switch-write-btn"
-                            className="stage-switch-btn"
-                            onClick={() => {
-                              setLearnStageOverride(activeLearnStage === 'mc' ? 'write' : 'mc');
-                              setVerdict(null);
-                              setSelectedMcIdx(null);
-                            }}
-                          >
-                            {activeLearnStage === 'mc' ? 'Switch to Write Mode' : 'Switch to Multiple Choice'}
-                          </button>
-                        </div>
-
-                        <h2 className="card-title">
-                          <MathText text={currentCard.title} />
-                        </h2>
-                        <p className="card-prompt" style={{ maxWidth: '100%' }}>
-                          <MathText text={currentCard.prompt} />
-                        </p>
-
-                        {effectiveTermsMode === 'hint-before-answer' &&
-                          (currentCard.checker || 'math') !== 'text' &&
-                          (currentCard.checker || 'math') !== 'numeric' && (
-                          <div style={{ marginTop: '12px', width: '100%', minWidth: 0 }}>
-                            <button
-                              type="button"
-                              data-testid="learn-terms-hint-btn"
-                              className="toolbar-btn"
-                              style={{ fontSize: '12px', padding: '4px 10px', height: '32px', minHeight: '32px', marginBottom: '6px' }}
-                              onClick={(): void => setShowLearnTermsHint(!showLearnTermsHint)}
-                            >
-                              {showLearnTermsHint ? 'Hide Variable Hints' : 'Peek Variables & Definitions'}
-                            </button>
-                            {showLearnTermsHint && (
-                              <InteractiveEquation
-                                latex={currentCard.latexAnswer}
-                                cardTerms={currentCard.terms}
-                                setGlossary={activeSet?.glossary}
-                                hideSymbolsInitially={true}
-                              />
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </article>
-
-                    {showHint && currentCard.hint && (
-                      <aside className="hint-box" role="note" aria-label="Hint">
-                        <strong>Hint: </strong>
-                        <MathText text={currentCard.hint} />
-                      </aside>
-                    )}
-
-                    {activeLearnStage === 'mc' && mcOptions.length > 0 ? (
-                      <div className="mc-stage-container" aria-label="Multiple Choice Formula Options">
-                        <div className="mc-stage-header">
-                          <span className="input-label">
-                            {(currentCard.checker || 'math') === 'text'
-                              ? 'Choose the matching answer'
-                              : 'Choose the matching formula'}
-                          </span>
-                          <span className="input-helper">Master recognition before writing from recall</span>
-                        </div>
-                        <div className="mc-options-grid">
-                          {mcOptions.map((opt, idx) => {
-                            const isPicked = selectedMcIdx === idx;
-                            const isTarget =
-                              opt.id === currentCard.id || opt.latexAnswer === currentCard.latexAnswer;
-                            let optionStateClass = '';
-                            if (verdict) {
-                              if (isTarget) optionStateClass = 'mc-correct';
-                              else if (isPicked) optionStateClass = 'mc-incorrect';
-                            } else if (isPicked) {
-                              optionStateClass = 'mc-selected';
-                            }
-                            const optIsText =
-                              (opt.checker || 'math') === 'text' || (opt.checker || 'math') === 'numeric';
-
-                            return (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                data-testid={`learn-mc-option-${idx}`}
-                                className={`mc-option-btn ${optionStateClass}`}
-                                disabled={!!verdict}
-                                onClick={(): void => handleSelectMcOption(idx)}
-                              >
-                                <span className="mc-option-letter">{String.fromCharCode(65 + idx)}</span>
-                                <div className="mc-option-math">
-                                  {optIsText ? (
-                                    <MathText text={opt.latexAnswer} />
-                                  ) : (
-                                    <MathDisplay latex={opt.latexAnswer} display={false} />
-                                  )}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ) : (currentCard.checker || 'math') === 'text' || (currentCard.checker || 'math') === 'numeric' ? (
-                      <div className="input-container">
-                        <label htmlFor="text-answer-input" className="input-label">
-                          {currentCard.checker === 'numeric' ? 'Write Numeric Value & Unit' : 'Write Answer (Text)'}
-                        </label>
-                        <input
-                          id="text-answer-input"
-                          type="text"
-                          data-testid="learn-answer-input"
-                          className="math-input"
-                          value={userAnswer}
-                          onChange={(e): void => setUserAnswer(e.target.value)}
-                          placeholder={currentCard.checker === 'numeric' ? 'e.g. 9.81 m/s^2' : 'Type your answer...'}
-                          onKeyDown={(e): void => {
-                            if (e.key === 'Enter') {
-                              handleCheckAnswer();
-                            }
-                          }}
-                        />
-                      </div>
-                    ) : (
-                      <div className="input-container">
-                        <label htmlFor="math-answer-input" className="input-label">
-                          Write Equation (LaTeX / ASCII)
-                        </label>
-                        <MathLiveField
-                          data-testid="learn-answer-input"
-                          value={userAnswer}
-                          onChange={setUserAnswer}
-                          placeholder="e.g. PV = nRT"
-                          className="math-input"
-                          onKeyDown={(e): void => {
-                            if (e.key === 'Enter') {
-                              handleCheckAnswer();
-                            }
-                          }}
-                        />
-
-                        <VirtualMathToolbar onInsert={handleInsertSnippet} />
-
-                        <div className="preview-card" aria-label="Equation preview">
-                          {userAnswer.trim() ? (
-                            <MathDisplay latex={userAnswer} display={false} />
-                          ) : (
-                            <span className="preview-placeholder">Live equation preview appears here</span>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {verdict && (
-                      <div
-                        className={`verdict-card ${verdict.correct ? 'correct' : 'incorrect'}`}
-                        role="alert"
-                      >
-                        <div className="verdict-header">
-                          {verdict.via === 'indeterminate'
-                            ? 'Inconclusive equivalence'
-                            : verdict.correct
-                            ? 'Correct'
-                            : 'Not quite right'}
-                        </div>
-                        <div className="verdict-detail">
-                          {verdict.correct ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                              <span>
-                                {verdict.message || (
-                                  <>
-                                    Verified via <strong>{verdict.via}</strong> equivalence
-                                    {verdict.via === 'structural' && ' (algebraic AST / solution match)'}.
-                                  </>
-                                )}
-                              </span>
-                              {(currentCard.checker || 'math') === 'text' ||
-                              (currentCard.checker || 'math') === 'numeric' ? (
-                                <div className="verdict-compare-box">
-                                  <strong>Answer:</strong>
-                                  <div className="card-text-answer">
-                                    <MathText text={currentCard.latexAnswer} />
-                                  </div>
-                                </div>
-                              ) : (
-                                effectiveTermsMode !== 'off' && (
-                                  <div className="verdict-compare-box">
-                                    <strong>Formula & Variables:</strong>
-                                    <InteractiveEquation
-                                      latex={currentCard.latexAnswer}
-                                      cardTerms={currentCard.terms}
-                                      setGlossary={activeSet?.glossary}
-                                      autoShowTerms={effectiveTermsMode === 'after-answer'}
-                                      onEditCardTerms={(): void => {
-                                        setEditingCard(currentCard);
-                                        setShowCardCreator(true);
-                                      }}
-                                    />
-                                  </div>
-                                )
-                              )}
-                            </div>
-                          ) : (
-                            <div className="verdict-compare">
-                              {verdict.message && (
-                                <div className="verdict-message" style={{ marginBottom: '4px', fontSize: '0.9em', color: 'var(--text-secondary)' }}>
-                                  {verdict.message}
-                                </div>
-                              )}
-                              <div className="verdict-compare-box">
-                                <strong>Expected Answer:</strong>
-                                {(currentCard.checker || 'math') === 'text' ||
-                                (currentCard.checker || 'math') === 'numeric' ? (
-                                  <div className="card-text-answer">
-                                    <MathText text={currentCard.latexAnswer} />
-                                  </div>
-                                ) : effectiveTermsMode !== 'off' ? (
-                                  <InteractiveEquation
-                                    latex={currentCard.latexAnswer}
-                                    cardTerms={currentCard.terms}
-                                    setGlossary={activeSet?.glossary}
-                                    autoShowTerms={effectiveTermsMode === 'after-answer'}
-                                    onEditCardTerms={(): void => {
-                                      setEditingCard(currentCard);
-                                      setShowCardCreator(true);
-                                    }}
-                                  />
-                                ) : (
-                                  <div className="card-math-hero">
-                                    <MathDisplay latex={currentCard.latexAnswer} display={false} />
-                                  </div>
-                                )}
-                              </div>
-                              {activeLearnStage === 'write' && userAnswer && (
-                                <div className="verdict-compare-box">
-                                  <strong>Your Input:</strong>
-                                  {(currentCard.checker || 'math') === 'text' ||
-                                  (currentCard.checker || 'math') === 'numeric' ? (
-                                    <div className="card-text-answer">
-                                      <MathText text={userAnswer} />
-                                    </div>
-                                  ) : (
-                                    <div className="card-math-hero">
-                                      <MathDisplay latex={userAnswer} display={false} />
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                              {currentCard.explanation && (
-                                <div className="card-explanation">
-                                  <strong>Note: </strong>
-                                  <MathText text={currentCard.explanation} />
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="nav-controls" style={{ marginTop: '10px', marginBottom: 0 }}>
-                          {activeLearnStage === 'mc' && verdict.correct && (
-                            <button
-                              type="button"
-                              data-testid="learn-advance-write-btn"
-                              className="btn-secondary"
-                              onClick={handleAdvanceToWrite}
-                            >
-                              Now Write This Formula
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            data-testid="verdict-continue-btn"
-                            className="btn-primary"
-                            onClick={handleNext}
-                          >
-                            {verdict.correct ? 'Next Card' : 'Continue'}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Single Unified Bottom Action Bar */}
-                    <div className="study-bottom-bar">
-                      <div className="study-bottom-group">
-                        <button
-                          type="button"
-                          data-testid="learn-prev-btn"
-                          className="btn-secondary compact-nav-btn"
-                          onClick={handlePrev}
-                        >
-                          Previous
-                        </button>
-                        <button
-                          type="button"
-                          data-testid="learn-next-btn"
-                          className="btn-secondary compact-nav-btn"
-                          onClick={handleNext}
-                        >
-                          Next
-                        </button>
-                      </div>
-
-                      {!verdict && (
-                        <div className="study-bottom-group">
-                          {currentCard.hint && (
-                            <button
-                              type="button"
-                              data-testid="learn-hint-btn"
-                              className="btn-secondary compact-nav-btn"
-                              onClick={() => setShowHint(!showHint)}
-                            >
-                              {showHint ? 'Hide Hint' : 'Hint'}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            data-testid="learn-reveal-btn"
-                            className="btn-secondary compact-nav-btn"
-                            onClick={handleShowAnswer}
-                          >
-                            Reveal Answer
-                          </button>
-                          {activeLearnStage === 'write' && (
-                            <button
-                              type="button"
-                              data-testid="learn-check-btn"
-                              className="btn-primary compact-nav-btn"
-                              disabled={!userAnswer.trim()}
-                              onClick={handleCheckAnswer}
-                            >
-                              Check Answer
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </section>
-                )}
-              </>
-            )}
-          </div>
+          <LearnStudyView
+            setName={activeSet?.name || 'Study Set'}
+            totalDeckCount={fullDeck.length}
+            cardsCount={deck.length}
+            currentIndex={safeIndex}
+            currentCard={currentCard}
+            currentProgress={currentProgress}
+            categories={categories}
+            categoryFilter={categoryFilter}
+            shuffleCards={settings.shuffleCards}
+            activeLearnStage={activeLearnStage}
+            mcOptions={mcOptions}
+            selectedMcIdx={selectedMcIdx}
+            userAnswer={userAnswer}
+            verdict={verdict}
+            showHint={showHint}
+            showLearnTermsHint={showLearnTermsHint}
+            effectiveTermsMode={effectiveTermsMode}
+            termsModeLabel={TERMS_MODE_LABELS[effectiveTermsMode]}
+            score={score}
+            glossary={activeSet?.glossary}
+            isStarred={currentCard ? starredIds.includes(currentCard.id) : false}
+            onBackToSets={(): void => setMode('home')}
+            onOpenSetPage={(): void => setMode('set')}
+            onChangeCategory={(cat): void => {
+              setCategoryFilter(cat);
+              setCurrentIndex(0);
+              resetCardSessionUi();
+            }}
+            onToggleOrder={handleToggleShuffleOrder}
+            onReshuffle={handleReshuffleDeck}
+            onCycleTermsMode={handleCycleTermsMode}
+            onOpenGlossary={(): void => setShowGlossaryModal(true)}
+            onToggleStage={(): void => {
+              setLearnStageOverride(activeLearnStage === 'mc' ? 'write' : 'mc');
+              setVerdict(null);
+              setSelectedMcIdx(null);
+            }}
+            onToggleHint={(): void => setShowHint((prev): boolean => !prev)}
+            onToggleStar={(): void => {
+              if (currentCard) handleToggleStarCard(currentCard.id);
+            }}
+            onToggleLearnTermsHint={(): void => setShowLearnTermsHint((prev): boolean => !prev)}
+            onSelectMcOption={handleSelectMcOption}
+            onChangeUserAnswer={setUserAnswer}
+            onInsertSnippet={(snippet): void => setUserAnswer((prev): string => prev + snippet)}
+            onCheckAnswer={handleCheckAnswer}
+            onShowAnswer={handleShowAnswer}
+            onAdvanceToWrite={(): void => {
+              setLearnStageOverride('write');
+              setVerdict(null);
+              setUserAnswer('');
+              setSelectedMcIdx(null);
+            }}
+            onPrev={handlePrev}
+            onNext={handleNext}
+            onEditCard={(card): void => {
+              setEditingCard(card);
+              setShowCardCreator(true);
+            }}
+            onAddCard={(): void => {
+              setEditingCard(undefined);
+              setShowCardCreator(true);
+            }}
+          />
         )}
-      </main>
+      </AppShell>
 
       {toast && (
         <aside className="toast-container" role="status" aria-live="polite">
@@ -1453,7 +742,7 @@ export const App: React.FC = () => {
               type="button"
               data-testid="toast-undo-btn"
               className="toast-btn"
-              onClick={() => {
+              onClick={(): void => {
                 toast.onUndo?.();
                 setToast(null);
               }}
@@ -1470,7 +759,11 @@ export const App: React.FC = () => {
           setGlossary={activeSet?.glossary}
           deckName={activeSet?.name}
           onSave={handleSaveCard}
-          onBulkAdd={handleBulkAddCards}
+          onBulkAdd={(cards): void => {
+            addCardsToSet(activeSetId, cards);
+            setSets(loadSets());
+            showToastNotification(`Imported ${cards.length} cards`);
+          }}
           onApplyTermToSetGlossary={handleApplyTermToSetGlossary}
           onOpenImport={(initial): void => {
             setImportInitialText(initial || '');
@@ -1487,7 +780,7 @@ export const App: React.FC = () => {
         <SetSelectorModal
           sets={sets}
           activeSetId={activeSetId}
-          onSelectSet={(id) => handleOpenSetInMode(id, 'set')}
+          onSelectSet={(id): void => handleOpenSetInMode(id, 'set')}
           onCreateSet={handleCreateSet}
           onDeleteSet={handleDeleteSet}
           onOpenImport={(): void => {
@@ -1503,8 +796,19 @@ export const App: React.FC = () => {
           activeSetId={activeSetId}
           activeSetName={activeSet?.name || 'Active Set'}
           initialText={importInitialText}
-          onCreateSetWithCards={handleImportCreateSet}
-          onAddCardsToSet={handleImportAppendCards}
+          onCreateSetWithCards={(name, cat, cards, glossary): void => {
+            const created = createSetWithCards(name, cat, cards, glossary);
+            setSets(loadSets());
+            handleSelectSetId(created.id);
+            setMode('set');
+            showToastNotification(`Created "${created.name}" with ${cards.length} cards`);
+          }}
+          onAddCardsToSet={(targetSetId, cards): void => {
+            addCardsToSet(targetSetId, cards);
+            setSets(loadSets());
+            handleSelectSetId(targetSetId);
+            showToastNotification(`Added ${cards.length} cards to study set`);
+          }}
           onClose={(): void => {
             setShowImportModal(false);
             setImportInitialText('');
@@ -1518,7 +822,7 @@ export const App: React.FC = () => {
           activeSet={activeSet}
           onSaveGlossary={handleSaveSetGlossary}
           onApplyDefinitionToCards={handleApplyGlossaryDefinitionToCards}
-          onClose={() => setShowGlossaryModal(false)}
+          onClose={(): void => setShowGlossaryModal(false)}
         />
       )}
 
@@ -1526,16 +830,16 @@ export const App: React.FC = () => {
         <SettingsModal
           currentSettings={settings}
           onSave={handleSettingsSaved}
-          onClose={() => setShowSettings(false)}
+          onClose={(): void => setShowSettings(false)}
         />
       )}
 
       {showExportStudio && activeSet && (
         <ExportStudioModal
           activeSet={activeSet}
-          onClose={() => setShowExportStudio(false)}
-          onEditCard={(cardId) => {
-            const card = fullDeck.find((c) => c.id === cardId);
+          onClose={(): void => setShowExportStudio(false)}
+          onEditCard={(cardId): void => {
+            const card = fullDeck.find((c): boolean => c.id === cardId);
             if (card) {
               setEditingCard(card);
               setShowCardCreator(true);

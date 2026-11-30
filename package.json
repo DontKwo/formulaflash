@@ -11,7 +11,7 @@
     "android:apk": "node scripts/build-apk.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "vitest run",
+    "test": "vitest run --no-file-parallelism",
     "test:smoke": "playwright test --project=desktop-chrome --grep=@smoke",
     "test:matrix": "playwright test --project=desktop-chrome --grep=@matrix",
     "test:soak": "playwright test --project=desktop-chrome --grep=@soak",

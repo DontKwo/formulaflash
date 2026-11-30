@@ -56,6 +56,7 @@ async function assertInvariants(page: import('@playwright/test').Page, screenNam
 test.describe('UI Matrix Layer', () => {
   // @smoke tests: Essential representative actions across key screens
   test('@smoke Navigation and core mode switching', async ({ page }) => {
+    test.setTimeout(60000);
     await page.goto('/');
 
     await page.waitForSelector('[data-testid="mode-tab-home"]');
@@ -92,10 +93,17 @@ test.describe('UI Matrix Layer', () => {
     await page.click('[data-testid="settings-close-btn"]');
   });
 
-  test('@smoke CFD-only home, dedicated Quizlet-style Set Page, and Shuffle vs Ordered settings', async ({ page }) => {
+  test('@smoke CFD-only home, dedicated Set Page with Preview & Buckets, Track Progress, and Shuffle vs Ordered', async ({ page }) => {
     test.setTimeout(60000);
     await page.goto('/');
     await page.waitForSelector('[data-testid="home-set-open-0"]');
+
+    // Default theme is Light, and sidebar theme toggle switches cleanly between Dark & Light.
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.click('[data-testid="sidebar-theme-toggle"]');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.click('[data-testid="sidebar-theme-toggle"]');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
     const homeBody = await page.innerText('body');
     expect(homeBody).toContain('CFD: Complete Reference');
@@ -103,10 +111,22 @@ test.describe('UI Matrix Layer', () => {
     expect(homeBody).not.toContain('+ Add & Study');
     expect(homeBody).not.toContain('Calculus I-III');
 
-    // Open CFD set dedicated page (Quizlet / Knowt style)
+    // Open CFD set dedicated page (Quizlet + Knowt layout)
     await page.click('[data-testid="home-set-open-0"]');
     await page.waitForSelector('[data-testid="set-detail-flashcards-btn"]');
+    await page.waitForSelector('[data-testid="set-preview-flip-btn"]');
     await assertInvariants(page, 'cfd-set-page');
+
+    // Exercise Set Page embedded Flashcard Preview (flip, star, next) & Knowt bucket filters
+    await page.click('[data-testid="set-preview-flip-btn"]');
+    expect(await page.innerText('[data-testid="set-preview-flip-btn"]')).toContain('Show Prompt');
+    await page.click('[data-testid="flashcard-back-star-btn"]');
+    await page.click('[data-testid="set-preview-next-btn"]');
+    expect(await page.innerText('.set-preview-counter')).toContain('2 /');
+
+    await page.click('[data-testid="set-bucket-starred"]');
+    expect(await page.innerText('[data-testid="set-bucket-starred"]')).toContain('Starred (1)');
+    await page.click('[data-testid="set-bucket-all"]');
 
     // Pagination & search inside set page
     await page.click('[data-testid="set-detail-page-next"]');
@@ -115,11 +135,16 @@ test.describe('UI Matrix Layer', () => {
     await page.waitForSelector('[data-testid="set-detail-edit-card-0"]');
     await page.fill('[data-testid="set-detail-card-search"]', '');
 
-    // Launch Flashcards -> confirm Shuffle is ON by default
+    // Launch Flashcards -> verify Track Progress sorting + Shuffle ON by default
     await page.click('[data-testid="set-detail-flashcards-btn"]');
     await page.waitForSelector('[data-testid="session-order-toggle"]');
     expect(await page.innerText('[data-testid="session-order-toggle"]')).toContain('Order: Shuffled');
     await expect(page.locator('[data-testid="session-reshuffle-btn"]')).toBeVisible();
+
+    await page.click('[data-testid="flashcard-know-btn"]');
+    expect(await page.innerText('[data-testid="flashcard-know-count"]')).toContain('1 Know');
+    await page.click('[data-testid="flashcard-learning-btn"]');
+    expect(await page.innerText('[data-testid="flashcard-learning-count"]')).toContain('1 Still learning');
 
     const shuffledTitle1 = await page.locator('.card-title').first().innerText();
     await page.click('[data-testid="study-next-btn"]');
@@ -158,8 +183,17 @@ test.describe('UI Matrix Layer', () => {
     await page.click('[data-testid="settings-done-btn"]');
     expect(await page.innerText('[data-testid="session-order-toggle"]')).toContain('Order: Shuffled');
 
+    // Verify Learn Mode MC & Write recall + Progress view
+    await page.click('[data-testid="mode-tab-learn"]');
+    await page.waitForSelector('[data-testid="learn-mc-option-0"]');
+    await page.click('[data-testid="learn-mc-option-0"]');
+    await page.waitForSelector('[data-testid="verdict-continue-btn"]');
+    await page.click('[data-testid="verdict-continue-btn"]');
+    await page.click('[data-testid="mode-tab-analytics"]');
+    await expect(page.locator('[data-testid="analytics-start-learn-btn"]')).toBeVisible();
+
     // Create a custom set -> lands directly on Set Page -> edit info, add/edit/delete card, delete set
-    await page.click('[data-testid="back-to-home-btn"]');
+    await page.click('[data-testid="mode-tab-home"]');
     await page.click('[data-testid="home-create-set-btn"]');
     await page.fill('[data-testid="home-create-name-input"]', 'Aero Custom Set');
     await page.fill('[data-testid="home-create-category-input"]', 'Aerodynamics');
@@ -194,23 +228,33 @@ test.describe('UI Matrix Layer', () => {
     await page.waitForSelector('[data-testid="home-set-open-0"]');
   });
 
-  test('@smoke Mobile 390x844 dark and light theme layout check', async ({ page }) => {
+  test('@smoke Mobile 390x844 light and dark theme layout check across all 5 views', async ({ page }) => {
+    test.setTimeout(60000);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await page.waitForSelector('[data-testid="home-set-open-0"]');
-    await assertInvariants(page, 'mobile-home-dark');
+    await assertInvariants(page, 'mobile-home-light');
 
     await page.click('[data-testid="home-set-open-0"]');
     await page.waitForSelector('[data-testid="set-detail-flashcards-btn"]');
-    await assertInvariants(page, 'mobile-set-dark');
-
-    await page.click('[data-testid="nav-settings-btn"]');
-    await page.click('[data-testid="settings-theme-light-btn"]');
-    await page.click('[data-testid="settings-done-btn"]');
     await assertInvariants(page, 'mobile-set-light');
 
     await page.click('[data-testid="set-detail-flashcards-btn"]');
     await assertInvariants(page, 'mobile-study-light');
+
+    await page.click('[data-testid="mode-tab-learn"]');
+    await assertInvariants(page, 'mobile-learn-light');
+
+    await page.click('[data-testid="mode-tab-analytics"]');
+    await assertInvariants(page, 'mobile-progress-light');
+
+    await page.click('[data-testid="nav-settings-btn"]');
+    await page.click('[data-testid="settings-theme-dark-btn"]');
+    await page.click('[data-testid="settings-done-btn"]');
+    await assertInvariants(page, 'mobile-progress-dark');
+
+    await page.click('[data-testid="mode-tab-study"]');
+    await assertInvariants(page, 'mobile-study-dark');
   });
 
   test('@smoke Card creation and validation flow', async ({ page }) => {

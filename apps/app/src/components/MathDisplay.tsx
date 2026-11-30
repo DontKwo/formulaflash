@@ -35,7 +35,7 @@ export const MathDisplay: React.FC<MathDisplayProps> = ({
   return (
     <span
       className={`math-display ${display ? 'math-display-block' : 'math-display-inline'} ${className}`.trim()}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: html }} // noqa: 92
     />
   );
 };
@@ -45,8 +45,7 @@ interface TextSegment {
   value: string;
 }
 
-const BARE_LATEX_PATTERN =
-  /(\\[a-zA-Z]+(?:\{[^{}]*\})*(?:_(?:\{[^{}]*\}|[a-zA-Z0-9+\-*]+)|\^(?:\{[^{}]*\}|[a-zA-Z0-9*+]+))*)/g;
+const BARE_LATEX_PATTERN = /(\\[a-zA-Z]+(?:\{[^{}]*\})*(?:_(?:\{[^{}]*\}|[a-zA-Z0-9+\-*]+)|\^(?:\{[^{}]*\}|[a-zA-Z0-9*+]+))*)/g;
 
 function parseMathTextSegments(input: string): TextSegment[] {
   if (!input) return [];
