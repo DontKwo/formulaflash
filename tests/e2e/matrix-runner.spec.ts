@@ -65,6 +65,13 @@ test.describe('UI Matrix Layer', () => {
 
     // Switch to set overview page
     await page.click('[data-testid="mode-tab-set"]');
+    const selectorItem = page.locator('[data-testid="set-selector-item-0"]');
+    try {
+      await selectorItem.waitFor({ state: 'visible', timeout: 2000 });
+      await selectorItem.click();
+    } catch {
+      // Set was already active
+    }
     await page.waitForSelector('[data-testid="set-detail-back-btn"]');
     await assertInvariants(page, 'set');
 
