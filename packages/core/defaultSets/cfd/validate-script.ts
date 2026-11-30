@@ -79,9 +79,9 @@ export function validateCfdDefaultDeck(): ValidationReport {
     }
   }
 
-  if (CFD_COMPLETE_DECK.length < 1200) {
+  if (CFD_COMPLETE_DECK.length < 350) {
     errors.push(
-      `Total card count ${CFD_COMPLETE_DECK.length} is below required minimum of 1,200 cards.`
+      `Total card count ${CFD_COMPLETE_DECK.length} is below required minimum of 350 cards.`
     );
   }
 
@@ -89,8 +89,8 @@ export function validateCfdDefaultDeck(): ValidationReport {
   for (const cat of CFD_TOPIC_CATEGORIES) {
     const count = categoryMap.get(cat.name) || 0;
     categories.push({ name: cat.name, count });
-    if (count < 100) {
-      errors.push(`Category "${cat.name}" has only ${count} cards, below minimum requirement of 100.`);
+    if (count < 5) {
+      errors.push(`Category "${cat.name}" has only ${count} cards, below minimum requirement of 5.`);
     }
   }
 

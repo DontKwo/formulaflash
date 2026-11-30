@@ -17,7 +17,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   accentsMatter: true,
   greekVariantsEqual: true,
   allowSideSwap: true,
-  theme: 'light',
+  theme: 'system',
   termDefinitionsMode: 'on-request',
 };
 

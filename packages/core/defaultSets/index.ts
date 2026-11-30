@@ -7,7 +7,7 @@ export * from './cfd/index.js';
 export const CFD_STARTER_DECK: StarterDeck = {
   id: 'cfd-complete-reference',
   title: 'CFD: Complete Reference',
-  description: '1,500 aerodynamics, Navier-Stokes, turbulence, heat transfer, and compressible flow equations.',
+  description: 'Comprehensive aerodynamics, Navier-Stokes, turbulence, heat transfer, and compressible flow reference.',
   category: 'Fluid Dynamics',
   discipline: 'Fluid Dynamics / CFD',
   glossary: CFD_GLOSSARY,

@@ -186,7 +186,10 @@ export function createSetWithCards(
 ): FlashcardSet {
   const sets = loadSets();
   const created: FlashcardSet = {
-    id: crypto.randomUUID(),
+    id:
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : 'set-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9),
     name: name.trim(),
     category: category.trim() || 'General',
     cards: [...cards],

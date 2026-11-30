@@ -5,7 +5,7 @@ import {
   loadProgressMap,
   type DayActivityItem,
 } from '../data/progress-storage.ts';
-import { FlashcardsIcon, FlameIcon, LearnIcon, PlusIcon, UploadIcon } from './Icons.tsx';
+import { FilePdfIcon, FlashcardsIcon, FlameIcon, LearnIcon, PlusIcon, UploadIcon } from './Icons.tsx';
 
 export interface HomeLibraryViewProps {
   sets: readonly FlashcardSet[];
@@ -26,6 +26,7 @@ export interface HomeLibraryViewProps {
   onCreateSetSubmit: () => void;
   onCancelCreateSet: () => void;
   onOpenSetInMode: (setId: string, mode: 'set' | 'study' | 'learn') => void;
+  onOpenExportPdf?: (setId: string) => void;
 }
 
 function calcPercent(part: number, total: number): number {
@@ -34,7 +35,6 @@ function calcPercent(part: number, total: number): number {
 
 // Render Quizlet + Knowt library home with Continue Studying hero, streak card, and deck grid.
 export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
-  sets,
   filteredSets,
   activeSet,
   searchQuery,
@@ -52,8 +52,9 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
   onCreateSetSubmit,
   onCancelCreateSet,
   onOpenSetInMode,
+  onOpenExportPdf,
 }) => {
-  const heroSet = activeSet || sets[0];
+  const heroSet = activeSet;
   const heroProgress = heroSet ? loadProgressMap(heroSet.id) : {};
   const heroStats = heroSet
     ? computeMasteryStats(heroSet.cards, heroProgress)
@@ -142,8 +143,8 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
         </div>
       )}
 
-      {heroSet && (
-        <div className="home-overview-grid">
+      <div className="home-overview-grid">
+        {heroSet ? (
           <article className="overview-card">
             <div>
               <span className="overview-kicker">Continue Studying</span>
@@ -178,37 +179,67 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
               </button>
             </div>
           </article>
-
+        ) : (
           <article className="overview-card">
-            <div className="streak-card-header">
-              <div>
-                <span className="overview-kicker">Weekly Goal</span>
-                <h2 className="overview-heading">
-                  {streakDays > 0 ? `${streakDays}-day streak` : 'Start your streak'}
-                </h2>
-                <p className="overview-meta">{totalReviewed} total formula reviews recorded</p>
-              </div>
-              <span className="streak-pill">
-                <FlameIcon size={15} />
-                <span>{streakDays}d</span>
-              </span>
+            <div>
+              <span className="overview-kicker">Get Started</span>
+              <h2 className="overview-heading">Choose a Study Set</h2>
+              <p className="overview-meta">
+                Select any study set below to review flashcards, test recall in Learn mode, or export printable formula cheat sheets.
+              </p>
             </div>
-
-            <div className="streak-days-strip" aria-label="7-day study activity">
-              {recentDays.map((day): React.ReactElement => (
-                <div key={day.iso} className="streak-day-cell">
-                  <span
-                    className={`streak-day-circle ${day.active ? 'active' : ''}`}
-                    title={day.iso}
-                  >
-                    {day.label}
-                  </span>
-                </div>
-              ))}
+            <div className="overview-actions">
+              <button
+                type="button"
+                data-testid="home-hero-create-btn"
+                className="btn-primary"
+                onClick={onToggleCreateCard}
+              >
+                <PlusIcon size={16} />
+                <span>Create New Set</span>
+              </button>
+              <button
+                type="button"
+                data-testid="home-hero-import-btn"
+                className="btn-secondary"
+                onClick={onOpenImport}
+              >
+                <UploadIcon size={16} />
+                <span>Import Deck</span>
+              </button>
             </div>
           </article>
-        </div>
-      )}
+        )}
+
+        <article className="overview-card">
+          <div className="streak-card-header">
+            <div>
+              <span className="overview-kicker">Weekly Goal</span>
+              <h2 className="overview-heading">
+                {streakDays > 0 ? `${streakDays}-day streak` : 'Start your streak'}
+              </h2>
+              <p className="overview-meta">{totalReviewed} total formula reviews recorded</p>
+            </div>
+            <span className="streak-pill">
+              <FlameIcon size={15} />
+              <span>{streakDays}d</span>
+            </span>
+          </div>
+
+          <div className="streak-days-strip" aria-label="7-day study activity">
+            {recentDays.map((day): React.ReactElement => (
+              <div key={day.iso} className="streak-day-cell">
+                <span
+                  className={`streak-day-circle ${day.active ? 'active' : ''}`}
+                  title={day.iso}
+                >
+                  {day.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </article>
+      </div>
 
       <div>
         <div className="home-section-header">
@@ -289,6 +320,19 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                       onClick={(): void => onOpenSetInMode(set.id, 'learn')}
                     >
                       Learn
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={idx === 0 ? 'nav-export-pdf-btn' : `home-set-export-${idx}`}
+                      className="home-action-btn"
+                      onClick={(): void => {
+                        if (onOpenExportPdf) onOpenExportPdf(set.id);
+                      }}
+                      title="Export PDF Cheat Sheet"
+                      aria-label={`Export PDF for ${set.name}`}
+                    >
+                      <FilePdfIcon size={14} />
+                      <span>PDF</span>
                     </button>
                   </div>
                 </article>

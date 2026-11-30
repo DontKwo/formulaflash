@@ -30,7 +30,6 @@ import {
   createSetWithCards,
   deleteCard,
   saveSetGlossary,
-  CFD_DEFAULT_SET_ID,
   type FlashcardSet,
 } from './data/storage.ts';
 import {
@@ -67,9 +66,13 @@ const TERMS_MODE_LABELS: Record<TermDefinitionsSetting, string> = {
 // Orchestrate Quizlet/Knowt study shell, active set state, recall sessions, and modals.
 export const App: React.FC = () => {
   const [sets, setSets] = useState<FlashcardSet[]>(() => loadSets());
-  const [activeSetId, setActiveSetId] = useState<string>(
-    () => loadSets()[0]?.id || CFD_DEFAULT_SET_ID
-  );
+  const [activeSetId, setActiveSetId] = useState<string | null>(() => {
+    const saved = localStorage.getItem('formulaflash_active_set');
+    if (saved && loadSets().some((s): boolean => s.id === saved)) {
+      return saved;
+    }
+    return null;
+  });
   const [mode, setMode] = useState<ShellMode>('home');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [starredOnly, setStarredOnly] = useState(false);
@@ -91,12 +94,14 @@ export const App: React.FC = () => {
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [toast, setToast] = useState<ToastState | null>(null);
 
-  const [progressMap, setProgressMap] = useState<Record<string, CardLearnRecord>>(() =>
-    loadProgressMap(loadSets()[0]?.id || CFD_DEFAULT_SET_ID)
-  );
-  const [starredIds, setStarredIds] = useState<string[]>(() =>
-    loadStarredIds(loadSets()[0]?.id || CFD_DEFAULT_SET_ID)
-  );
+  const [progressMap, setProgressMap] = useState<Record<string, CardLearnRecord>>(() => {
+    const saved = localStorage.getItem('formulaflash_active_set');
+    return saved ? loadProgressMap(saved) : {};
+  });
+  const [starredIds, setStarredIds] = useState<string[]>(() => {
+    const saved = localStorage.getItem('formulaflash_active_set');
+    return saved ? loadStarredIds(saved) : [];
+  });
   const [studyActivity, setStudyActivity] = useState<StudyActivity>(() => loadStudyActivity());
 
   const [settings, setSettings] = useState<AppSettings>(() => {
@@ -115,15 +120,28 @@ export const App: React.FC = () => {
   const [showImportModal, setShowImportModal] = useState(false);
   const [importInitialText, setImportInitialText] = useState('');
 
-  useEffect((): void => {
+  useEffect((): (() => void) | void => {
     applyTheme(settings.theme);
+    if (
+      settings.theme !== 'system' ||
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleDeviceThemeChange = (): void => {
+      applyTheme('system');
+    };
+    mediaQuery.addEventListener('change', handleDeviceThemeChange);
+    return (): void => mediaQuery.removeEventListener('change', handleDeviceThemeChange);
   }, [settings.theme]);
 
   useEffect((): void => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [mode]);
 
-  const activeSet = sets.find((s): boolean => s.id === activeSetId) || sets[0];
+  const activeSet = activeSetId ? sets.find((s): boolean => s.id === activeSetId) : undefined;
   const fullDeck = useMemo((): FlashcardItem[] => activeSet?.cards || [], [activeSet]);
 
   const filteredHomeSets = useMemo((): FlashcardSet[] => {
@@ -266,6 +284,7 @@ export const App: React.FC = () => {
   const handleSelectSetId = useCallback(
     (id: string): void => {
       setActiveSetId(id);
+      localStorage.setItem('formulaflash_active_set', id);
       setCategoryFilter('all');
       setStarredOnly(false);
       setCurrentIndex(0);
@@ -399,7 +418,10 @@ export const App: React.FC = () => {
 
   const handleCreateSet = (name: string, category: string): void => {
     const newSet: FlashcardSet = {
-      id: crypto.randomUUID(),
+      id:
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : 'set-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9),
       name,
       category,
       cards: [],
@@ -514,10 +536,14 @@ export const App: React.FC = () => {
       <AppShell
         mode={mode}
         sets={sets}
-        activeSetId={activeSetId}
+        activeSetId={activeSetId || ''}
         searchQuery={homeSearch}
         resolvedTheme={resolveThemeName(settings.theme)}
         onChangeMode={(next): void => {
+          if (next !== 'home' && !activeSetId) {
+            setShowSetSelector(true);
+            return;
+          }
           setMode(next);
           if (next === 'learn') {
             resetCardSessionUi();
@@ -532,7 +558,10 @@ export const App: React.FC = () => {
         }}
         onToggleTheme={handleToggleTheme}
         onOpenAllSets={(): void => setShowSetSelector(true)}
-        onOpenExportPdf={(): void => setShowExportStudio(true)}
+        onOpenExportPdf={(): void => {
+          if (activeSet) setShowExportStudio(true);
+          else setShowSetSelector(true);
+        }}
         onOpenImport={(): void => {
           setImportInitialText('');
           setShowImportModal(true);
@@ -566,45 +595,65 @@ export const App: React.FC = () => {
             onCreateSetSubmit={handleHomeCreateSetSubmit}
             onCancelCreateSet={(): void => setShowHomeCreateSet(false)}
             onOpenSetInMode={handleOpenSetInMode}
+            onOpenExportPdf={(setId: string): void => {
+              handleSelectSetId(setId);
+              setShowExportStudio(true);
+            }}
           />
-        ) : mode === 'set' && activeSet ? (
-          <SetPageView
-            activeSet={activeSet}
-            stats={analyticsStats}
-            progressMap={progressMap}
-            starredIds={starredIds}
-            canDeleteSet={sets.length > 1}
-            onBack={(): void => setMode('home')}
-            onStartFlashcards={(): void => setMode('study')}
-            onStartLearn={(): void => {
-              resetCardSessionUi();
-              setMode('learn');
-            }}
-            onStartWrite={(): void => {
-              resetCardSessionUi();
-              setLearnStageOverride('write');
-              setMode('learn');
-            }}
-            onOpenProgress={(): void => setMode('analytics')}
-            onAddCard={(): void => {
-              setEditingCard(undefined);
-              setShowCardCreator(true);
-            }}
-            onEditCard={(card): void => {
-              setEditingCard(card);
-              setShowCardCreator(true);
-            }}
-            onDeleteCard={handleDeleteCard}
-            onToggleStarCard={handleToggleStarCard}
-            onOpenGlossary={(): void => setShowGlossaryModal(true)}
-            onOpenExportPdf={(): void => setShowExportStudio(true)}
-            onOpenImport={(): void => {
-              setImportInitialText('');
-              setShowImportModal(true);
-            }}
-            onUpdateMeta={handleUpdateSetMeta}
-            onDeleteSet={(): void => handleDeleteSet(activeSet.id)}
-          />
+        ) : mode === 'set' ? (
+          activeSet ? (
+            <SetPageView
+              activeSet={activeSet}
+              stats={analyticsStats}
+              progressMap={progressMap}
+              starredIds={starredIds}
+              canDeleteSet={sets.length > 1}
+              onBack={(): void => setMode('home')}
+              onStartFlashcards={(): void => setMode('study')}
+              onStartLearn={(): void => {
+                resetCardSessionUi();
+                setMode('learn');
+              }}
+              onStartWrite={(): void => {
+                resetCardSessionUi();
+                setLearnStageOverride('write');
+                setMode('learn');
+              }}
+              onOpenProgress={(): void => setMode('analytics')}
+              onAddCard={(): void => {
+                setEditingCard(undefined);
+                setShowCardCreator(true);
+              }}
+              onEditCard={(card): void => {
+                setEditingCard(card);
+                setShowCardCreator(true);
+              }}
+              onDeleteCard={handleDeleteCard}
+              onToggleStarCard={handleToggleStarCard}
+              onOpenGlossary={(): void => setShowGlossaryModal(true)}
+              onOpenExportPdf={(): void => setShowExportStudio(true)}
+              onOpenImport={(): void => {
+                setImportInitialText('');
+                setShowImportModal(true);
+              }}
+              onUpdateMeta={handleUpdateSetMeta}
+              onDeleteSet={(): void => handleDeleteSet(activeSet.id)}
+            />
+          ) : (
+            <div className="home-dashboard" style={{ textAlign: 'center', padding: '3rem 1rem' }}>
+              <h2 className="home-title">No Study Set Selected</h2>
+              <p className="home-subtitle" style={{ margin: '1rem 0' }}>
+                Select a study set from your library to view its overview and practice cards.
+              </p>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={(): void => setShowSetSelector(true)}
+              >
+                Choose Study Set
+              </button>
+            </div>
+          )
         ) : mode === 'study' ? (
           <FlashcardsStudyView
             setName={activeSet?.name || 'Study Set'}

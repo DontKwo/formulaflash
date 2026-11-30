@@ -120,16 +120,6 @@ export const AppShell: React.FC<AppShellProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="nav-export-pdf-btn"
-                className="ff-mobile-action-btn"
-                onClick={onOpenExportPdf}
-                aria-label="Export PDF"
-                title="Export PDF"
-              >
-                <FilePdfIcon size={18} />
-              </button>
-              <button
-                type="button"
                 data-testid="nav-add-card-btn"
                 className="ff-mobile-action-btn primary"
                 onClick={onOpenAddCard}
@@ -262,17 +252,19 @@ export const AppShell: React.FC<AppShellProps> = ({
 
           <div className="ff-nav-section">
             {!collapsed && <span className="ff-nav-label">Tools</span>}
-            <button
-              type="button"
-              data-testid="nav-export-pdf-btn"
-              className="ff-nav-item"
-              onClick={onOpenExportPdf}
-              aria-label="Export PDF"
-              title="Export PDF Cheat Sheet"
-            >
-              <FilePdfIcon size={18} />
-              {!collapsed && <span className="ff-nav-text">Export PDF</span>}
-            </button>
+            {activeSetId && mode !== 'home' && (
+              <button
+                type="button"
+                data-testid="sidebar-export-pdf-btn"
+                className="ff-nav-item"
+                onClick={onOpenExportPdf}
+                aria-label="Export Set PDF"
+                title="Export PDF Cheat Sheet for current set"
+              >
+                <FilePdfIcon size={18} />
+                {!collapsed && <span className="ff-nav-text">Export PDF</span>}
+              </button>
+            )}
             <button
               type="button"
               data-testid="sidebar-import-btn"
