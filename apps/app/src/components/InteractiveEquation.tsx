@@ -5,7 +5,7 @@ import {
   resolveCardTerm,
   normalizeSymbolKey,
 } from '@formulaflash/core';
-import { MathDisplay, MathText } from './MathDisplay.tsx';
+import { MathDisplay, MathText, UnitText } from './MathDisplay.tsx';
 import { CloseIcon } from './Icons.tsx';
 
 export interface InteractiveEquationProps {
@@ -157,7 +157,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
                 </strong>
                 {activeResolved.term.units && (
                   <span className="deck-tag" style={{ marginLeft: '8px', fontSize: '11px' }}>
-                    [<MathText text={activeResolved.term.units} />]
+                    [<UnitText text={activeResolved.term.units} />]
                   </span>
                 )}
               </div>
@@ -256,7 +256,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
                       </strong>
                       {term.units && (
                         <span className="deck-tag" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                          <MathText text={term.units} />
+                          <UnitText text={term.units} />
                         </span>
                       )}
                     </div>

@@ -34,6 +34,41 @@ const NAMED_QUANTITIES = new Set([
   'Re', 'Pr', 'Ma', 'Kn', 'Nu', 'Pe', 'Fr', 'Sc', 'St', 'We', 'Gr', 'Ra', 'Bi', 'Fo',
 ]);
 
+const STYLED_CMD_START_REGEX = /\\(mathbf|boldsymbol|vec|hat|bar|dot|ddot|tilde|widecheck|widehat|widetilde|overline)\s*\{/g;
+const SUBSCRIPT_TAIL_REGEX = /^(?:_\{|_([a-zA-Z0-9+\-*]+))/;
+
+function findClosingBrace(input: string, openIdx: number): number {
+  let depth = 0;
+  for (let i = openIdx; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function readSubscriptsEnd(input: string, startIdx: number): number {
+  let pos = startIdx;
+  while (pos < input.length && input[pos] === '_') {
+    if (input[pos + 1] === '{') {
+      const closeSub = findClosingBrace(input, pos + 1);
+      if (closeSub === -1) break;
+      pos = closeSub + 1;
+      continue;
+    }
+    const tailMatch = SUBSCRIPT_TAIL_REGEX.exec(input.slice(pos));
+    if (tailMatch && tailMatch[1]) {
+      pos += 1 + tailMatch[1].length;
+    } else {
+      break;
+    }
+  }
+  return pos;
+}
+
 /**
  * Extracts distinct terms from a mathematical LaTeX formula.
  * Deterministic, never throws on invalid/hostile input, completes in milliseconds.
@@ -65,11 +100,15 @@ export function detectFormulaTerms(latex: string): string[] {
     }
   }
 
-  // 2. Tokenize styled / decorated constructs:
-  // e.g. \mathbf{u}, \vec{v}, \hat{\rho}, \bar{u}, \dot{m}, etc., optionally with subscripts
-  const styledRegex = /\\(mathbf|boldsymbol|vec|hat|bar|dot|ddot|tilde|widecheck|widehat|widetilde|overline)\s*\{([^}]+)\}(?:_\{[^{}]+\}|_[a-zA-Z0-9+\-*]+)*/g;
-  while ((match = styledRegex.exec(input)) !== null) {
-    addTerm(match[0]);
+  // 2. Tokenize styled / decorated constructs with balanced braces (e.g. \vec{u}_b, \overline{...}_f)
+  STYLED_CMD_START_REGEX.lastIndex = 0;
+  while ((match = STYLED_CMD_START_REGEX.exec(input)) !== null) {
+    const openBraceIdx = match.index + match[0].length - 1;
+    const closeBraceIdx = findClosingBrace(input, openBraceIdx);
+    if (closeBraceIdx === -1) continue;
+    const endIdx = readSubscriptsEnd(input, closeBraceIdx + 1);
+    addTerm(input.slice(match.index, endIdx));
+    STYLED_CMD_START_REGEX.lastIndex = endIdx;
   }
 
   // 3. Difference delta quantities: \Delta G, \Delta H, \Delta S

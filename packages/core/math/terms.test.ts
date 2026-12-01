@@ -115,4 +115,12 @@ describe('detectFormulaTerms', () => {
 
     expect(normalizeSymbolKey("\\overline{u'_i u'_i}")).toBe("\\overline{u'_{i} u'_{i}}");
   });
+
+  it('extracts nested-brace styled macros without truncating mid-expression', () => {
+    const formula = "u_f = \\overline{u}_f - d_f \\left( \\left.\\frac{\\partial p}{\\partial x}\\right|_f - \\overline{\\left.\\frac{\\partial p}{\\partial x}\\right|}_f \\right)";
+    const terms = detectFormulaTerms(formula);
+    const normalized = terms.map(normalizeSymbolKey);
+    expect(normalized).toContain('\\overline{\\left.\\frac{\\partial p}{\\partial x}\\right|}_{f}');
+    expect(normalized.some((t) => t === '\\overline{\\left.\\frac{\\partial p}')).toBe(false);
+  });
 });

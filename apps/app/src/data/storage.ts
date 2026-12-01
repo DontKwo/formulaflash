@@ -1,6 +1,6 @@
-import { loadCfdCompleteDeck } from './cfd-loader';
+import { loadCfdBasicsDeck, loadCfdCompleteDeck } from './cfd-loader';
 import { CFD_GLOSSARY, type FlashcardItem } from './sample-deck';
-import type { TermDefinition } from '@formulaflash/core';
+import { CFD_BASICS_GLOSSARY, type TermDefinition } from '@formulaflash/core';
 
 export interface FlashcardSet {
   id: string;
@@ -15,9 +15,10 @@ export interface FlashcardSet {
 const STORAGE_KEY_SETS = 'formulaflash_sets';
 const STORAGE_KEY_SEED_VERSION = 'formulaflash_seed_version';
 const STORAGE_KEY_ONBOARDING = 'formulaflash_onboarding';
-const CURRENT_SEED_VERSION = 5;
+const CURRENT_SEED_VERSION = 6;
 
 export const CFD_DEFAULT_SET_ID = 'cfd-complete-reference';
+export const CFD_BASICS_SET_ID = 'cfd-basics-space';
 
 const REMOVED_STARTER_IDS = new Set<string>([
   'starter-algebra',
@@ -38,6 +39,18 @@ export function createCfdDefaultSet(): FlashcardSet {
     discipline: 'Fluid Dynamics / CFD',
     cards: loadCfdCompleteDeck(),
     glossary: structuredClone(CFD_GLOSSARY),
+    isDefault: true,
+  };
+}
+
+export function createCfdBasicsDefaultSet(): FlashcardSet {
+  return {
+    id: CFD_BASICS_SET_ID,
+    name: 'CFD Basics: Space & Propulsion',
+    category: 'Aerospace & Propulsion CFD',
+    discipline: 'Fluid Dynamics / CFD',
+    cards: loadCfdBasicsDeck(),
+    glossary: structuredClone(CFD_BASICS_GLOSSARY),
     isDefault: true,
   };
 }
@@ -65,7 +78,7 @@ export function loadSets(): FlashcardSet[] {
   let sets = [...rawSets];
 
   if (sets.length === 0) {
-    sets = [createCfdDefaultSet()];
+    sets = [createCfdDefaultSet(), createCfdBasicsDefaultSet()];
     localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
     localStorage.setItem(STORAGE_KEY_SEED_VERSION, CURRENT_SEED_VERSION.toString());
     localStorage.removeItem(STORAGE_KEY_ONBOARDING);
@@ -78,15 +91,29 @@ export function loadSets(): FlashcardSet[] {
     const cfdIdx = sets.findIndex((s): boolean => s.id === CFD_DEFAULT_SET_ID);
     const refreshedCfd = createCfdDefaultSet();
     if (cfdIdx >= 0) {
-      // Refresh built-in CFD cards while preserving custom glossary additions.
+      // Refresh built-in CFD cards and definitions while preserving user-added custom keys.
       sets[cfdIdx] = {
         ...sets[cfdIdx],
         cards: refreshedCfd.cards,
-        glossary: { ...refreshedCfd.glossary, ...(sets[cfdIdx].glossary || {}) },
+        glossary: { ...(sets[cfdIdx].glossary || {}), ...refreshedCfd.glossary },
         isDefault: true,
       };
     } else {
       sets.unshift(refreshedCfd);
+    }
+
+    const basicsIdx = sets.findIndex((s): boolean => s.id === CFD_BASICS_SET_ID);
+    const refreshedBasics = createCfdBasicsDefaultSet();
+    if (basicsIdx >= 0) {
+      sets[basicsIdx] = {
+        ...sets[basicsIdx],
+        cards: refreshedBasics.cards,
+        glossary: { ...(sets[basicsIdx].glossary || {}), ...refreshedBasics.glossary },
+        isDefault: true,
+      };
+    } else {
+      const insertAt = sets.findIndex((s): boolean => s.id === CFD_DEFAULT_SET_ID);
+      sets.splice(insertAt >= 0 ? insertAt + 1 : 0, 0, refreshedBasics);
     }
 
     localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));

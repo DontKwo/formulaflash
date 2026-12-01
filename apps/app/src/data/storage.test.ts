@@ -25,21 +25,26 @@ import {
   createSetWithCards,
   saveSetGlossary,
   CFD_DEFAULT_SET_ID,
+  CFD_BASICS_SET_ID,
 } from './storage';
 
-describe('Storage and CFD-Only Versioned Seeding', () => {
+describe('Storage and CFD Versioned Seeding', () => {
   beforeEach((): void => {
     fakeLocalStorage.clear();
   });
 
-  it('seeds only the CFD: Complete Reference set on fresh installs at v5', () => {
+  it('seeds CFD: Complete Reference and CFD Basics: Space & Propulsion on fresh installs at v6', () => {
     const sets = loadSets();
-    expect(sets.length).toBe(1);
+    expect(sets.length).toBe(2);
     expect(sets[0].id).toBe(CFD_DEFAULT_SET_ID);
     expect(sets[0].name).toBe('CFD: Complete Reference');
     expect(sets[0].cards.length).toBeGreaterThanOrEqual(350);
     expect(sets[0].glossary.k?.name).toBe('TKE / thermal conductivity');
-    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('5');
+    expect(sets[1].id).toBe(CFD_BASICS_SET_ID);
+    expect(sets[1].name).toBe('CFD Basics: Space & Propulsion');
+    expect(sets[1].cards.length).toBeGreaterThanOrEqual(50);
+    expect(sets[1].cards.length).toBeLessThanOrEqual(80);
+    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('6');
   });
 
   it('migrates v4 installs by stripping removed non-CFD starter sets while preserving custom sets and CFD glossary', () => {
@@ -66,7 +71,10 @@ describe('Storage and CFD-Only Versioned Seeding', () => {
       id: CFD_DEFAULT_SET_ID,
       name: 'CFD: Complete Reference',
       category: 'Fluid Dynamics',
-      glossary: { customSym: { symbol: 'customSym', name: 'Custom', definition: 'User term' } },
+      glossary: {
+        customSym: { symbol: 'customSym', name: 'Custom', definition: 'User term' },
+        'R_{u}': { symbol: 'R_{u}', name: 'Universal gas constant', shortName: 'Univ gas R_u', definition: 'stale' },
+      },
       cards: [],
     };
     fakeLocalStorage.setItem(
@@ -79,7 +87,7 @@ describe('Storage and CFD-Only Versioned Seeding', () => {
     const sets = loadSets();
     expect(sets.some((s): boolean => s.id === 'starter-calculus')).toBe(false);
     expect(sets.some((s): boolean => s.id === 'starter-physics')).toBe(false);
-    expect(sets.length).toBe(2);
+    expect(sets.length).toBe(3);
 
     const foundUserSet = sets.find((s): boolean => s.id === 'my-custom-deck');
     expect(foundUserSet?.cards[0].title).toBe('Thrust Equation');
@@ -88,11 +96,13 @@ describe('Storage and CFD-Only Versioned Seeding', () => {
     expect(foundCfd).toBeDefined();
     expect(foundCfd?.cards.length).toBeGreaterThanOrEqual(350);
     expect(foundCfd?.glossary.customSym?.name).toBe('Custom');
-    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('5');
+    expect(foundCfd?.glossary['R_{u}']?.shortName).toBe('Univ gas const');
+    expect(sets.some((s): boolean => s.id === CFD_BASICS_SET_ID)).toBe(true);
+    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('6');
     expect(fakeLocalStorage.getItem('formulaflash_onboarding')).toBeNull();
   });
 
-  it('adds CFD set during migration if user previously only had removed starter sets or custom sets', () => {
+  it('adds CFD sets during migration if user previously only had removed starter sets or custom sets', () => {
     const customSet = {
       id: 'user-only-set',
       name: 'Linear Systems',
@@ -115,10 +125,11 @@ describe('Storage and CFD-Only Versioned Seeding', () => {
     fakeLocalStorage.setItem('formulaflash_seed_version', '4');
 
     const sets = loadSets();
-    expect(sets.length).toBe(2);
+    expect(sets.length).toBe(3);
     expect(sets[0].id).toBe(CFD_DEFAULT_SET_ID);
-    expect(sets[1].id).toBe('user-only-set');
-    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('5');
+    expect(sets[1].id).toBe(CFD_BASICS_SET_ID);
+    expect(sets[2].id).toBe('user-only-set');
+    expect(fakeLocalStorage.getItem('formulaflash_seed_version')).toBe('6');
   });
 
   it('updates set title and category via updateSetMetadata', () => {
@@ -188,10 +199,13 @@ describe('Storage and CFD-Only Versioned Seeding', () => {
   it('allows deleting non-last sets cleanly while protecting the final set', () => {
     loadSets();
     const extra = createSetWithCards('Extra Set', 'General', []);
-    expect(loadSets().length).toBe(2);
+    expect(loadSets().length).toBe(3);
 
     deleteSet(extra.id);
     expect(loadSets().some((s): boolean => s.id === extra.id)).toBe(false);
+    expect(loadSets().length).toBe(2);
+
+    deleteSet(CFD_BASICS_SET_ID);
     expect(loadSets().length).toBe(1);
 
     // Deleting the last remaining set is prevented cleanly.

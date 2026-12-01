@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import type { TermDefinition } from '@formulaflash/core';
 import { normalizeSymbolKey, getSuggestionsForSymbol, detectFormulaTerms } from '@formulaflash/core';
-import { MathDisplay, MathText } from './MathDisplay.tsx';
+import { MathDisplay, MathText, UnitText } from './MathDisplay.tsx';
 import type { FlashcardSet } from '../data/storage.ts';
 import { CloseIcon } from './Icons.tsx';
 
@@ -160,7 +160,7 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
                 No symbols defined for this deck yet.
               </div>
             ) : (
-              filteredSymbols.slice(0, 120).map((item, idx) => {
+              filteredSymbols.map((item, idx) => {
                 const term = glossary[normalizeSymbolKey(item.symbol)];
                 const isSelected = selectedSymbol === item.symbol;
                 return (
@@ -172,15 +172,20 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
                     style={{ cursor: 'pointer', padding: '10px 14px' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                      <div style={{ minWidth: '40px', fontSize: '18px', fontWeight: 600 }}>
+                      <div style={{ minWidth: '52px', maxWidth: '140px', overflow: 'hidden', flexShrink: 0, fontSize: '17px', fontWeight: 600 }}>
                         <MathDisplay latex={item.symbol} display={false} />
                       </div>
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: '14px' }}>
+                        <div style={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                           {term?.name ? (
                             <MathText text={term.name} />
                           ) : (
                             <span style={{ color: 'var(--error)' }}>Undefined symbol</span>
+                          )}
+                          {term?.units && term.units !== 'variable' && (
+                            <span className="deck-tag" style={{ fontSize: '10px', padding: '1px 5px' }}>
+                              <UnitText text={term.units} />
+                            </span>
                           )}
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-secondary)', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -238,7 +243,7 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
                           })
                         }
                       >
-                        {sugg.name}
+                        <MathText text={sugg.name} />
                       </button>
                     ))}
                   </div>

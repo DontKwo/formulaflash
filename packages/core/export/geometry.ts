@@ -151,24 +151,32 @@ export function wrapText(
  */
 export function formatLatexForPdfText(text: string): string {
   if (!text) return '';
-  return text
-    .replace(/\$/g, '')
-    .replace(/\\text\{([^{}]+)\}/g, '$1')
-    .replace(/\\mathrm\{([^{}]+)\}/g, '$1')
-    .replace(/\\mathcal\{([^{}]+)\}/g, '$1')
-    .replace(/\\(?:mathbf|boldsymbol|vec|hat|bar|tilde|overline|underline)\{([^{}]+)\}/g, '$1')
-    .replace(/\\dot\{([^{}]+)\}/g, 'd$1/dt')
-    .replace(/\\ddot\{([^{}]+)\}/g, 'd^2$1/dt^2')
-    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
+  let out = text.replace(/\$/g, '');
+  let prev = '';
+  // Unwrap nested text/style/frac macros iteratively before falling back to flat brace stripping.
+  while (out !== prev) {
+    prev = out;
+    out = out
+      .replace(/\\text\{([^{}]+)\}/g, '$1')
+      .replace(/\\mathrm\{([^{}]+)\}/g, '$1')
+      .replace(/\\operatorname\{([^{}]+)\}/g, '$1')
+      .replace(/\\mathcal\{([^{}]+)\}/g, '$1')
+      .replace(/\\(?:mathbf|boldsymbol|vec|hat|bar|tilde|overline|underline)\{([^{}]+)\}/g, '$1')
+      .replace(/\\dot\{([^{}]+)\}/g, 'd$1/dt')
+      .replace(/\\ddot\{([^{}]+)\}/g, 'd^2$1/dt^2')
+      .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
+  }
+  return out
     .replace(/\\left\(/g, '(')
     .replace(/\\right\)/g, ')')
-    .replace(/\\left/g, '')
-    .replace(/\\right/g, '')
+    .replace(/\\left\.|\\right\./g, '')
+    .replace(/\\left|\\right/g, '')
     .replace(/\\begin\{[^}]+\}|\\end\{[^}]+\}/g, '')
     .replace(/\\(neq|ne)\b/g, '!=')
     .replace(/\\(leq|le)\b/g, '<=')
     .replace(/\\(geq|ge)\b/g, '>=')
     .replace(/\\approx\b/g, '~=')
+    .replace(/\\sim\b/g, '~')
     .replace(/\\infty\b/g, 'inf')
     .replace(/\\times\b/g, 'x')
     .replace(/\\cdot\b/g, '*')
