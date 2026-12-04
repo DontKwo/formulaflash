@@ -40,14 +40,16 @@ jobs:
 
       - name: Clone ai-dev-tools
         shell: bash
-        run: git clone --depth 1 https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
+        run: |
+          git clone --no-checkout https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
+          git -C "${{ runner.temp }}/_aitools" checkout 9b0f7c63ad95b1ad87d74a0e21820a361770228d
 
       - name: Run Strict Linter and Link Check
         shell: bash
         run: |
           LINTER_SCRIPT="${{ runner.temp }}/_aitools/scripts/ai_linter.py"
           if [ ! -f "$LINTER_SCRIPT" ]; then
-            LINTER_SCRIPT="${{ runner.temp }}/_aitools/scripts/claudemd_linter.py"
+            LINTER_SCRIPT="${{ runner.temp }}/_aitools/scripts/ai_linter.py"
           fi
           if ! uv run --no-project python "$LINTER_SCRIPT" . --level strict --full --no-cache; then
             cat "${{ runner.temp }}/_aitools/scripts"/lint_report_*.txt || true
@@ -321,7 +323,9 @@ jobs:
 
       - name: Clone ai-dev-tools
         shell: bash
-        run: git clone --depth 1 https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
+        run: |
+          git clone --no-checkout https://github.com/DontKwo/ai-dev-tools.git "${{ runner.temp }}/_aitools"
+          git -C "${{ runner.temp }}/_aitools" checkout 9b0f7c63ad95b1ad87d74a0e21820a361770228d
 
       - name: Build Bundle, Capture and Sync Screenshots
         run: |
