@@ -18,6 +18,7 @@ import {
 } from './geometry.js';
 import { resolveCardTerm, type TermDefinition } from '../model/index.js';
 import { detectFormulaTerms } from '../math/terms.js';
+import { CATEGORY_ACCENT_COLORS, DEFAULT_ACCENT } from './theme.js';
 
 export interface CardSourceData {
   id: string;
@@ -44,16 +45,6 @@ export interface SetSourceData {
   glossary?: Record<string, TermDefinition>;
 }
 
-const CATEGORY_ACCENT_COLORS = [
-  '#2563eb', // blue
-  '#0d9488', // teal
-  '#7c3aed', // purple
-  '#c026d3', // fuchsia
-  '#ea580c', // orange
-  '#16a34a', // green
-  '#db2777', // pink
-  '#4f46e5', // indigo
-];
 
 function getCategoryColor(category: string): string {
   let hash = 0;
@@ -668,7 +659,7 @@ export function layoutDocument(
       spanAllColumns: isSpan,
       pageBreakBefore: override?.pageBreakBefore ?? false,
       keepTogether: override?.keepTogether ?? options.keepCardsTogether,
-      categoryColor: options.useCategoryColors ? getCategoryColor(cat) : '#3b82f6',
+      categoryColor: options.useCategoryColors ? getCategoryColor(cat) : DEFAULT_ACCENT,
     });
   }
 

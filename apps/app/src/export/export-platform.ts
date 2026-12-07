@@ -79,9 +79,7 @@ export function generatePdfAsync(
     callbacks.onError?.(new Error('Export cancelled by user'));
   };
 
-  const sanitizeName = (docModel.title || 'CheatSheet')
-    .replace(/[^a-zA-Z0-9_-]/g, '_')
-    .slice(0, 50);
+  const sanitizeName = (docModel.title || 'CheatSheet').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 50);
   const dateStr = new Date().toISOString().slice(0, 10);
   const filename = `${sanitizeName}_${dateStr}.pdf`;
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { MOBILE_BREAKPOINT_PX } from '@formulaflash/core';
 import type { FlashcardSet } from '../data/storage.ts';
 import {
   FilePdfIcon,
@@ -47,12 +48,12 @@ const MODE_LABELS: Record<ShellMode, string> = {
 function useIsMobileViewport(): boolean {
   const [isMobile, setIsMobile] = useState<boolean>(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return window.matchMedia('(max-width: 767px)').matches;
+    return window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT_PX}px)`).matches;
   });
 
   useEffect((): (() => void) | void => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(max-width: 767px)');
+    const mq = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT_PX}px)`);
     const onChange = (): void => setIsMobile(mq.matches);
     setIsMobile(mq.matches);
     mq.addEventListener('change', onChange);
@@ -83,12 +84,12 @@ export const AppShell: React.FC<AppShellProps> = ({
   const isMobile = useIsMobileViewport();
   const [collapsed, setCollapsed] = useState(false);
 
-  const navTabs: Array<{ id: ShellMode; testId: string; label: string; icon: React.ReactNode }> = [
-    { id: 'home', testId: 'mode-tab-home', label: 'Home', icon: <HomeIcon size={18} /> },
-    { id: 'set', testId: 'mode-tab-set', label: 'Set Overview', icon: <LayersIcon size={18} /> },
-    { id: 'study', testId: 'mode-tab-study', label: 'Flashcards', icon: <FlashcardsIcon size={18} /> },
-    { id: 'learn', testId: 'mode-tab-learn', label: 'Learn', icon: <LearnIcon size={18} /> },
-    { id: 'analytics', testId: 'mode-tab-analytics', label: 'Progress', icon: <ProgressIcon size={18} /> },
+  const navTabs: Array<{ id: ShellMode; label: string; icon: React.ReactNode }> = [
+    { id: 'home', label: 'Home', icon: <HomeIcon size={18} /> },
+    { id: 'set', label: 'Set Overview', icon: <LayersIcon size={18} /> },
+    { id: 'study', label: 'Flashcards', icon: <FlashcardsIcon size={18} /> },
+    { id: 'learn', label: 'Learn', icon: <LearnIcon size={18} /> },
+    { id: 'analytics', label: 'Progress', icon: <ProgressIcon size={18} /> },
   ];
 
   if (isMobile) {
@@ -99,7 +100,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               className="ff-mobile-brand"
-              data-testid="brand-home-btn"
+              data-testid="brand.home_btn"
               onClick={(): void => onChangeMode('home')}
               aria-label="FormulaFlash Home"
             >
@@ -110,7 +111,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <div className="ff-mobile-actions">
               <button
                 type="button"
-                data-testid="nav-decks-btn"
+                data-testid="nav.decks_btn"
                 className="ff-mobile-action-btn"
                 onClick={onOpenAllSets}
                 aria-label="All Study Sets"
@@ -120,7 +121,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="nav-add-card-btn"
+                data-testid="nav.add_card_btn"
                 className="ff-mobile-action-btn primary"
                 onClick={onOpenAddCard}
                 aria-label="Add Card"
@@ -130,7 +131,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="nav-settings-btn"
+                data-testid="nav.settings_btn"
                 className="ff-mobile-action-btn"
                 onClick={onOpenSettings}
                 aria-label="Settings"
@@ -149,7 +150,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 key={tab.id}
                 type="button"
                 role="tab"
-                data-testid={tab.testId}
+                data-testid="mode.tab" data-key={tab.id}
                 aria-selected={mode === tab.id}
                 className={`ff-bottom-tab ${mode === tab.id ? 'active' : ''}`}
                 onClick={(): void => onChangeMode(tab.id)}
@@ -172,7 +173,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               className="ff-brand-btn"
-              data-testid="brand-home-btn"
+              data-testid="sidebar.brand_btn"
               onClick={(): void => onChangeMode('home')}
               aria-label="FormulaFlash Home"
             >
@@ -182,7 +183,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               className="ff-icon-btn"
-              data-testid="sidebar-collapse-btn"
+              data-testid="sidebar.collapse_btn"
               onClick={(): void => setCollapsed((prev): boolean => !prev)}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -198,7 +199,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 key={tab.id}
                 type="button"
                 role="tab"
-                data-testid={tab.testId}
+                data-testid="sidebar.mode_tab" data-key={tab.id}
                 aria-selected={mode === tab.id}
                 className={`ff-nav-item ${mode === tab.id ? 'active' : ''}`}
                 onClick={(): void => onChangeMode(tab.id)}
@@ -218,7 +219,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 key={deck.id}
                 type="button"
-                data-testid={`sidebar-set-item-${idx}`}
+                data-testid="sidebar.set_item" data-key={String(idx)}
                 className={`ff-nav-item ${deck.id === activeSetId && mode !== 'home' ? 'active' : ''}`}
                 onClick={(): void => {
                   onSelectSet(deck.id);
@@ -237,7 +238,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             ))}
             <button
               type="button"
-              data-testid="nav-decks-btn"
+              data-testid="sidebar.decks_btn"
               className="ff-nav-item"
               onClick={onOpenAllSets}
               aria-label="All Study Sets"
@@ -255,7 +256,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             {activeSetId && mode !== 'home' && (
               <button
                 type="button"
-                data-testid="sidebar-export-pdf-btn"
+                data-testid="sidebar.export_pdf_btn"
                 className="ff-nav-item"
                 onClick={onOpenExportPdf}
                 aria-label="Export Set PDF"
@@ -267,7 +268,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             )}
             <button
               type="button"
-              data-testid="sidebar-import-btn"
+              data-testid="sidebar.import_btn"
               className="ff-nav-item"
               onClick={onOpenImport}
               aria-label="Import Deck"
@@ -282,7 +283,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <div className="ff-sidebar-footer">
           <button
             type="button"
-            data-testid="sidebar-theme-toggle"
+            data-testid="sidebar.theme_toggle"
             className="ff-nav-item"
             onClick={onToggleTheme}
             aria-label={resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -298,7 +299,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
           <button
             type="button"
-            data-testid="nav-settings-btn"
+            data-testid="sidebar.settings_btn"
             className="ff-nav-item"
             onClick={onOpenSettings}
             aria-label="Settings"
@@ -318,7 +319,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             </span>
             <input
               type="search"
-              data-testid="topbar-search-input"
+              data-testid="topbar.search_input"
               className="ff-global-search"
               value={searchQuery}
               onChange={(e): void => onChangeSearch(e.target.value)}
@@ -330,7 +331,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="ff-topbar-actions">
             <button
               type="button"
-              data-testid="nav-add-card-btn"
+              data-testid="topbar.add_card_btn"
               className="ff-topbar-btn ff-topbar-primary"
               onClick={onOpenAddCard}
               aria-label="Add Card"

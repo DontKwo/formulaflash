@@ -25,7 +25,7 @@ export type ActionName =
   | 'CLOSE_CREATOR'
   | 'SUBMIT_LEARN_ANSWER';
 
-export function createInitialModel(deckSize = 5): AppModel {
+export function createInitialModel(deckSize: number = 5): AppModel {
   return {
     mode: 'learn',
     deckCount: deckSize,

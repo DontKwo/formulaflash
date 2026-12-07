@@ -1,4 +1,11 @@
 import katex from 'katex';
+import {
+  buildFormulaWrapperStyle,
+  DEFAULT_FORMULA_COLOR,
+  FORMULA_FONT_UNIT,
+  FORMULA_RENDER_PADDING,
+  OFFSCREEN_RENDER_OFFSET,
+} from '@formulaflash/core';
 
 export interface RenderedFormulaGraphic {
   svgDataUri?: string;
@@ -10,6 +17,9 @@ export interface RenderedFormulaGraphic {
   failed?: boolean;
 }
 
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'; // noqa: 26
+const XHTML_NAMESPACE = 'http://www.w3.org/1999/xhtml'; // noqa: 26
+
 const formulaCache = new Map<string, RenderedFormulaGraphic>();
 
 /**
@@ -18,7 +28,7 @@ const formulaCache = new Map<string, RenderedFormulaGraphic>();
 export async function renderFormulaGraphic(
   latex: string,
   fontSize: number,
-  color: string = '#000000',
+  color: string = DEFAULT_FORMULA_COLOR,
   dpi: number = 300
 ): Promise<RenderedFormulaGraphic> {
   const cacheKey = `${latex}::${fontSize}::${color}::${dpi}`;
@@ -48,11 +58,11 @@ export async function renderFormulaGraphic(
     const container = document.createElement('div');
     container.style.position = 'absolute';
     container.style.visibility = 'hidden';
-    container.style.top = '-9999px';
-    container.style.left = '-9999px';
+    container.style.top = OFFSCREEN_RENDER_OFFSET;
+    container.style.left = OFFSCREEN_RENDER_OFFSET;
     container.style.display = 'inline-block';
-    container.style.padding = '6px 10px';
-    container.style.fontSize = `${fontSize}pt`;
+    container.style.padding = FORMULA_RENDER_PADDING;
+    container.style.fontSize = `${fontSize}${FORMULA_FONT_UNIT}`;
     container.style.color = color;
     container.innerHTML = renderedHtml; // noqa: 92
     document.body.appendChild(container);
@@ -72,9 +82,9 @@ export async function renderFormulaGraphic(
 
     if (ctx) {
       const svgString = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="${naturalWidth}" height="${naturalHeight}">
+        <svg xmlns="${SVG_NAMESPACE}" width="${naturalWidth}" height="${naturalHeight}">
           <foreignObject width="100%" height="100%">
-            <div xmlns="http://www.w3.org/1999/xhtml" style="color:${color};font-size:${fontSize}pt;padding:6px 10px;display:inline-block;">
+            <div xmlns="${XHTML_NAMESPACE}" style="${buildFormulaWrapperStyle(color, fontSize)}">
               ${renderedHtml}
             </div>
           </foreignObject>

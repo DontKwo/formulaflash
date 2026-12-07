@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { calcPercent } from '../data/percent.ts';
 import type { FlashcardSet } from '../data/storage.ts';
 import type { FlashcardItem } from '../data/sample-deck.ts';
 import {
@@ -54,10 +55,6 @@ type BucketFilter = 'all' | MasteryBucket | 'starred';
 
 const CARDS_PER_PAGE = 50;
 
-function calcPercent(part: number, total: number): number {
-  return total > 0 ? Math.round((part / total) * 100) : 0;
-}
-
 // Render Quizlet/Knowt Set Overview page: 4-tile mode grid, embedded flip card preview, Knowt bucket filters, and 2-col terms table.
 export const SetPageView: React.FC<SetPageViewProps> = ({
   activeSet,
@@ -92,6 +89,12 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
   const [metaCategory, setMetaCategory] = useState(activeSet.category);
   const [confirmDeleteSet, setConfirmDeleteSet] = useState(false);
   const [confirmDeleteCardId, setConfirmDeleteCardId] = useState<string | null>(null);
+
+  const handleConfirmDeleteSet = (): void => {
+    if (!confirmDeleteSet) return;
+    setConfirmDeleteSet(false);
+    onDeleteSet();
+  };
 
   useEffect((): void => {
     setSearchQuery('');
@@ -180,7 +183,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
         <div>
           <button
             type="button"
-            data-testid="set-detail-back-btn"
+            data-testid="set.detail_back_btn"
             className="set-back-link"
             onClick={onBack}
           >
@@ -193,7 +196,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           <div className="set-title-row">
             <div>
               <h1 className="set-detail-title">{activeSet.name}</h1>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)', flexWrap: 'wrap', marginTop: 'var(--sz-8)' }}>
                 <span className="deck-tag">{activeSet.category}</span>
                 <span className="home-stat-pill">{totalCards} terms</span>
                 <span className="home-stat-pill">{pctMastered}% ready</span>
@@ -201,22 +204,13 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
             </div>
 
             <div className="set-utility-bar">
-              <button
-                type="button"
-                data-testid="set-detail-edit-meta-btn"
-                className="set-tool-pill"
-                onClick={(): void => {
-                  setMetaName(activeSet.name);
-                  setMetaCategory(activeSet.category);
-                  setIsEditingMeta(true);
-                }}
-              >
+              <button type="button" data-testid="set.detail_edit_meta_btn" className="set-tool-pill" onClick={(): void => { setMetaName(activeSet.name); setMetaCategory(activeSet.category); setIsEditingMeta(true); }}>
                 <EditIcon size={15} />
                 <span>Edit Info</span>
               </button>
               <button
                 type="button"
-                data-testid="set-detail-add-card-btn"
+                data-testid="set.detail_add_card_btn"
                 className="set-tool-pill"
                 onClick={onAddCard}
               >
@@ -225,7 +219,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="set-detail-glossary-btn"
+                data-testid="set.detail_glossary_btn"
                 className="set-tool-pill"
                 onClick={onOpenGlossary}
               >
@@ -234,7 +228,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="set-detail-export-pdf-btn"
+                data-testid="set.detail_export_pdf_btn"
                 className="set-tool-pill"
                 onClick={onOpenExportPdf}
               >
@@ -243,7 +237,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="set-detail-import-btn"
+                data-testid="set.detail_import_btn"
                 className="set-tool-pill"
                 onClick={onOpenImport}
               >
@@ -253,7 +247,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
               {canDeleteSet && (
                 <button
                   type="button"
-                  data-testid="set-detail-delete-btn"
+                  data-testid="set.detail_delete_btn"
                   className="set-tool-pill danger"
                   onClick={(): void => setConfirmDeleteSet(true)}
                 >
@@ -267,10 +261,10 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           <div className="set-meta-edit-box" role="region" aria-label="Edit Set Metadata">
             <div className="home-create-fields">
               <div className="input-group">
-                <label htmlFor="set-detail-meta-name">Set Title *</label>
+                <label htmlFor="set.detail_meta_name_input">Set Title *</label>
                 <input
-                  id="set-detail-meta-name"
-                  data-testid="set-detail-meta-name-input"
+                  id="set.detail_meta_name_input"
+                  data-testid="set.detail_meta_name_input"
                   type="text"
                   value={metaName}
                   onChange={(e): void => setMetaName(e.target.value)}
@@ -279,10 +273,10 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
                 />
               </div>
               <div className="input-group">
-                <label htmlFor="set-detail-meta-cat">Subject / Category</label>
+                <label htmlFor="set.detail_meta_category_input">Subject / Category</label>
                 <input
-                  id="set-detail-meta-cat"
-                  data-testid="set-detail-meta-category-input"
+                  id="set.detail_meta_category_input"
+                  data-testid="set.detail_meta_category_input"
                   type="text"
                   value={metaCategory}
                   onChange={(e): void => setMetaCategory(e.target.value)}
@@ -293,7 +287,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
             <div className="home-create-actions">
               <button
                 type="button"
-                data-testid="set-detail-meta-cancel-btn"
+                data-testid="set.detail_meta_cancel_btn"
                 className="btn-secondary"
                 onClick={(): void => setIsEditingMeta(false)}
               >
@@ -301,7 +295,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="set-detail-meta-save-btn"
+                data-testid="set.detail_meta_save_btn"
                 className="btn-primary"
                 disabled={!metaName.trim()}
                 onClick={handleSaveMeta}
@@ -320,21 +314,13 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
             <div className="set-delete-confirm-actions">
               <button
                 type="button"
-                data-testid="set-detail-delete-cancel-btn"
+                data-testid="set.detail_delete_cancel_btn"
                 className="btn-secondary"
                 onClick={(): void => setConfirmDeleteSet(false)}
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                data-testid="set-detail-delete-confirm-btn"
-                className="btn-danger"
-                onClick={(): void => {
-                  setConfirmDeleteSet(false);
-                  onDeleteSet();
-                }}
-              >
+              <button type="button" data-testid="set.detail_delete_confirm_btn" className="btn-danger" onClick={handleConfirmDeleteSet}>
                 Confirm Delete
               </button>
             </div>
@@ -346,7 +332,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
       <div className="set-mode-grid" role="group" aria-label="Study Modes">
         <button
           type="button"
-          data-testid="set-detail-flashcards-btn"
+          data-testid="set.detail_flashcards_btn"
           className="set-mode-tile"
           onClick={onStartFlashcards}
         >
@@ -361,7 +347,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
 
         <button
           type="button"
-          data-testid="set-detail-learn-btn"
+          data-testid="set.detail_learn_btn"
           className="set-mode-tile"
           onClick={onStartLearn}
         >
@@ -376,7 +362,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
 
         <button
           type="button"
-          data-testid="set-detail-write-btn"
+          data-testid="set.detail_write_btn"
           className="set-mode-tile"
           onClick={onStartWrite}
         >
@@ -391,7 +377,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
 
         <button
           type="button"
-          data-testid="set-detail-progress-btn"
+          data-testid="set.detail_progress_btn"
           className="set-mode-tile"
           onClick={onOpenProgress}
         >
@@ -420,47 +406,29 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           <div className="set-preview-controls">
             <button
               type="button"
-              data-testid="set-preview-flip-btn"
+              data-testid="set.preview_flip_btn"
               className="btn-secondary"
-              style={{ minHeight: '40px', padding: '0 14px', fontSize: '13px' }}
+              style={{ minHeight: 'var(--sz-40)', padding: '0 var(--sz-14)', fontSize: 'var(--sz-13)' }}
               onClick={(): void => setPreviewFlipped((prev): boolean => !prev)}
             >
               {previewFlipped ? 'Show Prompt' : 'Flip Card'}
             </button>
 
             <div className="set-preview-center-nav">
-              <button
-                type="button"
-                data-testid="set-preview-prev-btn"
-                className="circle-nav-btn"
-                aria-label="Previous preview card"
-                onClick={(): void => {
-                  setPreviewFlipped(false);
-                  setPreviewIdx((prev): number => (prev - 1 + totalCards) % totalCards);
-                }}
-              >
+              <button type="button" data-testid="set.preview_prev_btn" className="circle-nav-btn" aria-label="Previous preview card" onClick={(): void => { setPreviewFlipped(false); setPreviewIdx((prev): number => (prev - 1 + totalCards) % totalCards); }}>
                 <ChevronLeftIcon size={18} />
               </button>
               <span className="set-preview-counter">
                 {safePreviewIdx + 1} / {totalCards}
               </span>
-              <button
-                type="button"
-                data-testid="set-preview-next-btn"
-                className="circle-nav-btn"
-                aria-label="Next preview card"
-                onClick={(): void => {
-                  setPreviewFlipped(false);
-                  setPreviewIdx((prev): number => (prev + 1) % totalCards);
-                }}
-              >
+              <button type="button" data-testid="set.preview_next_btn" className="circle-nav-btn" aria-label="Next preview card" onClick={(): void => { setPreviewFlipped(false); setPreviewIdx((prev): number => (prev + 1) % totalCards); }}>
                 <ChevronRightIcon size={18} />
               </button>
             </div>
 
             <button
               type="button"
-              data-testid="set-preview-expand-btn"
+              data-testid="set.preview_expand_btn"
               className="circle-nav-btn"
               aria-label="Open full screen Flashcards"
               title="Open full screen Flashcards"
@@ -483,7 +451,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           <div className="set-cards-filters">
             <input
               type="search"
-              data-testid="set-detail-card-search"
+              data-testid="set.detail_card_search"
               className="home-search-input"
               value={searchQuery}
               onChange={(e): void => {
@@ -495,7 +463,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
             />
             {categories.length > 1 && (
               <select
-                data-testid="set-detail-category-filter"
+                data-testid="set.detail_category_filter"
                 className="deck-category-select"
                 aria-label="Filter cards by topic"
                 value={categoryFilter}
@@ -518,7 +486,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
         <div className="set-bucket-bar" role="group" aria-label="Filter terms by mastery status">
           <button
             type="button"
-            data-testid="set-bucket-all"
+            data-testid="set.bucket_all"
             className={`bucket-pill ${bucketFilter === 'all' ? 'active' : ''}`}
             onClick={(): void => {
               setBucketFilter('all');
@@ -529,7 +497,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           </button>
           <button
             type="button"
-            data-testid="set-bucket-new"
+            data-testid="set.bucket_new"
             className={`bucket-pill ${bucketFilter === 'new' ? 'active' : ''}`}
             onClick={(): void => {
               setBucketFilter('new');
@@ -541,7 +509,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           </button>
           <button
             type="button"
-            data-testid="set-bucket-learning"
+            data-testid="set.bucket_learning"
             className={`bucket-pill ${bucketFilter === 'learning' ? 'active' : ''}`}
             onClick={(): void => {
               setBucketFilter('learning');
@@ -553,7 +521,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           </button>
           <button
             type="button"
-            data-testid="set-bucket-almost"
+            data-testid="set.bucket_almost"
             className={`bucket-pill ${bucketFilter === 'almost' ? 'active' : ''}`}
             onClick={(): void => {
               setBucketFilter('almost');
@@ -565,7 +533,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           </button>
           <button
             type="button"
-            data-testid="set-bucket-mastered"
+            data-testid="set.bucket_mastered"
             className={`bucket-pill ${bucketFilter === 'mastered' ? 'active' : ''}`}
             onClick={(): void => {
               setBucketFilter('mastered');
@@ -577,7 +545,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           </button>
           <button
             type="button"
-            data-testid="set-bucket-starred"
+            data-testid="set.bucket_starred"
             className={`bucket-pill ${bucketFilter === 'starred' ? 'active' : ''}`}
             onClick={(): void => {
               setBucketFilter('starred');
@@ -592,11 +560,11 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
         {visibleCards.length === 0 ? (
           <div className="home-empty-state">
             {totalCards === 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-12)', alignItems: 'center' }}>
                 <span>This set has no cards yet. Add your first formula or import cards to begin studying.</span>
                 <button
                   type="button"
-                  data-testid="set-detail-empty-add-btn"
+                  data-testid="set.detail_empty_add_btn"
                   className="btn-primary"
                   onClick={onAddCard}
                 >
@@ -645,7 +613,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
                   <div className="set-card-controls">
                     <button
                       type="button"
-                      data-testid={`set-detail-star-card-${idx}`}
+                      data-testid="set.detail_star_card" data-key={String(idx)}
                       className={`card-action-icon ${cardStarred ? 'starred' : ''}`}
                       aria-label={cardStarred ? `Unstar ${card.title}` : `Star ${card.title}`}
                       title={cardStarred ? 'Unstar' : 'Star'}
@@ -655,7 +623,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-testid={`set-detail-edit-card-${idx}`}
+                      data-testid="set.detail_edit_card" data-key={String(idx)}
                       className="card-action-icon"
                       aria-label={`Edit ${card.title}`}
                       title="Edit card"
@@ -667,18 +635,18 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
                       <>
                         <button
                           type="button"
-                          data-testid={`set-detail-delete-card-cancel-${idx}`}
+                          data-testid="set.detail_delete_card_cancel" data-key={String(idx)}
                           className="study-tool-btn"
-                          style={{ minHeight: '34px', padding: '0 8px', fontSize: '12px' }}
+                          style={{ minHeight: 'var(--sz-34)', padding: '0 var(--sz-8)', fontSize: 'var(--sz-12)' }}
                           onClick={(): void => setConfirmDeleteCardId(null)}
                         >
                           Cancel
                         </button>
                         <button
                           type="button"
-                          data-testid={`set-detail-delete-card-confirm-${idx}`}
+                          data-testid="set.detail_delete_card_confirm" data-key={String(idx)}
                           className="study-tool-btn danger"
-                          style={{ minHeight: '34px', padding: '0 8px', fontSize: '12px' }}
+                          style={{ minHeight: 'var(--sz-34)', padding: '0 var(--sz-8)', fontSize: 'var(--sz-12)' }}
                           onClick={(): void => {
                             setConfirmDeleteCardId(null);
                             onDeleteCard(card.id);
@@ -690,7 +658,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
                     ) : (
                       <button
                         type="button"
-                        data-testid={`set-detail-delete-card-${idx}`}
+                        data-testid="set.detail_delete_card" data-key={String(idx)}
                         className="card-action-icon danger"
                         aria-label={`Delete ${card.title}`}
                         title="Delete card"
@@ -710,7 +678,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
           <div className="set-pagination" role="navigation" aria-label="Cards pagination">
             <button
               type="button"
-              data-testid="set-detail-page-prev"
+              data-testid="set.detail_page_prev"
               className="btn-secondary"
               disabled={safePage === 0}
               onClick={(): void => setPage((p): number => Math.max(0, p - 1))}
@@ -722,7 +690,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
             </span>
             <button
               type="button"
-              data-testid="set-detail-page-next"
+              data-testid="set.detail_page_next"
               className="btn-secondary"
               disabled={safePage >= totalPages - 1}
               onClick={(): void => setPage((p): number => Math.min(totalPages - 1, p + 1))}

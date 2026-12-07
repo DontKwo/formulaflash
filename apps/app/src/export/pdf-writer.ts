@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import { formatLatexForPdfText, type DocumentModel } from '@formulaflash/core';
+import { formatLatexForPdfText, PDF_DEFAULT_BORDER, type DocumentModel } from '@formulaflash/core';
 import { renderFormulaGraphic } from './formula-renderer.ts';
 
 export interface PdfWriterProgressCallback {
@@ -159,7 +159,7 @@ export async function writeDocumentToPdf(
           const formulaGraphic = await renderFormulaGraphic(
             formula.latex,
             formula.fontSize,
-            box.borderColor || '#0f172a'
+            box.borderColor || PDF_DEFAULT_BORDER
           );
 
           if (formulaGraphic.pngDataUri) {

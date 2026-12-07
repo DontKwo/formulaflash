@@ -2,6 +2,8 @@ import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
+const PREVIEW_URL = 'http://localhost:4173'; // noqa: 26
+
 async function main() {
   console.log('Starting preview server...');
   const server = spawn('pnpm', ['--filter', 'app', 'run', 'preview', '--port', '4173'], {
@@ -13,7 +15,7 @@ async function main() {
   let ready = false;
   for (let i = 0; i < 20; i++) {
     try {
-      const res = await fetch('http://localhost:4173');
+      const res = await fetch(PREVIEW_URL);
       if (res.ok) {
         ready = true;
         break;
@@ -25,7 +27,11 @@ async function main() {
 
   if (!ready) {
     if (server.pid) {
-      try { process.kill(-server.pid, 'SIGKILL'); } catch { /* ignore */ }
+      try {
+        process.kill(-server.pid, 'SIGKILL');
+      } catch (killErr) {
+        console.warn('Server already stopped:', killErr.message);
+      }
     }
     throw new Error('Server failed to start on port 4173');
   }
@@ -33,7 +39,7 @@ async function main() {
   console.log('Server ready. Launching headless browser...');
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.goto('http://localhost:4173');
+  await page.goto(PREVIEW_URL);
 
   const collectedActions = [];
 
@@ -65,60 +71,61 @@ async function main() {
   }
 
   // 1. Initial screen (Learn mode)
-  await page.waitForSelector('[data-testid="mode-tab-learn"]');
+  await page.waitForSelector('[data-testid="sidebar.mode_tab"][data-key="learn"]');
+  await page.click('[data-testid="sidebar.mode_tab"][data-key="learn"]');
   await registerVisibleInteractiveElements('learn', 'Main learn mode with sample deck');
 
-  // Trigger reveal so verdict-continue-btn appears
-  await page.click('[data-testid="learn-reveal-btn"]');
-  await page.waitForSelector('[data-testid="verdict-continue-btn"]');
+  // Trigger reveal so verdict.continue_btn appears
+  await page.click('[data-testid="learn.reveal_btn"]');
+  await page.waitForSelector('[data-testid="verdict.continue_btn"]');
   await registerVisibleInteractiveElements('learn-verdict', 'Answer checked or revealed');
-  await page.click('[data-testid="verdict-continue-btn"]');
+  await page.click('[data-testid="verdict.continue_btn"]');
 
   // 2. Study mode (Cards)
-  await page.click('[data-testid="mode-tab-study"]');
-  await page.waitForSelector('[data-testid="study-flip-btn"]');
+  await page.click('[data-testid="sidebar.mode_tab"][data-key="study"]');
+  await page.waitForSelector('[data-testid="study.flip_btn"]');
   await registerVisibleInteractiveElements('study', 'Study flashcards mode');
 
   // 3. Analytics mode
-  await page.click('[data-testid="mode-tab-analytics"]');
+  await page.click('[data-testid="sidebar.mode_tab"][data-key="analytics"]');
   await registerVisibleInteractiveElements('analytics', 'Analytics stats mode');
 
   // 4. Open Settings Modal
-  await page.click('[data-testid="nav-settings-btn"]');
-  await page.waitForSelector('[data-testid="settings-close-btn"]');
+  await page.click('[data-testid="sidebar.settings_btn"]');
+  await page.waitForSelector('[data-testid="settings.close_btn"]');
   await registerVisibleInteractiveElements('settings-modal', 'Settings dialog open');
   // click Reset... in Settings to reveal confirm
-  await page.click('[data-testid="settings-reset-init-btn"]');
+  await page.click('[data-testid="settings.reset_init_btn"]');
   await registerVisibleInteractiveElements('settings-modal', 'Settings reset confirmation state');
-  await page.click('[data-testid="settings-reset-cancel-btn"]');
-  await page.click('[data-testid="settings-done-btn"]');
+  await page.click('[data-testid="settings.reset_cancel_btn"]');
+  await page.click('[data-testid="settings.done_btn"]');
 
   // 5. Open Deck Selector Modal
-  await page.click('[data-testid="nav-decks-btn"]');
-  await page.waitForSelector('[data-testid="set-selector-new-btn"]');
+  await page.click('[data-testid="sidebar.decks_btn"]');
+  await page.waitForSelector('[data-testid="set.selector_new_btn"]');
   await registerVisibleInteractiveElements('set-selector-modal', 'Deck selector modal open');
   // switch to new deck creation
-  await page.click('[data-testid="set-selector-new-btn"]');
+  await page.click('[data-testid="set.selector_new_btn"]');
   await registerVisibleInteractiveElements('set-selector-modal', 'Deck creation form open');
-  await page.click('[data-testid="set-create-back-btn"]');
-  await page.click('[data-testid="set-selector-close-btn"]');
+  await page.click('[data-testid="set.create_back_btn"]');
+  await page.click('[data-testid="set.selector_close_btn"]');
 
   // 6. Open Card Creator Modal
-  await page.click('[data-testid="nav-add-card-btn"]');
-  await page.waitForSelector('[data-testid="creator-title-input"]');
+  await page.click('[data-testid="topbar.add_card_btn"]');
+  await page.waitForSelector('[data-testid="creator.title_input"]');
   await registerVisibleInteractiveElements('card-creator-modal', 'Single card creator mode');
   // switch to Bulk tab
-  await page.click('[data-testid="creator-tab-bulk-btn"]');
+  await page.click('[data-testid="creator.tab_bulk_btn"]');
   await registerVisibleInteractiveElements('card-creator-modal', 'Bulk paste creator mode');
-  await page.click('[data-testid="creator-close-btn"]');
+  await page.click('[data-testid="creator.close_btn"]');
 
   await browser.close();
 
   if (server.pid) {
     try {
       process.kill(-server.pid, 'SIGKILL');
-    } catch {
-      // ignore
+    } catch (killErr) {
+      console.warn('Server already stopped:', killErr.message);
     }
   }
 

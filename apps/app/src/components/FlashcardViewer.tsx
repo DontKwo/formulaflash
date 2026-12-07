@@ -58,7 +58,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
     <div className="flashcard-viewer-container">
       <div
         className={`flashcard-inner ${isFlipped ? 'flipped' : ''} ${compact ? 'compact' : ''}`}
-        data-testid="flashcard-card-inner"
+        data-testid="flashcard.card_inner"
         onClick={handleCardClick}
         role="button"
         tabIndex={0}
@@ -87,7 +87,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
               {card.hint && (
                 <button
                   type="button"
-                  data-testid="flashcard-hint-btn"
+                  data-testid="flashcard.hint_btn"
                   className="study-tool-btn card-hint-pill"
                   onClick={(): void => setShowFrontHint((prev): boolean => !prev)}
                 >
@@ -101,7 +101,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
               {onToggleStar && (
                 <button
                   type="button"
-                  data-testid="flashcard-star-btn"
+                  data-testid="flashcard.star_btn"
                   className={`card-action-icon ${isStarred ? 'starred' : ''}`}
                   onClick={onToggleStar}
                   aria-label={isStarred ? 'Unstar card' : 'Star card'}
@@ -113,7 +113,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
               {showCardActions && onEditCard && (
                 <button
                   type="button"
-                  data-testid="study-edit-btn"
+                  data-testid="study.edit_btn"
                   className="card-action-icon"
                   onClick={onEditCard}
                   aria-label="Edit Card"
@@ -127,7 +127,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
                   <>
                     <button
                       type="button"
-                      data-testid="study-delete-cancel-btn"
+                      data-testid="study.delete_cancel_btn"
                       className="study-tool-btn card-hint-pill"
                       onClick={(): void => setConfirmDelete(false)}
                     >
@@ -135,7 +135,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-testid="study-delete-confirm-btn"
+                      data-testid="study.delete_confirm_btn"
                       className="study-tool-btn danger card-hint-pill"
                       onClick={(): void => {
                         setConfirmDelete(false);
@@ -148,7 +148,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
                 ) : (
                   <button
                     type="button"
-                    data-testid="study-delete-btn"
+                    data-testid="study.delete_btn"
                     className="card-action-icon danger"
                     onClick={(): void => setConfirmDelete(true)}
                     aria-label="Delete Card"
@@ -210,7 +210,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
               {onToggleStar && (
                 <button
                   type="button"
-                  data-testid="flashcard-back-star-btn"
+                  data-testid="flashcard.back_star_btn"
                   className={`card-action-icon ${isStarred ? 'starred' : ''}`}
                   onClick={onToggleStar}
                   aria-label={isStarred ? 'Unstar card' : 'Star card'}
@@ -224,7 +224,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
 
           <div className="card-center-stage">
             {isTextOrNumeric ? (
-              <div className="card-text-answer" data-testid="flashcard-text-answer">
+              <div className="card-text-answer" data-testid="flashcard.text_answer">
                 <MathText text={card.latexAnswer} />
               </div>
             ) : !compact && showTerms ? (

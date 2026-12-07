@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { THEME_BG_DARK, THEME_BG_LIGHT } from '@formulaflash/core';
 import { CloseIcon } from './Icons.tsx';
 
 export type TermDefinitionsSetting = 'off' | 'on-request' | 'after-answer' | 'hint-before-answer';
@@ -53,7 +54,7 @@ export const applyTheme = (theme: AppSettings['theme']): void => {
   root.setAttribute('data-theme', resolved);
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', resolved === 'dark' ? '#0a092d' : '#f6f7fb');
+    metaTheme.setAttribute('content', resolved === 'dark' ? THEME_BG_DARK : THEME_BG_LIGHT);
   }
 };
 
@@ -130,6 +131,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
     <div
       className="modal-overlay"
       role="dialog"
+      data-testid="settings.dialog"
       aria-modal="true"
       aria-labelledby="settings-dialog-title"
       onClick={(e) => {
@@ -143,7 +145,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
           </h2>
           <button
             type="button"
-            data-testid="settings-close-btn"
+            data-testid="settings.close_btn"
             className="modal-close-btn"
             onClick={onClose}
             aria-label="Close Settings dialog"
@@ -155,7 +157,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
         <div className="settings-section">
           <span className="settings-section-title">Study Order</span>
           <div className="settings-group">
-            <div className="settings-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+            <div className="settings-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--sz-8)' }}>
               <div className="settings-label-group">
                 <span className="settings-label">Card Presentation Order</span>
                 <span className="settings-desc">
@@ -165,7 +167,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
               <div className="segmented-control" role="group" aria-label="Card Presentation Order" style={{ width: '100%' }}>
                 <button
                   type="button"
-                  data-testid="settings-order-shuffled-btn"
+                  data-testid="settings.order_shuffled_btn"
                   className={`segmented-btn ${settings.shuffleCards ? 'active' : ''}`}
                   onClick={() => handleStudyOrderChange(true)}
                   aria-pressed={settings.shuffleCards}
@@ -174,7 +176,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
                 </button>
                 <button
                   type="button"
-                  data-testid="settings-order-ordered-btn"
+                  data-testid="settings.order_ordered_btn"
                   className={`segmented-btn ${!settings.shuffleCards ? 'active' : ''}`}
                   onClick={() => handleStudyOrderChange(false)}
                   aria-pressed={!settings.shuffleCards}
@@ -189,7 +191,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
         <div className="settings-section">
           <span className="settings-section-title">Term Definitions</span>
           <div className="settings-group">
-            <div className="settings-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+            <div className="settings-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--sz-8)' }}>
               <div className="settings-label-group">
                 <span className="settings-label">Equation Term Definitions Mode</span>
                 <span className="settings-desc">Choose when symbol definitions and interactive formulas appear while studying.</span>
@@ -197,41 +199,41 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
               <div className="segmented-control" role="group" aria-label="Term Definitions Mode" style={{ width: '100%' }}>
                 <button
                   type="button"
-                  data-testid="settings-terms-off-btn"
+                  data-testid="settings.terms_off_btn"
                   className={`segmented-btn ${settings.termDefinitionsMode === 'off' ? 'active' : ''}`}
                   onClick={() => handleTermDefinitionsChange('off')}
                   aria-pressed={settings.termDefinitionsMode === 'off'}
-                  style={{ fontSize: '12px' }}
+                  style={{ fontSize: 'var(--sz-12)' }}
                 >
                   Off
                 </button>
                 <button
                   type="button"
-                  data-testid="settings-terms-on-request-btn"
+                  data-testid="settings.terms_on_request_btn"
                   className={`segmented-btn ${settings.termDefinitionsMode === 'on-request' ? 'active' : ''}`}
                   onClick={() => handleTermDefinitionsChange('on-request')}
                   aria-pressed={settings.termDefinitionsMode === 'on-request'}
-                  style={{ fontSize: '12px' }}
+                  style={{ fontSize: 'var(--sz-12)' }}
                 >
                   On request
                 </button>
                 <button
                   type="button"
-                  data-testid="settings-terms-after-answer-btn"
+                  data-testid="settings.terms_after_answer_btn"
                   className={`segmented-btn ${settings.termDefinitionsMode === 'after-answer' ? 'active' : ''}`}
                   onClick={() => handleTermDefinitionsChange('after-answer')}
                   aria-pressed={settings.termDefinitionsMode === 'after-answer'}
-                  style={{ fontSize: '12px' }}
+                  style={{ fontSize: 'var(--sz-12)' }}
                 >
                   After answer
                 </button>
                 <button
                   type="button"
-                  data-testid="settings-terms-hint-btn"
+                  data-testid="settings.terms_hint_btn"
                   className={`segmented-btn ${settings.termDefinitionsMode === 'hint-before-answer' ? 'active' : ''}`}
                   onClick={() => handleTermDefinitionsChange('hint-before-answer')}
                   aria-pressed={settings.termDefinitionsMode === 'hint-before-answer'}
-                  style={{ fontSize: '12px' }}
+                  style={{ fontSize: 'var(--sz-12)' }}
                 >
                   Hint before
                 </button>
@@ -245,17 +247,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
           <div className="settings-group">
             <div className="settings-row">
               <div className="settings-label-group">
-                <label htmlFor="accents-matter" className="settings-label">
+                <label htmlFor="settings.accents_switch" className="settings-label">
                   Accents & Decorations Matter
                 </label>
                 <span className="settings-desc">
-                  Distinguish accented symbols (e.g. \hat&#123;R&#125; vs R). When enabled, rho-hat ≠ rho.
+                  Distinguish accented symbols (e.g. {'\\hat{R}'} vs R). When enabled, rho-hat ≠ rho.
                 </span>
               </div>
               <label className="switch">
                 <input
-                  id="accents-matter"
-                  data-testid="settings-accents-switch"
+                  id="settings.accents_switch"
+                  data-testid="settings.accents_switch"
                   type="checkbox"
                   checked={settings.accentsMatter}
                   onChange={() => handleToggle('accentsMatter')}
@@ -266,7 +268,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
 
             <div className="settings-row">
               <div className="settings-label-group">
-                <label htmlFor="greek-variants" className="settings-label">
+                <label htmlFor="settings.greek_switch" className="settings-label">
                   Greek Variants Equal
                 </label>
                 <span className="settings-desc">
@@ -275,8 +277,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
               </div>
               <label className="switch">
                 <input
-                  id="greek-variants"
-                  data-testid="settings-greek-switch"
+                  id="settings.greek_switch"
+                  data-testid="settings.greek_switch"
                   type="checkbox"
                   checked={settings.greekVariantsEqual}
                   onChange={() => handleToggle('greekVariantsEqual')}
@@ -287,7 +289,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
 
             <div className="settings-row">
               <div className="settings-label-group">
-                <label htmlFor="side-swap" className="settings-label">
+                <label htmlFor="settings.sideswap_switch" className="settings-label">
                   Allow Equation Side-Swap
                 </label>
                 <span className="settings-desc">
@@ -296,8 +298,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
               </div>
               <label className="switch">
                 <input
-                  id="side-swap"
-                  data-testid="settings-sideswap-switch"
+                  id="settings.sideswap_switch"
+                  data-testid="settings.sideswap_switch"
                   type="checkbox"
                   checked={settings.allowSideSwap}
                   onChange={() => handleToggle('allowSideSwap')}
@@ -319,7 +321,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
               <div className="segmented-control" role="group" aria-label="Theme Mode Selection">
                 <button
                   type="button"
-                  data-testid="settings-theme-dark-btn"
+                  data-testid="settings.theme_dark_btn"
                   className={`segmented-btn ${settings.theme === 'dark' ? 'active' : ''}`}
                   onClick={() => handleThemeChange('dark')}
                   aria-pressed={settings.theme === 'dark'}
@@ -328,7 +330,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
                 </button>
                 <button
                   type="button"
-                  data-testid="settings-theme-light-btn"
+                  data-testid="settings.theme_light_btn"
                   className={`segmented-btn ${settings.theme === 'light' ? 'active' : ''}`}
                   onClick={() => handleThemeChange('light')}
                   aria-pressed={settings.theme === 'light'}
@@ -337,7 +339,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
                 </button>
                 <button
                   type="button"
-                  data-testid="settings-theme-system-btn"
+                  data-testid="settings.theme_system_btn"
                   className={`segmented-btn ${settings.theme === 'system' ? 'active' : ''}`}
                   onClick={() => handleThemeChange('system')}
                   aria-pressed={settings.theme === 'system'}
@@ -360,29 +362,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
               {!showConfirmReset ? (
                 <button
                   type="button"
-                  data-testid="settings-reset-init-btn"
+                  data-testid="settings.reset_init_btn"
                   className="btn-secondary"
-                  style={{ minWidth: '100px', flex: 'none', height: '40px', minHeight: '40px' }}
+                  style={{ minWidth: 'var(--sz-100)', flex: 'none', height: 'var(--sz-40)', minHeight: 'var(--sz-40)' }}
                   onClick={() => setShowConfirmReset(true)}
                 >
                   Reset...
                 </button>
               ) : (
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: 'var(--sz-8)' }}>
                   <button
                     type="button"
-                    data-testid="settings-reset-confirm-btn"
+                    data-testid="settings.reset_confirm_btn"
                     className="btn-danger"
-                    style={{ minWidth: '90px', flex: 'none', height: '40px', minHeight: '40px' }}
+                    style={{ minWidth: 'var(--sz-90)', flex: 'none', height: 'var(--sz-40)', minHeight: 'var(--sz-40)' }}
                     onClick={handleResetToDefaults}
                   >
                     Confirm
                   </button>
                   <button
                     type="button"
-                    data-testid="settings-reset-cancel-btn"
+                    data-testid="settings.reset_cancel_btn"
                     className="btn-secondary"
-                    style={{ minWidth: '70px', flex: 'none', height: '40px', minHeight: '40px' }}
+                    style={{ minWidth: 'var(--sz-70)', flex: 'none', height: 'var(--sz-40)', minHeight: 'var(--sz-40)' }}
                     onClick={() => setShowConfirmReset(false)}
                   >
                     Cancel
@@ -396,7 +398,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
         <div className="modal-actions">
           <button
             type="button"
-            data-testid="settings-done-btn"
+            data-testid="settings.done_btn"
             className="btn-primary"
             onClick={onClose}
           >

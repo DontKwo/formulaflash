@@ -16,8 +16,7 @@ export interface CardTypeDef {
   [key: string]: unknown;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type CheckerFn = (given: any, spec: any, options?: any) => any;
+export type CheckerFn = (given: unknown, spec: unknown, options?: unknown) => unknown;
 
 export interface CheckerDef {
   id: string;

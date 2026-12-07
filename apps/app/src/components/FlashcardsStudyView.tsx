@@ -141,7 +141,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
         <div className="study-header-left">
           <button
             type="button"
-            data-testid="back-to-home-btn"
+            data-testid="back.to_home_btn"
             className="back-home-btn"
             onClick={onBackToSets}
           >
@@ -151,7 +151,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
 
           <button
             type="button"
-            data-testid="study-set-overview-btn"
+            data-testid="study.set_overview_btn"
             className="study-set-link"
             onClick={onOpenSetPage}
             title="Open Set Page"
@@ -162,7 +162,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
 
           {categories.length > 1 && (
             <select
-              data-testid="deck-category-filter"
+              data-testid="deck.category_filter"
               className="deck-category-select"
               aria-label="Filter by topic category"
               value={categoryFilter}
@@ -181,7 +181,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
         <div className="study-header-right">
           <button
             type="button"
-            data-testid="flashcards-starred-only-btn"
+            data-testid="flashcards.starred_only_btn"
             className={`study-tool-btn ${starredOnly ? 'active' : ''}`}
             onClick={onToggleStarredOnly}
             aria-pressed={starredOnly}
@@ -192,7 +192,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
 
           <button
             type="button"
-            data-testid="nav-glossary-btn"
+            data-testid="nav.glossary_btn"
             className="study-tool-btn"
             onClick={onOpenGlossary}
             aria-label="Deck Glossary"
@@ -204,7 +204,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
       </section>
 
       {cardsCount === 0 || !currentCard ? (
-        <section className="overview-card" style={{ alignItems: 'center', textAlign: 'center', padding: '44px 20px' }}>
+        <section className="overview-card" style={{ alignItems: 'center', textAlign: 'center', padding: 'var(--sz-44) var(--sz-20)' }}>
           <h2 className="card-title">
             {starredOnly ? 'No starred cards yet' : 'No cards match this filter'}
           </h2>
@@ -213,10 +213,11 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
               ? 'Star tricky cards while studying or turn off Starred Only to review the full set.'
               : 'Reset the topic filter or add a formula card to begin studying.'}
           </p>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', gap: 'var(--sz-10)', flexWrap: 'wrap', justifyContent: 'center' }}>
             {starredOnly ? (
               <button
                 type="button"
+                data-testid="study.show_all_btn"
                 className="btn-primary"
                 onClick={onToggleStarredOnly}
               >
@@ -225,7 +226,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
             ) : (
               <button
                 type="button"
-                data-testid="empty-add-card-btn"
+                data-testid="empty.add_card_btn"
                 className="btn-primary"
                 onClick={onAddCard}
               >
@@ -257,10 +258,10 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
 
           {trackProgress && (
             <div className="flashcard-sort-counters">
-              <span className="sort-counter-pill learning" data-testid="flashcard-learning-count">
+              <span className="sort-counter-pill learning" data-testid="flashcard.learning_count">
                 {sortCounts.learning} Still learning
               </span>
-              <span className="sort-counter-pill know" data-testid="flashcard-know-count">
+              <span className="sort-counter-pill know" data-testid="flashcard.know_count">
                 {sortCounts.know} Know
               </span>
             </div>
@@ -284,7 +285,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
             <div className="flashcard-primary-controls">
               <button
                 type="button"
-                data-testid="study-prev-btn"
+                data-testid="study.prev_btn"
                 className="circle-nav-btn nav-prev-slot"
                 onClick={onPrev}
                 aria-label="Previous card"
@@ -296,7 +297,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
               {trackProgress && (
                 <button
                   type="button"
-                  data-testid="flashcard-learning-btn"
+                  data-testid="flashcard.learning_btn"
                   className="sort-action-btn learning sort-learning-slot"
                   onClick={(): void => handleSortDecision(false)}
                 >
@@ -307,7 +308,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
 
               <button
                 type="button"
-                data-testid="study-flip-btn"
+                data-testid="study.flip_btn"
                 className="btn-primary flip-btn-slot"
                 onClick={onFlip}
                 aria-label="Flip Card"
@@ -318,7 +319,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
               {trackProgress && (
                 <button
                   type="button"
-                  data-testid="flashcard-know-btn"
+                  data-testid="flashcard.know_btn"
                   className="sort-action-btn know sort-know-slot"
                   onClick={(): void => handleSortDecision(true)}
                 >
@@ -329,7 +330,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
 
               <button
                 type="button"
-                data-testid="study-next-btn"
+                data-testid="study.next_btn"
                 className="circle-nav-btn nav-next-slot"
                 onClick={onNext}
                 aria-label="Next card"
@@ -343,7 +344,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
               <div className="controls-zone-left">
                 <button
                   type="button"
-                  data-testid="flashcard-track-toggle"
+                  data-testid="flashcard.track_toggle"
                   className={`study-tool-btn ${trackProgress ? 'active' : ''}`}
                   aria-pressed={trackProgress}
                   onClick={(): void => setTrackProgress((prev): boolean => !prev)}
@@ -353,7 +354,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
 
                 <button
                   type="button"
-                  data-testid="session-terms-mode-toggle"
+                  data-testid="session.terms_mode_toggle"
                   className="study-tool-btn"
                   onClick={onCycleTermsMode}
                   title="Cycle variable definition display mode"
@@ -365,7 +366,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
               <div className="controls-zone-right">
                 <button
                   type="button"
-                  data-testid="session-order-toggle"
+                  data-testid="session.order_toggle"
                   className={`study-tool-btn ${shuffleCards ? 'active' : ''}`}
                   onClick={onToggleOrder}
                 >
@@ -376,7 +377,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
                 {shuffleCards && cardsCount > 1 && (
                   <button
                     type="button"
-                    data-testid="session-reshuffle-btn"
+                    data-testid="session.reshuffle_btn"
                     className="study-tool-btn"
                     onClick={onReshuffle}
                   >

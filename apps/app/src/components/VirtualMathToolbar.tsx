@@ -35,7 +35,7 @@ export const VirtualMathToolbar: React.FC<VirtualMathToolbarProps> = ({ onInsert
         <button
           key={s.label}
           type="button"
-          data-testid={`math-toolbar-btn-${idx}`}
+          data-testid="math.toolbar_btn" data-key={String(idx)}
           className="toolbar-btn"
           title={s.title}
           onClick={() => onInsert(s.snippet)}

@@ -11,11 +11,11 @@ FormulaFlash is a local-first STEM flashcard and active-recall learning applicat
 
 Zod schemas serve as the single source of truth for versioned persistence (`IndexedDB` / `localStorage` via `Repository` and portable `.flashset` bundles):
 
-- **`Segment` & `RichContent`**: Portable arrays combining plain text, inline/display LaTeX math (`$...$` / `$$...$$`), image media, audio media, and plugin extension segments.
-- **`CardSet`**: Stores `id`, `title`, `description`, `tags`, `folderId`, timestamps, per-set `settings` overrides, `defaultCardType`, optional symbol `glossary`, and plugin `extra` metadata.
-- **`Card`**: Stores `id`, `setId`, `order`, `type` (`basic`, `equation`, `cloze`, `numeric`, `list`), `front` and `back` rich content, `AnswerSpec` (`checker`, accepted alternates array, checker `options`), progressive `hints`, post-answer `explanation`, `terms`, `starred`, and `media`.
-- **`CardProgress` & `StudySession`**: Tracks per-card direction mastery (`front->back`, `back->front`), Learn levels (`0..3`), streaks, accuracy timing metrics, FSRS scheduling state, and resumable session snapshots.
-- **`.flashset` Format**: Versioned JSON / ZIP bundle carrying `version: 2`, `schemaVersion: "2.0.0"`, `set`, `cards`, and optional `progress`, with strict `setId` relational validation and v1 forward migration in `migrateFlashsetBundle()`.
+- `Segment` & `RichContent`: Portable arrays combining plain text, inline/display LaTeX math (`$...$` / `$$...$$`), image media, audio media, and plugin extension segments.
+- `CardSet`: Stores `id`, `title`, `description`, `tags`, `folderId`, timestamps, per-set `settings` overrides, `defaultCardType`, optional symbol `glossary`, and plugin `extra` metadata.
+- `Card`: Stores `id`, `setId`, `order`, `type` (`basic`, `equation`, `cloze`, `numeric`, `list`), `front` and `back` rich content, `AnswerSpec` (`checker`, accepted alternates array, checker `options`), progressive `hints`, post-answer `explanation`, `terms`, `starred`, and `media`.
+- `CardProgress` & `StudySession`: Tracks per-card direction mastery (`front->back`, `back->front`), Learn levels (`0..3`), streaks, accuracy timing metrics, FSRS scheduling state, and resumable session snapshots.
+- `.flashset` Format: Versioned JSON / ZIP bundle carrying `version: 2`, `schemaVersion: "2.0.0"`, `set`, `cards`, and optional `progress`, with strict `setId` relational validation and v1 forward migration in `migrateFlashsetBundle()`.
 
 ## 4-Tier Math Answer Checking Pipeline
 

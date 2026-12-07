@@ -24,6 +24,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
   const [isCreating, setIsCreating] = useState(false);
   const [newName, setNewName] = useState('');
   const [newCategory, setNewCategory] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   useEffect((): (() => void) => {
     const handleKeyDown = (e: KeyboardEvent): void => {
@@ -47,13 +48,14 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
     <div
       className="modal-overlay"
       role="dialog"
+      data-testid="selector.dialog"
       aria-modal="true"
       aria-labelledby="set-selector-dialog-title"
       onClick={(e): void => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-content" style={{ maxWidth: '640px' }}>
+      <div className="modal-content" style={{ maxWidth: 'var(--sz-640)' }}>
         <div className="modal-header">
           <div>
             <h2 id="set-selector-dialog-title" className="modal-title">
@@ -67,7 +69,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
           </div>
           <button
             type="button"
-            data-testid="set-selector-close-btn"
+            data-testid="set.selector_close_btn"
             className="modal-close-btn"
             onClick={onClose}
             aria-label="Close dialog"
@@ -84,7 +86,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
                 return (
                   <div
                     key={set.id}
-                    data-testid={`set-selector-item-${idx}`}
+                    data-testid="set.selector_item" data-key={String(idx)}
                     className={`set-item ${set.id === activeSetId ? 'active' : ''}`}
                     onClick={(): void => {
                       onSelectSet(set.id);
@@ -103,28 +105,43 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
                   >
                     <div>
                       <div className="set-name">{set.name}</div>
-                      <div style={{ display: 'flex', gap: '6px', marginTop: '4px', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', gap: 'var(--sz-6)', marginTop: 'var(--sz-4)', flexWrap: 'wrap' }}>
                         <span className="deck-tag">{set.category}</span>
                         <span className="deck-tag" style={{ opacity: 0.85 }}>
                           {glossaryCount} glossary symbols
                         </span>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)' }}>
                       <div className="set-count">{set.cards.length} cards</div>
                       {onDeleteSet && sets.length > 1 && (
-                        <button
-                          type="button"
-                          data-testid={`set-selector-delete-${idx}`}
-                          className="study-tool-btn danger"
-                          aria-label={`Delete ${set.name}`}
-                          onClick={(e): void => {
-                            e.stopPropagation();
-                            onDeleteSet(set.id);
-                          }}
-                        >
-                          Delete
-                        </button>
+                        confirmDeleteId === set.id ? (
+                          <div style={{ display: 'flex', gap: 'var(--sz-6)' }}>
+                            <button
+                              type="button"
+                              data-testid="set.selector_delete_cancel" data-key={String(idx)}
+                              className="study-tool-btn"
+                              onClick={(e): void => {
+                                e.stopPropagation();
+                                setConfirmDeleteId(null);
+                              }}
+                            >
+                              Cancel
+                            </button>
+                            <button type="button" data-testid="set.selector_delete_confirm" data-key={String(idx)} className="study-tool-btn danger" aria-label={`Confirm delete ${set.name}`} onClick={(e): void => { e.stopPropagation(); setConfirmDeleteId(null); onDeleteSet(set.id); }}>
+                              Confirm
+                            </button>
+                          </div>
+                        ) : (
+                          <button type="button" data-testid="set.selector_delete" data-key={String(idx)} className="study-tool-btn danger" aria-label={`Delete ${set.name}`} // noqa: 67
+                            onClick={(e): void => {
+                              e.stopPropagation();
+                              setConfirmDeleteId(set.id);
+                            }}
+                          >
+                            Delete
+                          </button>
+                        )
                       )}
                     </div>
                   </div>
@@ -135,29 +152,21 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
             <div className="modal-actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
               <button
                 type="button"
-                data-testid="set-selector-cancel-btn"
+                data-testid="set.selector_cancel_btn"
                 className="btn-secondary"
                 onClick={onClose}
               >
                 Close
               </button>
-              <div style={{ display: 'flex', gap: '8px', flex: 1, justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: 'var(--sz-8)', flex: 1, justifyContent: 'flex-end' }}>
                 {onOpenImport && (
-                  <button
-                    type="button"
-                    data-testid="set-selector-import-btn"
-                    className="btn-secondary"
-                    onClick={(): void => {
-                      onClose();
-                      onOpenImport();
-                    }}
-                  >
+                  <button type="button" data-testid="set.selector_import_btn" className="btn-secondary" onClick={(): void => { onClose(); onOpenImport(); }}>
                     Import TSV / CSV
                   </button>
                 )}
                 <button
                   type="button"
-                  data-testid="set-selector-new-btn"
+                  data-testid="set.selector_new_btn"
                   className="btn-primary"
                   onClick={(): void => setIsCreating(true)}
                 >
@@ -169,10 +178,10 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
         ) : (
           <div className="modal-form">
             <div className="input-group">
-              <label htmlFor="set-name">Set Name</label>
+              <label htmlFor="set.create_name_input">Set Name</label>
               <input
-                id="set-name"
-                data-testid="set-create-name-input"
+                id="set.create_name_input"
+                data-testid="set.create_name_input"
                 type="text"
                 value={newName}
                 onChange={(e): void => setNewName(e.target.value)}
@@ -180,21 +189,21 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
                 autoFocus
               />
             </div>
-            <div className="input-group" style={{ marginTop: '12px' }}>
-              <label htmlFor="set-category">Category (Optional)</label>
+            <div className="input-group" style={{ marginTop: 'var(--sz-12)' }}>
+              <label htmlFor="set.create_category_input">Category (Optional)</label>
               <input
-                id="set-category"
-                data-testid="set-create-category-input"
+                id="set.create_category_input"
+                data-testid="set.create_category_input"
                 type="text"
                 value={newCategory}
                 onChange={(e): void => setNewCategory(e.target.value)}
                 placeholder="e.g. Aerodynamics"
               />
             </div>
-            <div className="modal-actions" style={{ marginTop: '20px' }}>
+            <div className="modal-actions" style={{ marginTop: 'var(--sz-20)' }}>
               <button
                 type="button"
-                data-testid="set-create-back-btn"
+                data-testid="set.create_back_btn"
                 className="btn-secondary"
                 onClick={(): void => setIsCreating(false)}
               >
@@ -202,7 +211,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="set-create-submit-btn"
+                data-testid="set.create_submit_btn"
                 className="btn-primary"
                 onClick={handleCreate}
                 disabled={!newName.trim()}

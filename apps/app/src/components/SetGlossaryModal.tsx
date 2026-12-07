@@ -24,9 +24,12 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
 
   useEffect(() => {
-    setGlossary(activeSet.glossary || {});
     setSelectedSymbol(null);
-  }, [activeSet.id, activeSet.glossary]);
+  }, [activeSet.id]);
+
+  useEffect(() => {
+    setGlossary(activeSet.glossary || {});
+  }, [activeSet.glossary]);
 
   const setSymbolStats = useMemo(() => {
     const counts = new Map<string, { symbol: string; count: number; cards: string[] }>();
@@ -106,13 +109,14 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
     <div
       className="modal-overlay"
       role="dialog"
+      data-testid="glossary.dialog"
       aria-modal="true"
       aria-labelledby="set-glossary-dialog-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-content" style={{ maxWidth: '860px', width: '95vw', maxHeight: '90vh' }}>
+      <div className="modal-content" style={{ maxWidth: 'var(--sz-860)', width: '95vw', maxHeight: '90vh' }}>
         <div className="modal-header">
           <div>
             <h2 id="set-glossary-dialog-title" className="modal-title">
@@ -124,7 +128,7 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
           </div>
           <button
             type="button"
-            data-testid="glossary-close-btn"
+            data-testid="glossary.close_btn"
             className="modal-close-btn"
             onClick={onClose}
             aria-label="Close glossary modal"
@@ -133,19 +137,19 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
           </button>
         </div>
 
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', margin: '4px 0' }}>
+        <div style={{ display: 'flex', gap: 'var(--sz-12)', alignItems: 'center', margin: 'var(--sz-4) 0' }}>
           <input
             type="text"
-            data-testid="glossary-search-input"
+            data-testid="glossary.search_input"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search symbols or definitions in this deck..."
             style={{ flex: 1 }}
           />
-          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-6)', fontSize: 'var(--sz-13)', cursor: 'pointer', whiteSpace: 'nowrap' }}>
             <input
               type="checkbox"
-              data-testid="glossary-undefined-filter"
+              data-testid="glossary.undefined_filter"
               checked={filterUndefinedOnly}
               onChange={(e) => setFilterUndefinedOnly(e.target.checked)}
             />
@@ -153,10 +157,10 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
           </label>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: selectedSymbol ? '1fr 1fr' : '1fr', gap: '16px', overflowY: 'auto', maxHeight: '55vh' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: selectedSymbol ? '1fr 1fr' : '1fr', gap: 'var(--sz-16)', overflowY: 'auto', maxHeight: '55vh' }}>
           <div className="set-list" role="listbox" aria-label="Deck Symbols" style={{ maxHeight: 'none', overflowY: 'visible' }}>
             {filteredSymbols.length === 0 ? (
-              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-secondary)' }}>
+              <div style={{ padding: 'var(--sz-24)', textAlign: 'center', color: 'var(--text-secondary)' }}>
                 No symbols defined for this deck yet.
               </div>
             ) : (
@@ -166,35 +170,43 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
                 return (
                   <div
                     key={item.symbol}
-                    data-testid={`glossary-item-${idx}`}
+                    data-testid="glossary.item" data-key={String(idx)}
                     className={`set-item ${isSelected ? 'active' : ''}`}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setSelectedSymbol(item.symbol)}
-                    style={{ cursor: 'pointer', padding: '10px 14px' }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedSymbol(item.symbol);
+                      }
+                    }}
+                    style={{ cursor: 'pointer', padding: 'var(--sz-10) var(--sz-14)' }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                      <div style={{ minWidth: '52px', maxWidth: '140px', overflow: 'hidden', flexShrink: 0, fontSize: '17px', fontWeight: 600 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-12)', minWidth: 0 }}>
+                      <div style={{ minWidth: 'var(--sz-52)', maxWidth: 'var(--sz-140)', overflow: 'hidden', flexShrink: 0, fontSize: 'var(--sz-17)', fontWeight: 600 }}>
                         <MathDisplay latex={item.symbol} display={false} />
                       </div>
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <div style={{ fontWeight: 600, fontSize: 'var(--sz-14)', display: 'flex', alignItems: 'center', gap: 'var(--sz-6)', flexWrap: 'wrap' }}>
                           {term?.name ? (
                             <MathText text={term.name} />
                           ) : (
                             <span style={{ color: 'var(--error)' }}>Undefined symbol</span>
                           )}
                           {term?.units && term.units !== 'variable' && (
-                            <span className="deck-tag" style={{ fontSize: '10px', padding: '1px 5px' }}>
+                            <span className="deck-tag" style={{ fontSize: 'var(--sz-12)', padding: 'var(--sz-1) var(--sz-5)' }}>
                               <UnitText text={term.units} />
                             </span>
                           )}
                         </div>
-                        <div style={{ fontSize: '12px', color: 'var(--text-secondary)', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div style={{ fontSize: 'var(--sz-12)', color: 'var(--text-secondary)', maxWidth: 'var(--sz-240)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           <MathText text={term?.definition || 'Click to add definition'} />
                         </div>
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <span className="deck-tag" style={{ fontSize: '11px' }}>
+                      <span className="deck-tag" style={{ fontSize: 'var(--sz-11)' }}>
                         {item.count} cards
                       </span>
                     </div>
@@ -205,17 +217,17 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
           </div>
 
           {selectedSymbol && activeTerm && (
-            <div className="modal-form" style={{ padding: '16px', backgroundColor: 'var(--bg-card-secondary)', border: '1px solid var(--border)', borderRadius: '12px' }}>
+            <div className="modal-form" style={{ padding: 'var(--sz-16)', backgroundColor: 'var(--bg-card-secondary)', border: 'var(--sz-1) solid var(--border)', borderRadius: 'var(--sz-12)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 'var(--sz-8)' }}>
                   <span>Edit Symbol:</span>
                   <MathDisplay latex={activeTerm.symbol} display={false} />
                 </h3>
                 <button
                   type="button"
-                  data-testid="glossary-delete-term-btn"
+                  data-testid="glossary.delete_term_btn"
                   className="btn-danger"
-                  style={{ minHeight: '30px', height: '30px', padding: '0 8px', fontSize: '12px', flex: 'none' }}
+                  style={{ minHeight: 'var(--sz-30)', height: 'var(--sz-30)', padding: '0 var(--sz-8)', fontSize: 'var(--sz-12)', flex: 'none' }}
                   onClick={() => handleDeleteTerm(activeTerm.symbol)}
                 >
                   Delete
@@ -223,16 +235,16 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
               </div>
 
               {suggestions.length > 0 && (
-                <div style={{ marginTop: '8px' }}>
-                  <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Quick fill:</span>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}>
+                <div style={{ marginTop: 'var(--sz-8)' }}>
+                  <span style={{ fontSize: 'var(--sz-12)', color: 'var(--text-secondary)' }}>Quick fill:</span>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sz-6)', marginTop: 'var(--sz-4)' }}>
                     {suggestions.map((sugg, i) => (
                       <button
                         key={i}
                         type="button"
-                        data-testid={`glossary-suggestion-${i}`}
+                        data-testid="glossary.suggestion" data-key={String(i)}
                         className="toolbar-btn"
-                        style={{ fontSize: '12px', padding: '4px 8px', height: 'auto', minHeight: '30px' }}
+                        style={{ fontSize: 'var(--sz-12)', padding: 'var(--sz-4) var(--sz-8)', height: 'auto', minHeight: 'var(--sz-30)' }}
                         onClick={() =>
                           handleUpdateTerm({
                             ...activeTerm,
@@ -250,21 +262,21 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
                 </div>
               )}
 
-              <div className="input-group" style={{ marginTop: '10px' }}>
+              <div className="input-group" style={{ marginTop: 'var(--sz-10)' }}>
                 <label>Name / Label</label>
                 <input
                   type="text"
-                  data-testid="glossary-name-input"
+                  data-testid="glossary.name_input"
                   value={activeTerm.name || ''}
                   onChange={(e) => handleUpdateTerm({ ...activeTerm, name: e.target.value })}
                   placeholder="e.g. Kinematic Viscosity"
                 />
               </div>
 
-              <div className="input-group" style={{ marginTop: '8px' }}>
+              <div className="input-group" style={{ marginTop: 'var(--sz-8)' }}>
                 <label>Definition</label>
                 <textarea
-                  data-testid="glossary-definition-input"
+                  data-testid="glossary.definition_input"
                   value={activeTerm.definition || ''}
                   onChange={(e) => handleUpdateTerm({ ...activeTerm, definition: e.target.value })}
                   placeholder="Comprehensive definition..."
@@ -272,12 +284,12 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sz-8)', marginTop: 'var(--sz-8)' }}>
                 <div className="input-group">
                   <label>Short Label (Cheat Sheet)</label>
                   <input
                     type="text"
-                    data-testid="glossary-short-name-input"
+                    data-testid="glossary.short_name_input"
                     value={activeTerm.shortName || ''}
                     onChange={(e) => handleUpdateTerm({ ...activeTerm, shortName: e.target.value })}
                     placeholder="e.g. Kin visc"
@@ -287,7 +299,7 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
                   <label>Units</label>
                   <input
                     type="text"
-                    data-testid="glossary-units-input"
+                    data-testid="glossary.units_input"
                     value={activeTerm.units || ''}
                     onChange={(e) => handleUpdateTerm({ ...activeTerm, units: e.target.value })}
                     placeholder="e.g. m^2/s"
@@ -295,23 +307,23 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
                 </div>
               </div>
 
-              <div className="input-group" style={{ marginTop: '8px' }}>
+              <div className="input-group" style={{ marginTop: 'var(--sz-8)' }}>
                 <label>Short Definition (Cheat Sheet)</label>
                 <input
                   type="text"
-                  data-testid="glossary-short-definition-input"
+                  data-testid="glossary.short_definition_input"
                   value={activeTerm.shortDefinition || ''}
                   onChange={(e) => handleUpdateTerm({ ...activeTerm, shortDefinition: e.target.value })}
                   placeholder="Concise 3-6 word cheat sheet version"
                 />
               </div>
 
-              <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
+              <div style={{ marginTop: 'var(--sz-12)', display: 'flex', gap: 'var(--sz-8)' }}>
                 <button
                   type="button"
-                  data-testid="glossary-copy-to-cards-btn"
+                  data-testid="glossary.copy_to_cards_btn"
                   className="btn-secondary"
-                  style={{ fontSize: '12px', padding: '6px 12px', minHeight: '36px' }}
+                  style={{ fontSize: 'var(--sz-12)', padding: 'var(--sz-6) var(--sz-12)', minHeight: 'var(--sz-36)' }}
                   onClick={() => onApplyDefinitionToCards(activeTerm.symbol, activeTerm)}
                 >
                   Apply to Cards in This Deck
@@ -321,12 +333,12 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
           )}
         </div>
 
-        <div className="modal-actions" style={{ marginTop: '8px', justifyContent: 'flex-end' }}>
+        <div className="modal-actions" style={{ marginTop: 'var(--sz-8)', justifyContent: 'flex-end' }}>
           <button
             type="button"
-            data-testid="glossary-done-btn"
+            data-testid="glossary.done_btn"
             className="btn-primary"
-            style={{ flex: 'none', minWidth: '120px' }}
+            style={{ flex: 'none', minWidth: 'var(--sz-120)' }}
             onClick={onClose}
           >
             Done

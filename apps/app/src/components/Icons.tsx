@@ -313,18 +313,7 @@ export const MasteryRingIcon: React.FC<MasteryRingIconProps> = ({ bucket, size =
         opacity={bucket === 'new' ? 0.85 : 0.25}
       />
       {fillPct > 0 && (
-        <circle
-          cx="9"
-          cy="9"
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth="2.4"
-          strokeDasharray={circ}
-          strokeDashoffset={dashOffset}
-          strokeLinecap="round"
-          transform="rotate(-90 9 9)"
-        />
+        <circle cx="9" cy="9" r={r} fill="none" stroke={color} strokeWidth="2.4" strokeDasharray={circ} strokeDashoffset={dashOffset} strokeLinecap="round" transform="rotate(-90 9 9)" />
       )}
     </svg>
   );
