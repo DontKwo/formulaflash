@@ -12,6 +12,7 @@ import {
   PREVIEW_STRONG_TEXT,
 } from '@formulaflash/core';
 import type { FlashcardSet } from '../data/storage.ts';
+import { safeSetItem } from '../data/safe-storage.ts';
 import { generatePdfAsync, sharePdfNative, type ExportProgress } from '../export/export-platform.ts';
 import { MathDisplay } from './MathDisplay.tsx';
 import { CloseIcon } from './Icons.tsx';
@@ -86,7 +87,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
   const [newPresetName, setNewPresetName] = useState('');
 
   useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY_LAST_USED}_${activeSet.id}`, JSON.stringify(options));
+    safeSetItem(`${STORAGE_KEY_LAST_USED}_${activeSet.id}`, JSON.stringify(options));
   }, [options, activeSet.id]);
 
   const allCards = activeSet.cards || [];
@@ -228,7 +229,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
     };
     const updated = [...customPresets, newPreset];
     setCustomPresets(updated);
-    localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(updated));
+    safeSetItem(STORAGE_KEY_PRESETS, JSON.stringify(updated));
     setNewPresetName('');
   };
 
@@ -239,7 +240,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
   const handleDeletePreset = (id: string): void => {
     const updated = customPresets.filter((p) => p.id !== id);
     setCustomPresets(updated);
-    localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(updated));
+    safeSetItem(STORAGE_KEY_PRESETS, JSON.stringify(updated));
   };
 
   useEffect(() => {

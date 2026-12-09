@@ -433,3 +433,92 @@ test.describe('PDF Export Studio E2E', () => {
     await expect(page.locator('#root')).not.toBeEmpty();
   });
 });
+
+test.describe('Data Safety & Backup E2E', () => {
+  test('@smoke Backup download, restore, undo, reset, and safety banners', async ({ page }) => {
+    test.setTimeout(90000);
+    await page.goto('/?portFallback=1');
+    await expect(page.locator('[data-testid="port-fallback-banner"]')).toBeVisible();
+
+    await page.evaluate(() => {
+      window.dispatchEvent(new CustomEvent('formulaflash:storage-error', { detail: 'quota' }));
+    });
+    await expect(page.locator('[data-testid="storage-error-banner"]')).toBeVisible();
+    const quotaDl = page.waitForEvent('download');
+    await page.click('[data-testid="storage_error.download_backup_btn"]');
+    await quotaDl;
+    await page.click('[data-testid="storage_error.close_btn"]');
+    await expect(page.locator('[data-testid="storage-error-banner"]')).toHaveCount(0);
+
+    await page.evaluate(() => {
+      localStorage.setItem('formulaflash_sets_corrupt_backup', '{corrupt');
+      window.dispatchEvent(new CustomEvent('formulaflash:storage-error', { detail: 'corrupt' }));
+    });
+    const corruptDl = page.waitForEvent('download');
+    await page.click('[data-testid="storage_error.download_copy_btn"]');
+    await corruptDl;
+    await page.click('[data-testid="storage_error.close_btn"]');
+
+    // Create a custom set
+    await page.click('[data-testid="home.hero_create_btn"]');
+    await page.fill('[data-testid="home.create_name_input"]', 'Backup Test Deck');
+    await page.click('[data-testid="home.create_submit_btn"]');
+    await expect(page.locator('body')).toContainText('Backup Test Deck');
+
+    // Download backup from Settings
+    await page.click(settingsBtnSel);
+    const downloadPromise = page.waitForEvent('download');
+    await page.click('[data-testid="settings.backup_download_btn"]');
+    const download = await downloadPromise;
+    const backupPath = await download.path();
+    const backupJson = backupPath ? readFileSync(backupPath, 'utf-8') : '';
+    expect(JSON.parse(backupJson).format).toBe('formulaflash-backup');
+
+    // Invalid backup triggers inline error alert via Restore button file chooser
+    const [invalidChooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.click('[data-testid="settings.backup_restore_btn"]'),
+    ]);
+    await invalidChooser.setFiles({
+      name: 'bad.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{bad'),
+    });
+    await expect(page.locator('[role="alert"]')).toContainText('This file is not a FormulaFlash backup.');
+
+    // Cancel restore dialog then exercise reset cancel/confirm
+    await page.setInputFiles('[data-testid="settings.backup_file_input"]', {
+      name: 'backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(backupJson),
+    });
+    await page.click('[data-testid="settings.restore_cancel_btn"]');
+    await page.click('[data-testid="settings.reset_init_btn"]');
+    await page.click('[data-testid="settings.reset_cancel_btn"]');
+    await page.click('[data-testid="settings.reset_init_btn"]');
+    await page.click('[data-testid="settings.reset_confirm_btn"]');
+    await page.click('[data-testid="settings.done_btn"]');
+
+    // Delete Backup Test Deck from Set Page then restore backup and undo
+    await page.click('[data-testid="set.detail_delete_btn"]');
+    await page.click('[data-testid="set.detail_delete_confirm_btn"]');
+    await expect(page.locator('body')).not.toContainText('Backup Test Deck');
+
+    await page.click(settingsBtnSel);
+    await page.setInputFiles('[data-testid="settings.backup_file_input"]', {
+      name: 'backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(backupJson),
+    });
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+      page.click('[data-testid="settings.restore_confirm_btn"]'),
+    ]);
+    await expect(page.locator('body')).toContainText('Backup Test Deck');
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+      page.click('[data-testid="toast.undo_btn"]'),
+    ]);
+    await expect(page.locator('body')).not.toContainText('Backup Test Deck');
+  });
+});

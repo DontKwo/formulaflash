@@ -1,4 +1,5 @@
 import { loadCfdBasicsDeck, loadCfdCompleteDeck } from './cfd-loader';
+import { reportStorageFailure, safeSetItem } from './safe-storage.ts';
 import { CFD_GLOSSARY, type FlashcardItem } from './sample-deck';
 import { CFD_BASICS_GLOSSARY, type TermDefinition } from '@formulaflash/core';
 
@@ -15,7 +16,39 @@ export interface FlashcardSet {
 const STORAGE_KEY_SETS = 'formulaflash_sets';
 const STORAGE_KEY_SEED_VERSION = 'formulaflash_seed_version';
 const STORAGE_KEY_ONBOARDING = 'formulaflash_onboarding';
+const STORAGE_KEY_CORRUPT_BACKUP = 'formulaflash_sets_corrupt_backup';
+const STORAGE_KEY_EDITED_BUILTINS = 'formulaflash_edited_builtin_ids';
 const CURRENT_SEED_VERSION = 6;
+
+const isBuiltInCardId = (id: string): boolean => id.startsWith('cfd-');
+
+function readEditedBuiltInIds(): string[] {
+  const raw = localStorage.getItem(STORAGE_KEY_EDITED_BUILTINS);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordEditedBuiltInId(cardId: string): void {
+  const existing = readEditedBuiltInIds();
+  if (!existing.includes(cardId)) {
+    safeSetItem(STORAGE_KEY_EDITED_BUILTINS, JSON.stringify([...existing, cardId]));
+  }
+}
+
+function mergeBuiltInCards(existing: FlashcardItem[], refreshed: FlashcardItem[]): FlashcardItem[] {
+  const edited = new Set<string>(readEditedBuiltInIds());
+  const existingById = new Map<string, FlashcardItem>(existing.map((c): [string, FlashcardItem] => [c.id, c]));
+  const merged = refreshed.map((c): FlashcardItem =>
+    edited.has(c.id) && existingById.has(c.id) ? (existingById.get(c.id) as FlashcardItem) : c
+  );
+  const userCards = existing.filter((c): boolean => !isBuiltInCardId(c.id));
+  return [...merged, ...userCards];
+}
 
 export const CFD_DEFAULT_SET_ID = 'cfd-complete-reference';
 export const CFD_BASICS_SET_ID = 'cfd-basics-space';
@@ -60,12 +93,18 @@ function getStorageSets(): FlashcardSet[] {
   if (!data) return [];
   try {
     const parsed = JSON.parse(data) as unknown;
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) {
+      safeSetItem(STORAGE_KEY_CORRUPT_BACKUP, data);
+      reportStorageFailure('corrupt');
+      return [];
+    }
     return (parsed as FlashcardSet[]).map((s): FlashcardSet => ({
       ...s,
       glossary: s.glossary ? { ...s.glossary } : {},
     }));
   } catch {
+    safeSetItem(STORAGE_KEY_CORRUPT_BACKUP, data);
+    reportStorageFailure('corrupt');
     return [];
   }
 }
@@ -79,8 +118,8 @@ export function loadSets(): FlashcardSet[] {
 
   if (sets.length === 0) {
     sets = [createCfdDefaultSet(), createCfdBasicsDefaultSet()];
-    localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
-    localStorage.setItem(STORAGE_KEY_SEED_VERSION, CURRENT_SEED_VERSION.toString());
+    safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+    safeSetItem(STORAGE_KEY_SEED_VERSION, CURRENT_SEED_VERSION.toString());
     localStorage.removeItem(STORAGE_KEY_ONBOARDING);
     return sets;
   }
@@ -91,10 +130,10 @@ export function loadSets(): FlashcardSet[] {
     const cfdIdx = sets.findIndex((s): boolean => s.id === CFD_DEFAULT_SET_ID);
     const refreshedCfd = createCfdDefaultSet();
     if (cfdIdx >= 0) {
-      // Refresh built-in CFD cards and definitions while preserving user-added custom keys.
+      // Refresh built-in CFD cards and definitions while preserving user-added or edited cards.
       sets[cfdIdx] = {
         ...sets[cfdIdx],
-        cards: refreshedCfd.cards,
+        cards: mergeBuiltInCards(sets[cfdIdx].cards || [], refreshedCfd.cards),
         glossary: { ...(sets[cfdIdx].glossary || {}), ...refreshedCfd.glossary },
         isDefault: true,
       };
@@ -107,7 +146,7 @@ export function loadSets(): FlashcardSet[] {
     if (basicsIdx >= 0) {
       sets[basicsIdx] = {
         ...sets[basicsIdx],
-        cards: refreshedBasics.cards,
+        cards: mergeBuiltInCards(sets[basicsIdx].cards || [], refreshedBasics.cards),
         glossary: { ...(sets[basicsIdx].glossary || {}), ...refreshedBasics.glossary },
         isDefault: true,
       };
@@ -116,8 +155,8 @@ export function loadSets(): FlashcardSet[] {
       sets.splice(insertAt >= 0 ? insertAt + 1 : 0, 0, refreshedBasics);
     }
 
-    localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
-    localStorage.setItem(STORAGE_KEY_SEED_VERSION, CURRENT_SEED_VERSION.toString());
+    safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+    safeSetItem(STORAGE_KEY_SEED_VERSION, CURRENT_SEED_VERSION.toString());
     localStorage.removeItem(STORAGE_KEY_ONBOARDING);
   }
 
@@ -136,7 +175,7 @@ export function saveSet(set: FlashcardSet): void {
   } else {
     sets.push(normalizedSet);
   }
-  localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+  safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
 }
 
 export function updateSetMetadata(setId: string, name: string, category: string): FlashcardSet | null {
@@ -151,7 +190,7 @@ export function updateSetMetadata(setId: string, name: string, category: string)
     category: category.trim() || 'General',
   };
   sets[idx] = updated;
-  localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+  safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
   return updated;
 }
 
@@ -160,20 +199,24 @@ export function deleteSet(setId: string): void {
   if (sets.length <= 1) return;
   const remaining = sets.filter((s): boolean => s.id !== setId);
   if (remaining.length === 0) return;
-  localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(remaining));
+  safeSetItem(STORAGE_KEY_SETS, JSON.stringify(remaining));
 }
 
 export function saveCard(setId: string, card: FlashcardItem): void {
   const sets = loadSets();
   const setIndex = sets.findIndex((s): boolean => s.id === setId);
   if (setIndex >= 0) {
-    const cardIndex = sets[setIndex].cards.findIndex((c): boolean => c.id === card.id);
+    const target = sets[setIndex];
+    const cardIndex = target.cards.findIndex((c): boolean => c.id === card.id);
     if (cardIndex >= 0) {
-      sets[setIndex].cards[cardIndex] = card;
+      target.cards[cardIndex] = card;
     } else {
-      sets[setIndex].cards.push(card);
+      target.cards.push(card);
     }
-    localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+    if (target.isDefault && isBuiltInCardId(card.id)) {
+      recordEditedBuiltInId(card.id);
+    }
+    safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
   }
 }
 
@@ -201,7 +244,7 @@ export function addCardsToSet(setId: string, cards: FlashcardItem[]): FlashcardS
     }
   }
 
-  localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+  safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
   return target;
 }
 
@@ -223,7 +266,7 @@ export function createSetWithCards(
     glossary: glossary ? structuredClone(glossary) : {},
   };
   sets.push(created);
-  localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+  safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
   return created;
 }
 
@@ -232,7 +275,7 @@ export function deleteCard(setId: string, cardId: string): void {
   const setIndex = sets.findIndex((s): boolean => s.id === setId);
   if (setIndex >= 0) {
     sets[setIndex].cards = sets[setIndex].cards.filter((c): boolean => c.id !== cardId);
-    localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+    safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
   }
 }
 
@@ -241,6 +284,6 @@ export function saveSetGlossary(setId: string, glossary: Record<string, TermDefi
   const setIndex = sets.findIndex((s): boolean => s.id === setId);
   if (setIndex >= 0) {
     sets[setIndex].glossary = { ...glossary };
-    localStorage.setItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+    safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
   }
 }

@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { THEME_BG_DARK, THEME_BG_LIGHT } from '@formulaflash/core';
+import { applyBackup, buildBackup, downloadTextFile, parseBackup, type BackupFile } from '../data/backup.ts';
+import { safeSetItem } from '../data/safe-storage.ts';
 import { CloseIcon } from './Icons.tsx';
 
 export type TermDefinitionsSetting = 'off' | 'on-request' | 'after-answer' | 'hint-before-answer';
@@ -45,7 +47,7 @@ export const loadSettings = (): AppSettings => {
 };
 
 export const saveSettings = (settings: AppSettings): void => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  safeSetItem(STORAGE_KEY, JSON.stringify(settings));
 };
 
 export const applyTheme = (theme: AppSettings['theme']): void => {
@@ -67,6 +69,9 @@ export interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, onSave, onClose }) => {
   const [settings, setSettings] = useState<AppSettings>(currentSettings);
   const [showConfirmReset, setShowConfirmReset] = useState(false);
+  const [pendingRestore, setPendingRestore] = useState<BackupFile | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
@@ -125,6 +130,42 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
     applyTheme(DEFAULT_SETTINGS.theme);
     onSave(DEFAULT_SETTINGS);
     setShowConfirmReset(false);
+  };
+
+  const handleDownloadBackup = (): void => {
+    const now = new Date();
+    const dateStamp = now.toISOString().slice(0, 10);
+    const backup = buildBackup(now);
+    void downloadTextFile(JSON.stringify(backup, null, 2), `formulaflash-backup-${dateStamp}.json`, 'application/json');
+  };
+
+  const handleBackupFileSelected = async (event: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseBackup(text);
+      setRestoreError(null);
+      setPendingRestore(parsed);
+    } catch {
+      setPendingRestore(null);
+      setRestoreError('This file is not a FormulaFlash backup.');
+    }
+  };
+
+  const handleConfirmRestore = (): void => {
+    if (!pendingRestore) return;
+    const ok = applyBackup(pendingRestore);
+    setPendingRestore(null);
+    if (ok) {
+      try {
+        sessionStorage.setItem('formulaflash_just_restored', '1');
+      } catch {
+        // Ignore sessionStorage failures.
+      }
+      window.location.reload();
+    }
   };
 
   return (
@@ -352,6 +393,81 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
         </div>
 
         <div className="settings-section">
+          <span className="settings-section-title">Backup</span>
+          <div className="settings-group">
+            <div className="settings-row">
+              <div className="settings-label-group">
+                <span className="settings-label">Download &amp; Restore Data</span>
+                <span className="settings-desc">Save all study sets and progress to a JSON file or restore from one.</span>
+              </div>
+              <div style={{ display: 'flex', gap: 'var(--sz-8)', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  data-testid="settings.backup_download_btn"
+                  className="btn-secondary"
+                  style={{ height: 'var(--sz-44)', minHeight: 'var(--sz-44)' }}
+                  onClick={handleDownloadBackup}
+                >
+                  Download backup
+                </button>
+                <button
+                  type="button"
+                  data-testid="settings.backup_restore_btn"
+                  className="btn-secondary"
+                  style={{ height: 'var(--sz-44)', minHeight: 'var(--sz-44)' }}
+                  onClick={(): void => fileInputRef.current?.click()}
+                >
+                  Restore backup...
+                </button>
+                <input
+                  ref={fileInputRef}
+                  data-testid="settings.backup_file_input"
+                  type="file"
+                  accept=".json,application/json"
+                  aria-label="Choose backup JSON file"
+                  style={{ display: 'none' }}
+                  onChange={(e): void => {
+                    void handleBackupFileSelected(e);
+                  }}
+                />
+              </div>
+            </div>
+            {restoreError && (
+              <div role="alert" className="ff-restore-alert">
+                {restoreError}
+              </div>
+            )}
+            {pendingRestore && (
+              <div role="dialog" aria-modal="true" aria-labelledby="restore-confirm-title" className="ff-restore-confirm">
+                <strong id="restore-confirm-title">Restore this backup?</strong>
+                <p>
+                  This replaces every set and all progress on this device with the backup from{' '}
+                  {pendingRestore.exportedAt.slice(0, 10)}.
+                </p>
+                <div style={{ display: 'flex', gap: 'var(--sz-8)', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    data-testid="settings.restore_cancel_btn"
+                    className="btn-secondary"
+                    onClick={(): void => setPendingRestore(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="settings.restore_confirm_btn"
+                    className="btn-danger"
+                    onClick={handleConfirmRestore}
+                  >
+                    Restore
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="settings-section">
           <span className="settings-section-title">Maintenance</span>
           <div className="settings-group">
             <div className="settings-row">
@@ -364,31 +480,36 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
                   type="button"
                   data-testid="settings.reset_init_btn"
                   className="btn-secondary"
-                  style={{ minWidth: 'var(--sz-100)', flex: 'none', height: 'var(--sz-40)', minHeight: 'var(--sz-40)' }}
+                  style={{ minWidth: 'var(--sz-100)', flex: 'none', height: 'var(--sz-44)', minHeight: 'var(--sz-44)' }}
                   onClick={() => setShowConfirmReset(true)}
                 >
                   Reset...
                 </button>
               ) : (
-                <div style={{ display: 'flex', gap: 'var(--sz-8)' }}>
-                  <button
-                    type="button"
-                    data-testid="settings.reset_confirm_btn"
-                    className="btn-danger"
-                    style={{ minWidth: 'var(--sz-90)', flex: 'none', height: 'var(--sz-40)', minHeight: 'var(--sz-40)' }}
-                    onClick={handleResetToDefaults}
-                  >
-                    Confirm
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="settings.reset_cancel_btn"
-                    className="btn-secondary"
-                    style={{ minWidth: 'var(--sz-70)', flex: 'none', height: 'var(--sz-40)', minHeight: 'var(--sz-40)' }}
-                    onClick={() => setShowConfirmReset(false)}
-                  >
-                    Cancel
-                  </button>
+                <div role="dialog" aria-label="Reset all settings?" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-6)', alignItems: 'flex-end' }}>
+                  <span style={{ fontSize: 'var(--sz-12)', color: 'var(--text-secondary)' }}>
+                    <strong>Reset all settings?</strong> Your sets and progress are kept.
+                  </span>
+                  <div style={{ display: 'flex', gap: 'var(--sz-8)' }}>
+                    <button
+                      type="button"
+                      data-testid="settings.reset_cancel_btn"
+                      className="btn-secondary"
+                      style={{ minWidth: 'var(--sz-70)', flex: 'none', height: 'var(--sz-44)', minHeight: 'var(--sz-44)' }}
+                      onClick={() => setShowConfirmReset(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="settings.reset_confirm_btn"
+                      className="btn-danger"
+                      style={{ minWidth: 'var(--sz-90)', flex: 'none', height: 'var(--sz-44)', minHeight: 'var(--sz-44)' }}
+                      onClick={handleResetToDefaults}
+                    >
+                      Reset
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

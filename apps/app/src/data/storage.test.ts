@@ -19,6 +19,7 @@ const fakeLocalStorage = {
 import {
   loadSets,
   saveSet,
+  saveCard,
   updateSetMetadata,
   deleteSet,
   addCardsToSet,
@@ -232,5 +233,44 @@ describe('Storage and CFD Versioned Seeding', () => {
     const cfd = setsAfter.find((s): boolean => s.id === CFD_DEFAULT_SET_ID);
     expect(deckA?.glossary.k?.name).toBe('Spring constant');
     expect(cfd?.glossary.k?.name).toBe('TKE / thermal conductivity');
+  });
+
+  it('keeps corrupt raw JSON under formulaflash_sets_corrupt_backup when loadSets resets', () => {
+    fakeLocalStorage.setItem('formulaflash_sets', '{not json');
+    const sets = loadSets();
+    expect(sets.length).toBe(2);
+    expect(fakeLocalStorage.getItem('formulaflash_sets_corrupt_backup')).toBe('{not json');
+  });
+
+  it('preserves extra user cards and user-edited built-in cards across seed upgrade from v5', () => {
+    const fresh = loadSets();
+    const shippedDefault = fresh[0];
+    const shippedCount = shippedDefault.cards.length;
+    const editedCard = { ...shippedDefault.cards[0], latexAnswer: 'CUSTOM_USER_EDITED_ANSWER' };
+    const extraUserCard = {
+      id: '11111111-aaaa-4bbb-8ccc-222222222222',
+      category: 'User',
+      title: 'My Custom Equation',
+      prompt: 'Custom prompt',
+      latexAnswer: 'E = m c^2',
+      hint: '',
+      explanation: '',
+    };
+    const mutatedDefault = {
+      ...shippedDefault,
+      cards: [editedCard, ...shippedDefault.cards.slice(1), extraUserCard],
+    };
+    fakeLocalStorage.setItem('formulaflash_sets', JSON.stringify([mutatedDefault, fresh[1]]));
+    fakeLocalStorage.setItem('formulaflash_seed_version', '6');
+    saveCard(shippedDefault.id, editedCard);
+    fakeLocalStorage.setItem('formulaflash_seed_version', '5');
+
+    const upgraded = loadSets();
+    const upgradedDefault = upgraded.find((s): boolean => s.id === CFD_DEFAULT_SET_ID);
+    expect(upgradedDefault).toBeDefined();
+    expect(upgradedDefault?.cards.length).toBe(shippedCount + 1);
+    expect(upgradedDefault?.cards.find((c): boolean => c.id === extraUserCard.id)?.title).toBe('My Custom Equation');
+    expect(upgradedDefault?.cards.find((c): boolean => c.id === editedCard.id)?.latexAnswer).toBe('CUSTOM_USER_EDITED_ANSWER');
+    expect(upgradedDefault?.cards[1].latexAnswer).toBe(shippedDefault.cards[1].latexAnswer);
   });
 });
