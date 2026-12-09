@@ -22,6 +22,7 @@ import {
   loadProgressMap,
   saveProgressMap,
   recordCardOutcome,
+  overrideLastOutcome,
   computeMasteryStats,
   loadStarredIds,
   toggleStarredId,
@@ -113,5 +114,21 @@ describe('progress-storage helpers', () => {
     expect(seven[4].active).toBe(true);
     expect(seven[5].active).toBe(false);
     expect(seven[6].active).toBe(true);
+  });
+
+  it('overrides a wrong outcome to match a single correct outcome from before', () => {
+    const before = recordCardOutcome({}, 'c1', true)['c1'];
+    const initial = { c1: before };
+    const afterWrong = recordCardOutcome(initial, 'c1', false);
+    const afterOverride = overrideLastOutcome(afterWrong, 'c1', before);
+    expect(afterOverride).toEqual(recordCardOutcome(initial, 'c1', true));
+
+    // Card with no prior record
+    const freshWrong = recordCardOutcome({}, 'c2', false);
+    const freshOverride = overrideLastOutcome(freshWrong, 'c2', undefined);
+    expect(freshOverride).toEqual(recordCardOutcome({}, 'c2', true));
+
+    // Repeated override with the same prior snapshot is idempotent
+    expect(overrideLastOutcome(freshOverride, 'c2', undefined)).toEqual(freshOverride);
   });
 });

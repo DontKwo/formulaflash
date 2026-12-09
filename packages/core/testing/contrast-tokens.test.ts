@@ -82,6 +82,7 @@ describe('Design Token WCAG AA Contrast Compliance', () => {
     { name: 'Warning text on dark warning bg', fg: '#fcd34d', bg: '#3b2814', min: 4.5 },
     { name: 'Error text on dark error bg', fg: '#fca5a5', bg: '#3d1c26', min: 4.5 },
     { name: 'Success text on dark success bg', fg: '#6ee7b7', bg: '#12332b', min: 4.5 },
+    { name: 'White text on dark accent hover', fg: '#ffffff', bg: '#3344db', min: 4.5 },
   ];
 
   darkPairs.forEach(({ name, fg, bg, min }) => {

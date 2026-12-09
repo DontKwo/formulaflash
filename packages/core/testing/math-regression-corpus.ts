@@ -65,4 +65,12 @@ export const REGRESSION_CASES: RegressionCase[] = [
   { id: 'ok-02', given: String.raw`0.5 m v^2`, expected: String.raw`\frac{1}{2} m v^2`, want: 'correct' },
   { id: 'ok-03', given: String.raw`F = m a^2`, expected: String.raw`F = m a`, want: 'wrong' },
   { id: 'ok-04', given: String.raw`\hat{\rho}`, expected: String.raw`\rho`, want: 'wrong' },
+  { id: 'hi-01', given: '', expected: 'x = 1', want: 'not-correct' },
+  { id: 'hi-02', given: 'x'.repeat(4001), expected: 'x = 1', want: 'not-correct' },
+  { id: 'hi-03', given: '<script>alert(1)</script>', expected: 'x = 1', want: 'not-correct' },
+  { id: 'hi-04', given: String.raw`\frac{a}{`, expected: 'x = 1', want: 'not-correct' },
+  { id: 'hi-05', given: '=', expected: 'x = 1', want: 'not-correct' },
+  { id: 'hi-06', given: 'x = = y', expected: 'x = y', want: 'not-correct' },
+  { id: 'hi-07', given: 'x \u2212 1', expected: 'x + 1', want: 'not-correct' },
+  { id: 'hi-08', given: '\uff11\uff12\uff13', expected: '123', want: 'not-correct' },
 ];

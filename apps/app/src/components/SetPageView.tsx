@@ -408,7 +408,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
               type="button"
               data-testid="set.preview_flip_btn"
               className="btn-secondary"
-              style={{ minHeight: 'var(--sz-40)', padding: '0 var(--sz-14)', fontSize: 'var(--sz-13)' }}
+              style={{ padding: '0 var(--sz-14)', fontSize: 'var(--sz-13)' }}
               onClick={(): void => setPreviewFlipped((prev): boolean => !prev)}
             >
               {previewFlipped ? 'Show Prompt' : 'Flip Card'}

@@ -531,7 +531,7 @@
       "test_node_id": "playwright::set::set.preview_flip_btn",
       "sequence_number": 53,
       "screen_state_id": "set",
-      "source_hash": "eb338c9f654e0c29"
+      "source_hash": "d30038af78ecf3b6"
     },
     {
       "control_id": "flashcard.back_star_btn",
@@ -1101,7 +1101,7 @@
       "test_node_id": "playwright::study::study.flip_btn",
       "sequence_number": 110,
       "screen_state_id": "study",
-      "source_hash": "28ab9e4fc683cd36"
+      "source_hash": "56d1fd74862e736d"
     },
     {
       "control_id": "study.flip_btn",
@@ -1111,7 +1111,7 @@
       "test_node_id": "playwright::study::study.flip_btn",
       "sequence_number": 111,
       "screen_state_id": "study",
-      "source_hash": "28ab9e4fc683cd36"
+      "source_hash": "56d1fd74862e736d"
     },
     {
       "control_id": "term.symbol_chip",
@@ -1991,7 +1991,7 @@
       "test_node_id": "playwright::learn::learn.hint_btn",
       "sequence_number": 199,
       "screen_state_id": "learn",
-      "source_hash": "b9bc7d4ab577e57f"
+      "source_hash": "67cc9ce3d9d51def"
     },
     {
       "control_id": "learn.star_btn",
@@ -2001,7 +2001,7 @@
       "test_node_id": "playwright::learn::learn.star_btn",
       "sequence_number": 200,
       "screen_state_id": "learn",
-      "source_hash": "beacfc0012af9a83"
+      "source_hash": "ad1d7aed3f3648ee"
     },
     {
       "control_id": "learn.mc_option",
@@ -2051,7 +2051,7 @@
       "test_node_id": "playwright::learn::learn.switch_write_btn",
       "sequence_number": 205,
       "screen_state_id": "learn",
-      "source_hash": "14071eaa99020a59"
+      "source_hash": "c8f45adc81d40e58"
     },
     {
       "control_id": "math.toolbar_btn",
@@ -2431,7 +2431,7 @@
       "test_node_id": "playwright::study::study.flip_btn",
       "sequence_number": 243,
       "screen_state_id": "study",
-      "source_hash": "28ab9e4fc683cd36"
+      "source_hash": "56d1fd74862e736d"
     },
     {
       "control_id": "term.symbol_chip",
@@ -2471,7 +2471,7 @@
       "test_node_id": "playwright::study::study.flip_btn",
       "sequence_number": 247,
       "screen_state_id": "study",
-      "source_hash": "28ab9e4fc683cd36"
+      "source_hash": "56d1fd74862e736d"
     },
     {
       "control_id": "term.symbol_chip",
@@ -2511,7 +2511,7 @@
       "test_node_id": "playwright::study::study.flip_btn",
       "sequence_number": 251,
       "screen_state_id": "study",
-      "source_hash": "28ab9e4fc683cd36"
+      "source_hash": "56d1fd74862e736d"
     },
     {
       "control_id": "term.symbol_chip",
@@ -2551,7 +2551,7 @@
       "test_node_id": "playwright::study::study.flip_btn",
       "sequence_number": 255,
       "screen_state_id": "study",
-      "source_hash": "28ab9e4fc683cd36"
+      "source_hash": "56d1fd74862e736d"
     },
     {
       "control_id": "term.symbol_chip",
@@ -2591,7 +2591,7 @@
       "test_node_id": "playwright::study::study.flip_btn",
       "sequence_number": 259,
       "screen_state_id": "study",
-      "source_hash": "28ab9e4fc683cd36"
+      "source_hash": "56d1fd74862e736d"
     },
     {
       "control_id": "term.symbol_chip",
@@ -3881,7 +3881,7 @@
       "test_node_id": "playwright::study::study.flip_btn",
       "sequence_number": 388,
       "screen_state_id": "study",
-      "source_hash": "28ab9e4fc683cd36"
+      "source_hash": "56d1fd74862e736d"
     },
     {
       "control_id": "terms.panel_edit_btn",
@@ -4031,7 +4031,7 @@
       "test_node_id": "playwright::study::study.flip_btn",
       "sequence_number": 403,
       "screen_state_id": "study",
-      "source_hash": "28ab9e4fc683cd36"
+      "source_hash": "56d1fd74862e736d"
     },
     {
       "control_id": "term.symbol_chip",
@@ -4212,6 +4212,136 @@
       "sequence_number": 421,
       "screen_state_id": "settings",
       "source_hash": "df920fb0e820ee88"
+    },
+    {
+      "control_id": "flashcard.flip_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::flashcarder::flashcard.flip_btn",
+      "sequence_number": 422,
+      "screen_state_id": "flashcarder",
+      "source_hash": "2a6bb9cdd159831c"
+    },
+    {
+      "control_id": "study.more_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::study.more_btn",
+      "sequence_number": 423,
+      "screen_state_id": "learnstudy",
+      "source_hash": "46361ea116c88992"
+    },
+    {
+      "control_id": "verdict.self_right_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::verdict.self_right_btn",
+      "sequence_number": 424,
+      "screen_state_id": "learnstudy",
+      "source_hash": "a7bc15e62b83b26c"
+    },
+    {
+      "control_id": "verdict.self_wrong_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::verdict.self_wrong_btn",
+      "sequence_number": 425,
+      "screen_state_id": "learnstudy",
+      "source_hash": "a60da20d208c58de"
+    },
+    {
+      "control_id": "verdict.override_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::verdict.override_btn",
+      "sequence_number": 426,
+      "screen_state_id": "learnstudy",
+      "source_hash": "d2a979fb963d381a"
+    },
+    {
+      "control_id": "study.more_order_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::study.more_order_item",
+      "sequence_number": 427,
+      "screen_state_id": "learnstudy",
+      "source_hash": "3a9134461a3a3fce"
+    },
+    {
+      "control_id": "study.more_reshuffle_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::study.more_reshuffle_item",
+      "sequence_number": 428,
+      "screen_state_id": "learnstudy",
+      "source_hash": "19afe5726c34b560"
+    },
+    {
+      "control_id": "study.more_terms_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::study.more_terms_item",
+      "sequence_number": 429,
+      "screen_state_id": "learnstudy",
+      "source_hash": "923ea8d59dc3d477"
+    },
+    {
+      "control_id": "study.more_glossary_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::study.more_glossary_item",
+      "sequence_number": 430,
+      "screen_state_id": "learnstudy",
+      "source_hash": "f458f51f3a1b7f2a"
+    },
+    {
+      "control_id": "study.more_stage_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::study.more_stage_item",
+      "sequence_number": 431,
+      "screen_state_id": "learnstudy",
+      "source_hash": "f373b883be97df45"
+    },
+    {
+      "control_id": "study.more_star_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::learnstudy::study.more_star_item",
+      "sequence_number": 432,
+      "screen_state_id": "learnstudy",
+      "source_hash": "7c0864bdb9075839"
+    },
+    {
+      "control_id": "study.set_overview_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::study.set_overview_btn",
+      "sequence_number": 433,
+      "screen_state_id": "study",
+      "source_hash": "b755ac865e822985"
+    },
+    {
+      "control_id": "session.terms_mode_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::study::session.terms_mode_toggle",
+      "sequence_number": 434,
+      "screen_state_id": "study",
+      "source_hash": "f70c32a074543f93"
     }
   ],
   "cases": [],

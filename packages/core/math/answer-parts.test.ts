@@ -2,19 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { splitAnswerParts } from './answer-parts.js';
 
 describe('splitAnswerParts', () => {
-  it('splits comma-separated equations and strips layout spacing', () => {
-    const parts = splitAnswerParts(String.raw`E_b = \sigma T^4, \quad \sigma = 5.670374 \times 10^{-8}`);
-    expect(parts).toEqual([String.raw`E_b = \sigma T^4`, String.raw`\sigma = 5.670374 \times 10^{-8}`]);
-  });
+  const partCases: Array<[string, string[]]> = [
+    [
+      String.raw`E_b = \sigma T^4, \quad \sigma = 5.670374 \times 10^{-8}`,
+      [String.raw`E_b = \sigma T^4`, String.raw`\sigma = 5.670374 \times 10^{-8}`],
+    ],
+    [String.raw`a\,b`, [String.raw`a\,b`]],
+    [String.raw`\max(x, y) = {a, b}, z = 1`, [String.raw`\max(x, y) = {a, b}`, 'z = 1']],
+    ['', []],
+    ['   ', []],
+    ['[a, b], c = 2', ['[a, b]', 'c = 2']],
+    [String.raw`x = 1, \; y = 2`, ['x = 1', 'y = 2']],
+    [String.raw`a\left(b, c\right), d = 0`, [String.raw`a\left(b, c\right)`, 'd = 0']],
+    ['F = m a', ['F = m a']],
+  ];
 
-  it('ignores escaped thin-space commas', () => {
-    expect(splitAnswerParts(String.raw`a\,b`)).toEqual([String.raw`a\,b`]);
-  });
-
-  it('ignores commas inside parentheses and braces', () => {
-    expect(splitAnswerParts(String.raw`\max(x, y) = {a, b}, z = 1`)).toEqual([
-      String.raw`\max(x, y) = {a, b}`,
-      'z = 1',
-    ]);
-  });
+  for (const [input, expected] of partCases) {
+    it(`splits "${input || '<empty>'}" accurately`, () => {
+      expect(splitAnswerParts(input)).toEqual(expected);
+    });
+  }
 });

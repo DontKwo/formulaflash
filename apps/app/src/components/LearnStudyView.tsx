@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { TermDefinition, Verdict } from '@formulaflash/core';
 import type { FlashcardItem } from '../data/sample-deck.ts';
 import {
@@ -41,6 +41,8 @@ export interface LearnStudyViewProps {
   selectedMcIdx: number | null;
   userAnswer: string;
   verdict: Verdict | null;
+  pendingSelfGrade: boolean;
+  selfGradeResult: 'right' | 'wrong' | null;
   showHint: boolean;
   showLearnTermsHint: boolean;
   effectiveTermsMode: TermDefinitionsSetting;
@@ -64,6 +66,8 @@ export interface LearnStudyViewProps {
   onInsertSnippet: (snippet: string) => void;
   onCheckAnswer: () => void;
   onShowAnswer: () => void;
+  onSelfGrade: (wasRight: boolean) => void;
+  onOverrideCorrect: () => void;
   onAdvanceToWrite: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -94,6 +98,8 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
   selectedMcIdx,
   userAnswer,
   verdict,
+  pendingSelfGrade,
+  selfGradeResult,
   showHint,
   showLearnTermsHint,
   effectiveTermsMode,
@@ -117,30 +123,86 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
   onInsertSnippet,
   onCheckAnswer,
   onShowAnswer,
+  onSelfGrade,
+  onOverrideCorrect,
   onAdvanceToWrite,
   onPrev,
   onNext,
   onEditCard,
   onAddCard,
 }) => {
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const moreBtnRef = useRef<HTMLButtonElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const verdictCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect((): void => {
+    if (!verdict || !verdictCardRef.current) return;
+    const firstBtn = verdictCardRef.current.querySelector<HTMLButtonElement>('button:not(:disabled)');
+    firstBtn?.focus();
+  }, [verdict, pendingSelfGrade, selfGradeResult]);
+
   useEffect((): (() => void) => {
     const onKeyDown = (e: KeyboardEvent): void => {
       const target = e.target as HTMLElement | null;
       const inField = target && ['INPUT', 'TEXTAREA', 'SELECT', 'MATH-FIELD'].includes(target.tagName);
+      if (pendingSelfGrade && !inField) {
+        const lower = e.key.toLowerCase();
+        if (lower === 'r') {
+          e.preventDefault();
+          onSelfGrade(true);
+          return;
+        }
+        if (lower === 'w') {
+          e.preventDefault();
+          onSelfGrade(false);
+          return;
+        }
+      }
       if (activeLearnStage === 'mc' && !verdict && !inField) {
         const digit = Number.parseInt(e.key, 10);
         if (digit >= 1 && digit <= 4 && digit <= mcOptions.length) {
           e.preventDefault();
           onSelectMcOption(digit - 1);
         }
-      } else if (e.key === 'Enter' && verdict && !inField) {
+      } else if (e.key === 'Enter' && verdict && !pendingSelfGrade && !inField) {
         e.preventDefault();
         onNext();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return (): void => window.removeEventListener('keydown', onKeyDown);
-  }, [activeLearnStage, mcOptions.length, onNext, onSelectMcOption, verdict]);
+  }, [activeLearnStage, mcOptions.length, onNext, onSelectMcOption, onSelfGrade, pendingSelfGrade, verdict]);
+
+  useEffect((): (() => void) => {
+    if (!moreMenuOpen) return () => {};
+    const firstItem = moreMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]');
+    firstItem?.focus();
+    const handleOutside = (e: MouseEvent): void => {
+      if (!moreMenuRef.current?.contains(e.target as Node) && !moreBtnRef.current?.contains(e.target as Node)) {
+        setMoreMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return (): void => document.removeEventListener('mousedown', handleOutside);
+  }, [moreMenuOpen]);
+
+  const handleMoreMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
+    const items = Array.from(moreMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+    if (items.length === 0) return;
+    const idx = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setMoreMenuOpen(false);
+      moreBtnRef.current?.focus();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(idx + 1) % items.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(idx - 1 + items.length) % items.length]?.focus();
+    }
+  };
 
   const progressPct = cardsCount > 0 ? ((currentIndex + 1) / cardsCount) * 100 : 0;
   const bucket = getCardMasteryBucket(currentProgress);
@@ -149,7 +211,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
   return (
     <div className="study-workspace">
-      <section className="study-header-bar" aria-label="Learn mode controls">
+      <section className="study-header-bar study-header-learn" aria-label="Learn mode controls">
         <div className="study-header-left">
           <button
             type="button"
@@ -232,6 +294,59 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
             <span>Glossary</span>
           </button>
         </div>
+
+        <span className="study-mobile-progress" aria-label="Card position">
+          {cardsCount > 0 ? `${currentIndex + 1} / ${cardsCount}` : '0 / 0'}
+        </span>
+
+        <div className="study-more-wrap">
+          <button
+            ref={moreBtnRef}
+            type="button"
+            data-testid="study.more_btn"
+            className="study-tool-btn"
+            aria-haspopup="menu"
+            aria-expanded={moreMenuOpen}
+            onClick={(): void => setMoreMenuOpen((prev): boolean => !prev)}
+            onKeyDown={(e): void => {
+              if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                setMoreMenuOpen(true);
+              } else if (e.key === 'Escape') {
+                setMoreMenuOpen(false);
+              }
+            }}
+          >
+            More
+          </button>
+
+          {moreMenuOpen && (
+            <div ref={moreMenuRef} role="menu" className="study-more-menu" aria-label="Study session options" onKeyDown={handleMoreMenuKeyDown}>
+              <button type="button" role="menuitem" data-testid="study.more_order_item" className="study-more-item" onClick={(): void => { onToggleOrder(); setMoreMenuOpen(false); }}>
+                {shuffleCards ? 'Order: Shuffled' : 'Order: Ordered'}
+              </button>
+              {shuffleCards && cardsCount > 1 && (
+                <button type="button" role="menuitem" data-testid="study.more_reshuffle_item" className="study-more-item" onClick={(): void => { onReshuffle(); setMoreMenuOpen(false); }}>
+                  Reshuffle
+                </button>
+              )}
+              <button type="button" role="menuitem" data-testid="study.more_terms_item" className="study-more-item" onClick={(): void => { onCycleTermsMode(); setMoreMenuOpen(false); }}>
+                {termsModeLabel}
+              </button>
+              <button type="button" role="menuitem" data-testid="study.more_glossary_item" className="study-more-item" onClick={(): void => { onOpenGlossary(); setMoreMenuOpen(false); }}>
+                Glossary
+              </button>
+              <button type="button" role="menuitem" data-testid="study.more_stage_item" className="study-more-item" onClick={(): void => { onToggleStage(); setMoreMenuOpen(false); }}>
+                {activeLearnStage === 'mc' ? 'Switch to Write Mode' : 'Switch to Multiple Choice'}
+              </button>
+              {currentCard && (
+                <button type="button" role="menuitem" data-testid="study.more_star_item" className="study-more-item" onClick={(): void => { onToggleStar(); setMoreMenuOpen(false); }}>
+                  {isStarred ? 'Unstar card' : 'Star card'}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </section>
 
       {cardsCount === 0 || !currentCard ? (
@@ -249,7 +364,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
         </section>
       ) : (
         <>
-          <div className="study-progress-wrap">
+          <div className="study-progress-wrap study-progress-learn">
             <div className="study-meta-row">
               <span>
                 Score: {score.correct} / {score.total}
@@ -286,7 +401,6 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                     type="button"
                     data-testid="learn.hint_btn"
                     className="study-tool-btn"
-                    style={{ minHeight: 'var(--sz-36)', fontSize: 'var(--sz-12)' }}
                     onClick={onToggleHint}
                   >
                     <LightbulbIcon size={14} />
@@ -297,7 +411,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                 <button
                   type="button"
                   data-testid="learn.star_btn"
-                  className={`card-action-icon ${isStarred ? 'starred' : ''}`}
+                  className={`card-action-icon learn-header-desktop-only ${isStarred ? 'starred' : ''}`}
                   onClick={onToggleStar}
                   aria-label={isStarred ? 'Unstar card' : 'Star card'}
                 >
@@ -307,8 +421,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                 <button
                   type="button"
                   data-testid="learn.switch_write_btn"
-                  className="study-tool-btn"
-                  style={{ minHeight: 'var(--sz-36)', fontSize: 'var(--sz-12)' }}
+                  className="study-tool-btn learn-header-desktop-only"
                   onClick={onToggleStage}
                 >
                   {activeLearnStage === 'mc' ? 'Switch to Write Mode' : 'Switch to Multiple Choice'}
@@ -447,22 +560,54 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
             {verdict && (
               <div
-                className={`verdict-card ${verdict.correct ? 'correct' : 'incorrect'}`}
+                ref={verdictCardRef}
+                className={`verdict-card ${
+                  pendingSelfGrade
+                    ? 'pending'
+                    : selfGradeResult === 'right' || (selfGradeResult === null && verdict.correct)
+                    ? 'correct'
+                    : 'incorrect'
+                }`}
                 role="alert"
               >
-                <div className="verdict-header">
-                  {verdict.correct ? <CheckCircleIcon size={20} /> : <XCircleIcon size={20} />}
+                <div className="verdict-header" aria-live="polite">
+                  {pendingSelfGrade ? (
+                    <BookOpenIcon size={20} />
+                  ) : selfGradeResult === 'right' || (selfGradeResult === null && verdict.correct) ? (
+                    <CheckCircleIcon size={20} />
+                  ) : (
+                    <XCircleIcon size={20} />
+                  )}
                   <span>
-                    {verdict.via === 'indeterminate'
-                      ? 'Inconclusive equivalence'
+                    {selfGradeResult === 'right'
+                      ? 'Marked correct by you'
+                      : selfGradeResult === 'wrong'
+                      ? 'Marked wrong by you'
+                      : pendingSelfGrade
+                      ? 'Could not check this one automatically'
                       : verdict.correct
-                      ? 'Nice work! Correct'
-                      : 'Let us review this one'}
+                      ? 'Correct'
+                      : 'Not quite'}
                   </span>
                 </div>
 
                 {verdict.message && (
                   <p style={{ fontSize: 'var(--sz-14)', color: 'var(--text-secondary)' }}>{verdict.message}</p>
+                )}
+
+                {activeLearnStage === 'write' && (pendingSelfGrade || !verdict.correct) && userAnswer && (
+                  <div className="verdict-compare-box">
+                    <strong>Your Answer:</strong>
+                    {isTextLike ? (
+                      <div className="card-text-answer">
+                        <MathText text={userAnswer} />
+                      </div>
+                    ) : (
+                      <div className="card-math-hero">
+                        <MathDisplay latex={userAnswer} display={false} />
+                      </div>
+                    )}
+                  </div>
                 )}
 
                 <div className="verdict-compare-box">
@@ -486,40 +631,64 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                   )}
                 </div>
 
-                {activeLearnStage === 'write' && !verdict.correct && userAnswer && (
-                  <div className="verdict-compare-box">
-                    <strong>Your Answer:</strong>
-                    {isTextLike ? (
-                      <div className="card-text-answer">
-                        <MathText text={userAnswer} />
-                      </div>
-                    ) : (
-                      <div className="card-math-hero">
-                        <MathDisplay latex={userAnswer} display={false} />
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 <div className="study-bottom-group">
-                  {activeLearnStage === 'mc' && verdict.correct && (
-                    <button
-                      type="button"
-                      data-testid="learn.advance_write_btn"
-                      className="btn-secondary"
-                      onClick={onAdvanceToWrite}
-                    >
-                      Now Write This Formula
-                    </button>
+                  {pendingSelfGrade ? (
+                    <>
+                      <button
+                        type="button"
+                        data-testid="verdict.self_right_btn"
+                        className="btn-primary"
+                        onClick={(): void => onSelfGrade(true)}
+                      >
+                        I was right
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="verdict.self_wrong_btn"
+                        className="btn-secondary"
+                        onClick={(): void => onSelfGrade(false)}
+                      >
+                        I was wrong
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {activeLearnStage === 'write' &&
+                        !verdict.correct &&
+                        selfGradeResult === null &&
+                        userAnswer.trim().length > 0 &&
+                        verdict.message !== 'Revealed answer' && (
+                          <button
+                            type="button"
+                            data-testid="verdict.override_btn"
+                            className="btn-secondary"
+                            onClick={onOverrideCorrect}
+                          >
+                            I was right
+                          </button>
+                        )}
+                      {activeLearnStage === 'mc' && verdict.correct && (
+                        <button
+                          type="button"
+                          data-testid="learn.advance_write_btn"
+                          className="btn-secondary"
+                          onClick={onAdvanceToWrite}
+                        >
+                          Now Write This Formula
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        data-testid="verdict.continue_btn"
+                        className="btn-primary"
+                        onClick={onNext}
+                      >
+                        {selfGradeResult === 'right' || (selfGradeResult === null && verdict.correct)
+                          ? 'Continue to Next Card'
+                          : 'Continue'}
+                      </button>
+                    </>
                   )}
-                  <button
-                    type="button"
-                    data-testid="verdict.continue_btn"
-                    className="btn-primary"
-                    onClick={onNext}
-                  >
-                    {verdict.correct ? 'Continue to Next Card' : 'Continue'}
-                  </button>
                 </div>
               </div>
             )}

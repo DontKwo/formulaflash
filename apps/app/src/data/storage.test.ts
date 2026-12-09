@@ -22,6 +22,8 @@ import {
   saveCard,
   updateSetMetadata,
   deleteSet,
+  restoreSet,
+  insertCardAt,
   addCardsToSet,
   createSetWithCards,
   saveSetGlossary,
@@ -272,5 +274,35 @@ describe('Storage and CFD Versioned Seeding', () => {
     expect(upgradedDefault?.cards.find((c): boolean => c.id === extraUserCard.id)?.title).toBe('My Custom Equation');
     expect(upgradedDefault?.cards.find((c): boolean => c.id === editedCard.id)?.latexAnswer).toBe('CUSTOM_USER_EDITED_ANSWER');
     expect(upgradedDefault?.cards[1].latexAnswer).toBe(shippedDefault.cards[1].latexAnswer);
+  });
+
+  it('restores sets and inserts cards at index 0, middle, and past-end clamped positions', () => {
+    loadSets();
+    const s1 = createSetWithCards('First', 'Physics', [
+      { id: 'c1', category: 'A', title: 'T1', prompt: 'P1', latexAnswer: 'a = 1', hint: '', explanation: '' },
+      { id: 'c3', category: 'A', title: 'T3', prompt: 'P3', latexAnswer: 'c = 3', hint: '', explanation: '' },
+    ]);
+    const middleCard = { id: 'c2', category: 'A', title: 'T2', prompt: 'P2', latexAnswer: 'b = 2', hint: '', explanation: '' };
+    const headCard = { id: 'c0', category: 'A', title: 'T0', prompt: 'P0', latexAnswer: 'z = 0', hint: '', explanation: '' };
+    const tailCard = { id: 'c4', category: 'A', title: 'T4', prompt: 'P4', latexAnswer: 'd = 4', hint: '', explanation: '' };
+
+    insertCardAt(s1.id, headCard, 0);
+    insertCardAt(s1.id, middleCard, 2);
+    insertCardAt(s1.id, tailCard, 999);
+    const updated = loadSets().find((s): boolean => s.id === s1.id);
+    expect(updated?.cards.map((c): string => c.id)).toEqual(['c0', 'c1', 'c2', 'c3', 'c4']);
+
+    const setsBefore = loadSets();
+    const removedIdx = setsBefore.findIndex((s): boolean => s.id === s1.id);
+    deleteSet(s1.id);
+    expect(loadSets().some((s): boolean => s.id === s1.id)).toBe(false);
+
+    restoreSet(updated!, 0);
+    expect(loadSets()[0].id).toBe(s1.id);
+    restoreSet(updated!, removedIdx);
+    expect(loadSets()[removedIdx].id).toBe(s1.id);
+    restoreSet(updated!, 999);
+    const setsEnd = loadSets();
+    expect(setsEnd[setsEnd.length - 1].id).toBe(s1.id);
   });
 });

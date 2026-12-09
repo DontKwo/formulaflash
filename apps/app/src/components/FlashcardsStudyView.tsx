@@ -312,6 +312,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
                 className="btn-primary flip-btn-slot"
                 onClick={onFlip}
                 aria-label="Flip Card"
+                aria-pressed={isFlipped}
               >
                 {isFlipped ? 'Show Front' : 'Flip Card'}
               </button>

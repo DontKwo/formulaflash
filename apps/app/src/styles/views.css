@@ -805,7 +805,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sz-8);
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .study-header-left,
@@ -813,8 +813,59 @@
   display: flex;
   align-items: center;
   gap: var(--sz-6);
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   min-width: 0;
+}
+
+.study-mobile-progress,
+.study-more-wrap {
+  display: none;
+}
+
+.study-more-wrap {
+  position: relative;
+}
+
+.study-more-menu {
+  position: fixed;
+  top: var(--sz-76);
+  right: var(--sz-16);
+  min-width: var(--sz-220);
+  max-height: var(--sz-300);
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: var(--sz-1) solid var(--border);
+  border-radius: var(--sz-12);
+  box-shadow: var(--shadow-modal);
+  padding: var(--sz-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sz-4);
+  z-index: 50;
+}
+
+.study-more-item {
+  width: 100%;
+  text-align: left;
+  padding: var(--sz-8) var(--sz-10);
+  border: none;
+  border-radius: var(--sz-8);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--sz-13);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.study-more-item:hover,
+.study-more-item:focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.flashcard-compact-flip-btn {
+  align-self: center;
+  margin-top: var(--sz-4);
 }
 
 .study-set-link {
@@ -1363,6 +1414,11 @@
   border-color: var(--error-solid);
 }
 
+.verdict-card.pending {
+  background: var(--bg-surface);
+  border: var(--sz-2) solid var(--accent);
+}
+
 .verdict-header {
   display: flex;
   align-items: center;
@@ -1377,6 +1433,10 @@
 
 .verdict-card.incorrect .verdict-header {
   color: var(--error);
+}
+
+.verdict-card.pending .verdict-header {
+  color: var(--accent-text);
 }
 
 .verdict-compare-box {
@@ -1658,6 +1718,63 @@
 
   .learn-card {
     padding: var(--sz-18) var(--sz-16);
+  }
+}
+
+@media (max-width: 599px) {
+  .study-header-learn {
+    height: var(--sz-48);
+    min-height: var(--sz-48);
+    flex-wrap: nowrap;
+  }
+
+  .study-header-learn .study-header-left {
+    width: auto;
+    flex-wrap: nowrap;
+  }
+
+  .study-header-learn .study-set-link,
+  .study-header-learn .deck-category-select,
+  .study-header-learn .study-header-right,
+  .study-progress-learn {
+    display: none;
+  }
+
+  .study-header-learn .study-mobile-progress {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--sz-13);
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .study-header-learn .study-more-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .learn-question-body {
+    max-height: min(38vh, var(--sz-175));
+    overflow-y: auto;
+  }
+
+  .learn-question-body .card-title {
+    font-size: var(--sz-16);
+    line-height: 1.25;
+  }
+
+  .learn-header-desktop-only {
+    display: none;
+  }
+
+  .study-workspace {
+    gap: var(--sz-10);
+  }
+
+  .learn-card {
+    padding: var(--sz-12);
+    gap: var(--sz-8);
   }
 }
 

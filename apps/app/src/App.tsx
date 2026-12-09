@@ -1,12 +1,10 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef, Suspense } from 'react';
 import { registry, type Verdict, type TermDefinition } from '@formulaflash/core';
 import { AppShell, type ShellMode } from './components/AppShell.tsx';
 import { HomeLibraryView } from './components/HomeLibraryView.tsx';
 import { SetPageView } from './components/SetPageView.tsx';
 import { FlashcardsStudyView } from './components/FlashcardsStudyView.tsx';
 import { LearnStudyView } from './components/LearnStudyView.tsx';
-import { AnalyticsView } from './components/AnalyticsView.tsx';
-import { CardCreatorModal } from './components/CardCreatorModal.tsx';
 import { SetSelectorModal } from './components/SetSelectorModal.tsx';
 import {
   SettingsModal,
@@ -18,14 +16,14 @@ import {
   type TermDefinitionsSetting,
 } from './components/SettingsModal.tsx';
 import { SetGlossaryModal } from './components/SetGlossaryModal.tsx';
-import { ExportStudioModal } from './components/ExportStudioModal.tsx';
-import { ImportDeckModal } from './components/ImportDeckModal.tsx';
 import {
   loadSets,
   saveSet,
+  restoreSet,
   updateSetMetadata,
   deleteSet,
   saveCard,
+  insertCardAt,
   addCardsToSet,
   createSetWithCards,
   deleteCard,
@@ -39,6 +37,7 @@ import {
   loadProgressMap,
   loadStarredIds,
   loadStudyActivity,
+  overrideLastOutcome,
   recordCardOutcome,
   recordStudyActivityDay,
   saveProgressMap,
@@ -46,10 +45,24 @@ import {
   type CardLearnRecord,
   type StudyActivity,
 } from './data/progress-storage.ts';
+
 import { buildBackup, downloadTextFile, STORAGE_KEY_CORRUPT_BACKUP, STORAGE_KEY_PRE_RESTORE, undoRestore } from './data/backup.ts';
 import { safeSetItem, STORAGE_ERROR_EVENT, type StorageFailure } from './data/safe-storage.ts';
 import { buildStudyOrder, createShuffleSeed } from './data/deck-order.ts';
 import type { FlashcardItem } from './data/sample-deck.ts';
+
+const AnalyticsView = React.lazy(() =>
+  import('./components/AnalyticsView.tsx').then((m) => ({ default: m.AnalyticsView }))
+);
+const CardCreatorModal = React.lazy(() =>
+  import('./components/CardCreatorModal.tsx').then((m) => ({ default: m.CardCreatorModal }))
+);
+const ExportStudioModal = React.lazy(() =>
+  import('./components/ExportStudioModal.tsx').then((m) => ({ default: m.ExportStudioModal }))
+);
+const ImportDeckModal = React.lazy(() =>
+  import('./components/ImportDeckModal.tsx').then((m) => ({ default: m.ImportDeckModal }))
+);
 
 type LearnQuestionStage = 'auto' | 'mc' | 'write';
 
@@ -89,12 +102,20 @@ export const App: React.FC = () => {
 
   const [userAnswer, setUserAnswer] = useState('');
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [pendingSelfGrade, setPendingSelfGrade] = useState(false);
+  const [selfGradeResult, setSelfGradeResult] = useState<'right' | 'wrong' | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [showLearnTermsHint, setShowLearnTermsHint] = useState(false);
+  const [preferredStage, setPreferredStage] = useState<LearnQuestionStage>('auto');
   const [learnStageOverride, setLearnStageOverride] = useState<LearnQuestionStage>('auto');
   const [selectedMcIdx, setSelectedMcIdx] = useState<number | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [toast, setToast] = useState<ToastState | null>(null);
+  const lastOutcomeRef = useRef<{
+    cardId: string;
+    before: CardLearnRecord | undefined;
+    overridden: boolean;
+  } | null>(null);
 
   const [progressMap, setProgressMap] = useState<Record<string, CardLearnRecord>>(() => {
     const saved = localStorage.getItem('formulaflash_active_set');
@@ -298,15 +319,21 @@ export const App: React.FC = () => {
     return (): void => window.removeEventListener(STORAGE_ERROR_EVENT, handleStorageErr);
   }, [showToastNotification]);
 
-  const resetCardSessionUi = useCallback((): void => {
-    setUserAnswer('');
-    setVerdict(null);
-    setShowHint(false);
-    setShowLearnTermsHint(false);
-    setIsFlipped(false);
-    setLearnStageOverride('auto');
-    setSelectedMcIdx(null);
-  }, []);
+  const resetCardSessionUi = useCallback(
+    (stageOverride?: LearnQuestionStage): void => {
+      setUserAnswer('');
+      setVerdict(null);
+      setPendingSelfGrade(false);
+      setSelfGradeResult(null);
+      lastOutcomeRef.current = null;
+      setShowHint(false);
+      setShowLearnTermsHint(false);
+      setIsFlipped(false);
+      setLearnStageOverride(stageOverride ?? preferredStage);
+      setSelectedMcIdx(null);
+    },
+    [preferredStage]
+  );
 
   const handleNext = useCallback((): void => {
     if (deck.length === 0) return;
@@ -438,12 +465,47 @@ export const App: React.FC = () => {
     }
     setLearnStageOverride('write');
     setVerdict(result);
+    if (result.via === 'indeterminate') {
+      lastOutcomeRef.current = null;
+      setPendingSelfGrade(true);
+      setSelfGradeResult(null);
+      return;
+    }
+    setPendingSelfGrade(false);
+    setSelfGradeResult(null);
+    lastOutcomeRef.current = result.correct
+      ? null
+      : { cardId: currentCard.id, before: progressMap[currentCard.id], overridden: false };
     updateCardProgress(currentCard.id, result.correct);
     setScore((prev) => ({
       correct: prev.correct + (result.correct ? 1 : 0),
       total: prev.total + 1,
     }));
-  }, [userAnswer, currentCard, settings, updateCardProgress]);
+  }, [userAnswer, currentCard, settings, progressMap, updateCardProgress]);
+
+  const handleSelfGrade = useCallback(
+    (wasRight: boolean): void => {
+      if (!currentCard || !pendingSelfGrade) return;
+      updateCardProgress(currentCard.id, wasRight);
+      setScore((prev) => ({ correct: prev.correct + (wasRight ? 1 : 0), total: prev.total + 1 }));
+      setPendingSelfGrade(false);
+      setSelfGradeResult(wasRight ? 'right' : 'wrong');
+    },
+    [currentCard, pendingSelfGrade, updateCardProgress]
+  );
+
+  const handleOverrideCorrect = useCallback((): void => {
+    const last = lastOutcomeRef.current;
+    if (!last || !currentCard || last.cardId !== currentCard.id || last.overridden) return;
+    setProgressMap((prev): Record<string, CardLearnRecord> => {
+      const updated = overrideLastOutcome(prev, last.cardId, last.before);
+      saveProgressMap(activeSetId, updated);
+      return updated;
+    });
+    setScore((prev) => ({ correct: prev.correct + 1, total: prev.total }));
+    last.overridden = true;
+    setSelfGradeResult('right');
+  }, [activeSetId, currentCard]);
 
   const handleShowAnswer = useCallback((): void => {
     if (!currentCard) return;
@@ -506,8 +568,10 @@ export const App: React.FC = () => {
 
   const handleDeleteSet = (setId: string): void => {
     if (sets.length <= 1) return;
-    const deleted = sets.find((s): boolean => s.id === setId);
+    const deletedIndex = sets.findIndex((s): boolean => s.id === setId);
+    const deleted = deletedIndex >= 0 ? sets[deletedIndex] : undefined;
     if (!deleted) return;
+    const deletedProgress = loadProgressMap(setId);
     deleteSet(setId);
     const nextSets = loadSets();
     setSets(nextSets);
@@ -515,23 +579,33 @@ export const App: React.FC = () => {
       handleSelectSetId(nextSets[0].id);
       if (mode === 'set') setMode('home');
     }
-    showToastNotification(`Deleted "${deleted.name}"`, (): void => {
-      saveSet(deleted);
-      setSets(loadSets());
-      handleSelectSetId(deleted.id);
-    });
+    showToastNotification(
+      'Set deleted.',
+      (): void => {
+        restoreSet(deleted, deletedIndex);
+        saveProgressMap(deleted.id, deletedProgress);
+        setSets(loadSets());
+        handleSelectSetId(deleted.id);
+      },
+      8000
+    );
   };
 
   const handleDeleteCard = (cardId: string): void => {
-    const cardToDelete = fullDeck.find((c): boolean => c.id === cardId);
+    const cardIdx = fullDeck.findIndex((c): boolean => c.id === cardId);
+    const cardToDelete = cardIdx >= 0 ? fullDeck[cardIdx] : undefined;
     if (!cardToDelete) return;
     deleteCard(activeSetId, cardId);
     setSets(loadSets());
     setCurrentIndex((prev): number => Math.max(0, Math.min(prev, deck.length - 2)));
-    showToastNotification('Card deleted', (): void => {
-      saveCard(activeSetId, cardToDelete);
-      setSets(loadSets());
-    });
+    showToastNotification(
+      'Card deleted.',
+      (): void => {
+        insertCardAt(activeSetId, cardToDelete, cardIdx);
+        setSets(loadSets());
+      },
+      8000
+    );
   };
 
   const handleSaveSetGlossary = (newGlossary: Record<string, TermDefinition>): void => {
@@ -719,12 +793,13 @@ export const App: React.FC = () => {
               onBack={(): void => setMode('home')}
               onStartFlashcards={(): void => setMode('study')}
               onStartLearn={(): void => {
-                resetCardSessionUi();
+                setPreferredStage('auto');
+                resetCardSessionUi('auto');
                 setMode('learn');
               }}
               onStartWrite={(): void => {
-                resetCardSessionUi();
-                setLearnStageOverride('write');
+                setPreferredStage('write');
+                resetCardSessionUi('write');
                 setMode('learn');
               }}
               onOpenProgress={(): void => setMode('analytics')}
@@ -799,15 +874,17 @@ export const App: React.FC = () => {
             }}
           />
         ) : mode === 'analytics' ? (
-          <AnalyticsView
-            stats={analyticsStats}
-            totalSessions={score.total > 0 ? 1 : 0}
-            streakDays={Math.max(streakDays, 1)}
-            recentDays={recentDays}
-            totalReviewed={studyActivity.totalReviewed}
-            onStartLearn={(): void => setMode('learn')}
-            onStartFlashcards={(): void => setMode('study')}
-          />
+          <Suspense fallback={<div className="modal-loading" role="status">Loading...</div>}>
+            <AnalyticsView
+              stats={analyticsStats}
+              totalSessions={score.total > 0 ? 1 : 0}
+              streakDays={Math.max(streakDays, 1)}
+              recentDays={recentDays}
+              totalReviewed={studyActivity.totalReviewed}
+              onStartLearn={(): void => setMode('learn')}
+              onStartFlashcards={(): void => setMode('study')}
+            />
+          </Suspense>
         ) : (
           <LearnStudyView
             setName={activeSet?.name || 'Study Set'}
@@ -824,6 +901,8 @@ export const App: React.FC = () => {
             selectedMcIdx={selectedMcIdx}
             userAnswer={userAnswer}
             verdict={verdict}
+            pendingSelfGrade={pendingSelfGrade}
+            selfGradeResult={selfGradeResult}
             showHint={showHint}
             showLearnTermsHint={showLearnTermsHint}
             effectiveTermsMode={effectiveTermsMode}
@@ -843,8 +922,12 @@ export const App: React.FC = () => {
             onCycleTermsMode={handleCycleTermsMode}
             onOpenGlossary={(): void => setShowGlossaryModal(true)}
             onToggleStage={(): void => {
-              setLearnStageOverride(activeLearnStage === 'mc' ? 'write' : 'mc');
+              const nextStage: 'mc' | 'write' = activeLearnStage === 'mc' ? 'write' : 'mc';
+              setPreferredStage(nextStage);
+              setLearnStageOverride(nextStage);
               setVerdict(null);
+              setPendingSelfGrade(false);
+              setSelfGradeResult(null);
               setSelectedMcIdx(null);
             }}
             onToggleHint={(): void => setShowHint((prev): boolean => !prev)}
@@ -857,9 +940,13 @@ export const App: React.FC = () => {
             onInsertSnippet={(snippet): void => setUserAnswer((prev): string => prev + snippet)}
             onCheckAnswer={handleCheckAnswer}
             onShowAnswer={handleShowAnswer}
+            onSelfGrade={handleSelfGrade}
+            onOverrideCorrect={handleOverrideCorrect}
             onAdvanceToWrite={(): void => {
               setLearnStageOverride('write');
               setVerdict(null);
+              setPendingSelfGrade(false);
+              setSelfGradeResult(null);
               setUserAnswer('');
               setSelectedMcIdx(null);
             }}
@@ -889,26 +976,28 @@ export const App: React.FC = () => {
       )}
 
       {showCardCreator && (
-        <CardCreatorModal
-          initialCard={editingCard}
-          setGlossary={activeSet?.glossary}
-          deckName={activeSet?.name}
-          onSave={handleSaveCard}
-          onBulkAdd={(cards): void => {
-            addCardsToSet(activeSetId, cards);
-            setSets(loadSets());
-            showToastNotification(`Imported ${cards.length} cards`);
-          }}
-          onApplyTermToSetGlossary={handleApplyTermToSetGlossary}
-          onOpenImport={(initial): void => {
-            setImportInitialText(initial || '');
-            setShowImportModal(true);
-          }}
-          onClose={(): void => {
-            setShowCardCreator(false);
-            setEditingCard(undefined);
-          }}
-        />
+        <Suspense fallback={<div className="modal-loading" role="status">Loading...</div>}>
+          <CardCreatorModal
+            initialCard={editingCard}
+            setGlossary={activeSet?.glossary}
+            deckName={activeSet?.name}
+            onSave={handleSaveCard}
+            onBulkAdd={(cards): void => {
+              addCardsToSet(activeSetId, cards);
+              setSets(loadSets());
+              showToastNotification(`Imported ${cards.length} cards`);
+            }}
+            onApplyTermToSetGlossary={handleApplyTermToSetGlossary}
+            onOpenImport={(initial): void => {
+              setImportInitialText(initial || '');
+              setShowImportModal(true);
+            }}
+            onClose={(): void => {
+              setShowCardCreator(false);
+              setEditingCard(undefined);
+            }}
+          />
+        </Suspense>
       )}
 
       {showSetSelector && (
@@ -927,30 +1016,32 @@ export const App: React.FC = () => {
       )}
 
       {showImportModal && (
-        <ImportDeckModal
-          activeSetId={activeSetId}
-          activeSetName={activeSet?.name || 'Active Set'}
-          initialText={importInitialText}
-          onCreateSetWithCards={(name, cat, cards, glossary): void => {
-            const created = createSetWithCards(name, cat, cards, glossary);
-            setSets(loadSets());
-            handleSelectSetId(created.id);
-            setMode('set');
-            requestPersistentStorage();
-            showToastNotification(`Created "${created.name}" with ${cards.length} cards`);
-          }}
-          onAddCardsToSet={(targetSetId, cards): void => {
-            addCardsToSet(targetSetId, cards);
-            setSets(loadSets());
-            handleSelectSetId(targetSetId);
-            requestPersistentStorage();
-            showToastNotification(`Added ${cards.length} cards to study set`);
-          }}
-          onClose={(): void => {
-            setShowImportModal(false);
-            setImportInitialText('');
-          }}
-        />
+        <Suspense fallback={<div className="modal-loading" role="status">Loading...</div>}>
+          <ImportDeckModal
+            activeSetId={activeSetId}
+            activeSetName={activeSet?.name || 'Active Set'}
+            initialText={importInitialText}
+            onCreateSetWithCards={(name, cat, cards, glossary): void => {
+              const created = createSetWithCards(name, cat, cards, glossary);
+              setSets(loadSets());
+              handleSelectSetId(created.id);
+              setMode('set');
+              requestPersistentStorage();
+              showToastNotification(`Created "${created.name}" with ${cards.length} cards`);
+            }}
+            onAddCardsToSet={(targetSetId, cards): void => {
+              addCardsToSet(targetSetId, cards);
+              setSets(loadSets());
+              handleSelectSetId(targetSetId);
+              requestPersistentStorage();
+              showToastNotification(`Added ${cards.length} cards to study set`);
+            }}
+            onClose={(): void => {
+              setShowImportModal(false);
+              setImportInitialText('');
+            }}
+          />
+        </Suspense>
       )}
 
       {showGlossaryModal && activeSet && (
@@ -972,17 +1063,19 @@ export const App: React.FC = () => {
       )}
 
       {showExportStudio && activeSet && (
-        <ExportStudioModal
-          activeSet={activeSet}
-          onClose={(): void => setShowExportStudio(false)}
-          onEditCard={(cardId): void => {
-            const card = fullDeck.find((c): boolean => c.id === cardId);
-            if (card) {
-              setEditingCard(card);
-              setShowCardCreator(true);
-            }
-          }}
-        />
+        <Suspense fallback={<div className="modal-loading" role="status">Loading...</div>}>
+          <ExportStudioModal
+            activeSet={activeSet}
+            onClose={(): void => setShowExportStudio(false)}
+            onEditCard={(cardId): void => {
+              const card = fullDeck.find((c): boolean => c.id === cardId);
+              if (card) {
+                setEditingCard(card);
+                setShowCardCreator(true);
+              }
+            }}
+          />
+        </Suspense>
       )}
     </>
   );
