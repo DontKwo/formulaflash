@@ -30,7 +30,7 @@
     "pdfjs-dist": "^6.5.438",
     "prettier": "^3.0.0",
     "typescript": "^5.0.0",
-    "vitest": "^1.0.0"
+    "vitest": "^4.1.11"
   },
   "engines": {
     "node": ">=18"
