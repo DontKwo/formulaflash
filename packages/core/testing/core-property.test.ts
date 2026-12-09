@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { mathChecker } from '../checking/math-checker.js';
+import { insertImplicitProduct } from '../math/preprocess.js';
+import { splitAnswerParts } from '../math/answer-parts.js';
 import { textChecker } from '../checking/text-checker.js';
 import { numericChecker } from '../checking/numeric-checker.js';
 import { clozeChecker } from '../checking/cloze-checker.js';
@@ -256,6 +258,47 @@ describe('Phase C.1 - Core Layer Property & Parametric Tests', () => {
           },
         ),
         { numRuns: 1000 },
+      );
+    });
+  });
+
+  describe('Phase 4 Math Preprocessing & Symmetry Properties', () => {
+    it('insertImplicitProduct is idempotent across arbitrary strings', () => {
+      fc.assert(
+        fc.property(fc.string({ maxLength: 60 }), (str) => {
+          const once = insertImplicitProduct(str);
+          const twice = insertImplicitProduct(once);
+          return twice === once;
+        }),
+        { numRuns: 1000 },
+      );
+    });
+
+    it('splitAnswerParts round-trips comma-joined clean parts', () => {
+      const partArb = fc.stringMatching(/^[a-zA-Z0-9 +\-*^_=]+$/).filter((s) => s.trim().length > 0);
+      fc.assert(
+        fc.property(fc.array(partArb, { minLength: 1, maxLength: 5 }), (rawParts) => {
+          const expected = rawParts.map((p) => p.trim());
+          const joined = expected.join(', ');
+          return JSON.stringify(splitAnswerParts(joined)) === JSON.stringify(expected);
+        }),
+        { numRuns: 1000 },
+      );
+    });
+
+    it('MathChecker verdict is symmetric on generated 2-variable polynomial pairs', () => {
+      const polyArb = fc
+        .tuple(
+          fc.integer({ min: -5, max: 5 }),
+          fc.integer({ min: -5, max: 5 }),
+          fc.integer({ min: -5, max: 5 })
+        )
+        .map(([a, b, c]) => `${a} x + ${b} y + ${c}`);
+      fc.assert(
+        fc.property(polyArb, polyArb, (lhs, rhs) => {
+          return mathChecker.check(lhs, rhs).correct === mathChecker.check(rhs, lhs).correct;
+        }),
+        { numRuns: 200 },
       );
     });
   });

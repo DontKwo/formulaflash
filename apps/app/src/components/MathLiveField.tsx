@@ -42,6 +42,11 @@ export const MathLiveField: React.FC<MathLiveFieldProps> = ({
     mf.smartSuperscript = true;
     mf.smartFence = true;
     mf.defaultMode = 'math';
+    if (placeholder) {
+      mf.setAttribute('placeholder', placeholder);
+    } else {
+      mf.removeAttribute('placeholder');
+    }
 
     const handleInput = (e: Event): void => {
       onChange((e.target as MathfieldElement).value);
@@ -52,7 +57,15 @@ export const MathLiveField: React.FC<MathLiveFieldProps> = ({
     return (): void => {
       mf.removeEventListener('input', handleInput);
     };
-  }, [onChange]);
+  }, [onChange, placeholder]);
+
+  useEffect((): void => {
+    const mf = mfRef.current;
+    if (!mf || readOnly) return;
+    if (document.activeElement !== mf) {
+      mf.focus();
+    }
+  }, [readOnly]);
 
   useEffect((): void => {
     const mf = mfRef.current;
@@ -68,8 +81,6 @@ export const MathLiveField: React.FC<MathLiveFieldProps> = ({
       class={className}
       readonly={readOnly ? true : undefined}
       onKeyDown={onKeyDown}
-    >
-      {placeholder && !value ? placeholder : null}
-    </math-field>
+    />
   );
 };

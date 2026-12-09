@@ -287,3 +287,27 @@ export function saveSetGlossary(setId: string, glossary: Record<string, TermDefi
     safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
   }
 }
+
+/**
+ * Restores a deleted set at its original position (clamped to valid bounds).
+ */
+export function restoreSet(set: FlashcardSet, index: number): void {
+  const sets = loadSets().filter((s): boolean => s.id !== set.id);
+  const clamped = Math.max(0, Math.min(index, sets.length));
+  sets.splice(clamped, 0, set);
+  safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+}
+
+/**
+ * Inserts or restores a card inside a set at the given position (clamped to valid bounds).
+ */
+export function insertCardAt(setId: string, card: FlashcardItem, index: number): void {
+  const sets = loadSets();
+  const setIndex = sets.findIndex((s): boolean => s.id === setId);
+  if (setIndex < 0) return;
+  const filtered = sets[setIndex].cards.filter((c): boolean => c.id !== card.id);
+  const clamped = Math.max(0, Math.min(index, filtered.length));
+  filtered.splice(clamped, 0, card);
+  sets[setIndex].cards = filtered;
+  safeSetItem(STORAGE_KEY_SETS, JSON.stringify(sets));
+}

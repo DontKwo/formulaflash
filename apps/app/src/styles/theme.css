@@ -75,7 +75,7 @@
   --text-secondary: #b8c1db;
   --text-muted: #a8b1cc;
   --accent: #4255ff;
-  --accent-hover: #5768ff;
+  --accent-hover: #3344db;
   --accent-soft: #1f2659;
   --accent-text: #a8b4ff;
   --teal: #0d826b;
@@ -314,4 +314,28 @@ math-field.math-input {
   --white-30: rgba(255, 255, 255, 0.3);
   --shadow-nav: rgba(0, 0, 0, 0.06);
   --sz-0: 0px;
+}
+
+@media (pointer: coarse) {
+  button,
+  [role='button'],
+  select,
+  summary,
+  a[href] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']) {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+.prose a {
+  display: inline;
+  min-height: 0;
+  min-width: 0;
 }

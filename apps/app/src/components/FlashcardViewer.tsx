@@ -42,7 +42,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
   const isTextOrNumeric = checkerKind === 'text' || checkerKind === 'numeric';
   const showTerms = termDefinitionsMode !== 'off' && !isTextOrNumeric;
 
-  const handleCardClick = (e: React.MouseEvent): void => {
+  const handleCardPointerUp = (e: React.PointerEvent): void => {
     const target = e.target as HTMLElement | null;
     if (
       target?.closest(
@@ -59,20 +59,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
       <div
         className={`flashcard-inner ${isFlipped ? 'flipped' : ''} ${compact ? 'compact' : ''}`}
         data-testid="flashcard.card_inner"
-        onClick={handleCardClick}
-        role="button"
-        tabIndex={0}
-        aria-label={
-          isFlipped
-            ? 'Card back showing answer. Tap to flip to question.'
-            : 'Card front showing question. Tap to flip for answer.'
-        }
-        onKeyDown={(e): void => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onFlip();
-          }
-        }}
+        onPointerUp={handleCardPointerUp}
       >
         {/* Front Face */}
         <div
@@ -254,6 +241,17 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({
           <div className="card-flip-footer">Click card background to flip back</div>
         </div>
       </div>
+      {compact && (
+        <button
+          type="button"
+          className="btn-secondary flashcard-compact-flip-btn"
+          data-testid="flashcard.flip_btn"
+          aria-pressed={isFlipped}
+          onClick={onFlip}
+        >
+          {isFlipped ? 'Show Front' : 'Flip card'}
+        </button>
+      )}
     </div>
   );
 };

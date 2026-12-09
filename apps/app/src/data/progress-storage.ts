@@ -88,6 +88,23 @@ export function recordCardOutcome(
   };
 }
 
+/**
+ * Reverts a wrong verdict back to `before` and records a single correct outcome.
+ */
+export function overrideLastOutcome(
+  prev: Record<string, CardLearnRecord>,
+  cardId: string,
+  before: CardLearnRecord | undefined
+): Record<string, CardLearnRecord> {
+  const restored = { ...prev };
+  if (before) {
+    restored[cardId] = before;
+  } else {
+    delete restored[cardId];
+  }
+  return recordCardOutcome(restored, cardId, true);
+}
+
 // Summarize card counts across New, Familiar, Proficient, and Mastered stages.
 export function computeMasteryStats(
   cards: readonly FlashcardItem[],

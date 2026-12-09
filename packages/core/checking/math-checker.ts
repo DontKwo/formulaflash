@@ -131,6 +131,10 @@ export class MathChecker implements AnswerChecker {
     const preprocessedGiven = preprocessLatex(given, opts);
     const preprocessedExpected = preprocessLatex(expected, opts);
 
+    if (/=\s*=/.test(preprocessedGiven) || /=\s*=/.test(preprocessedExpected)) {
+      return { correct: false, via: 'indeterminate', message: 'Invalid consecutive equals signs' };
+    }
+
     // Tier 1: Normalized string comparison
     if (opts.allowTier1) {
       const sGiven = preprocessedGiven.replace(/\s+/g, '');

@@ -2924,5 +2924,104 @@
     "preconditions": "Screen app",
     "inputs": [],
     "expectedEffect": "Interacts with storage_error.close_btn on app"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "flashcard.flip_btn",
+    "role": "button",
+    "label": "flashcard.flip_btn",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.flip_btn on flashcarder"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_btn",
+    "role": "button",
+    "label": "study.more_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "verdict.self_right_btn",
+    "role": "button",
+    "label": "verdict.self_right_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with verdict.self_right_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "verdict.self_wrong_btn",
+    "role": "button",
+    "label": "verdict.self_wrong_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with verdict.self_wrong_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "verdict.override_btn",
+    "role": "button",
+    "label": "verdict.override_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with verdict.override_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_order_item",
+    "role": "menuitem",
+    "label": "study.more_order_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_order_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_reshuffle_item",
+    "role": "menuitem",
+    "label": "study.more_reshuffle_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_reshuffle_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_terms_item",
+    "role": "menuitem",
+    "label": "study.more_terms_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_terms_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_glossary_item",
+    "role": "menuitem",
+    "label": "study.more_glossary_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_glossary_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_stage_item",
+    "role": "menuitem",
+    "label": "study.more_stage_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_stage_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_star_item",
+    "role": "menuitem",
+    "label": "study.more_star_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_star_item on learnstudy"
   }
 ]

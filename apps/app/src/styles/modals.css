@@ -651,6 +651,48 @@
     right: var(--sz-14);
     justify-content: space-between;
   }
+
+  .math-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .ff-mobile-brand,
+  .home-set-title-btn,
+  .set-back-link,
+  .set-tool-pill,
+  .back-home-btn,
+  .study-set-link,
+  .study-tool-btn,
+  .study-header-bar .deck-category-select,
+  .card-action-icon,
+  .toolbar-btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .bucket-pill,
+  .modal-close-btn,
+  .segmented-btn {
+    min-height: var(--sz-44);
+    min-width: var(--sz-44);
+    height: auto;
+    width: auto;
+  }
+
+  .card-action-icon {
+    padding: var(--sz-12);
+  }
+}
+
+.modal-loading {
+  padding: var(--sz-24);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: var(--sz-14);
+  font-weight: 600;
 }
 
 .ff-status-banner {
