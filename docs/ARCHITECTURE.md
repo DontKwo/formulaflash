@@ -35,7 +35,7 @@ Each result reports `Verdict.via` (`normalized`, `structural`, `numeric`, `indet
   - Level `0` (`NEW`): Flashcard intro or True/False.
   - Level `1` (`INTRODUCED`): Multiple-choice recognition.
   - Level `2` (`FAMILIAR`): Written/typed recall gate (`Prove it`), requiring typed recall or consecutive MC confirmations when written mode is disabled.
-  - Level `3` (`MASTERED`): Completed for the current round and seeded into FSRS spaced review (`Again`, `Hard`, `Good`, `Easy`) at session completion.
+  - Level `3` (`MASTERED`): Completed across the four mastery levels per card (while `packages/core/srs` ships an unused FSRS wrapper reserved for future scheduling).
 - **Retype-After-Miss**: Missed written questions reveal the reference answer side-by-side and re-queue at least 2 to 3 cards later after typing the correct form.
 - **Distractor Generation**: Registry-driven `DistractorGenerator` merges same-set neighbors with mathematical mutators (sign flips, exponent shifts, swapped variables, dropped factors, inverted fractions, accent perturbations) filtered against the checker so distractors cannot accidentally pass.
 
