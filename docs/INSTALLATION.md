@@ -38,6 +38,21 @@ Install and launch FormulaFlash on your computer without Python, Node.js, or dev
 
 ---
 
+## Verifying a download
+
+Builds are not code signed yet. Each release includes a `SHA256SUMS.txt` file.
+
+### Windows
+Run `Get-FileHash .\FormulaFlash-Windows.exe -Algorithm SHA256` in PowerShell and compare the result with the matching line in `SHA256SUMS.txt`.
+
+### macOS
+Run `shasum -a 256 FormulaFlash-macOS.zip` in Terminal and compare.
+
+### Linux
+Run `sha256sum -c SHA256SUMS.txt --ignore-missing` in the download folder.
+
+---
+
 ## Safety & Authenticity Warning
 
 - **Official `main` Releases Only**: Download FormulaFlash exclusively from [DontKwo/formulaflash Releases](https://github.com/DontKwo/formulaflash/releases/latest).
