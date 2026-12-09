@@ -19,6 +19,12 @@ export interface PreprocessOptions {
    * \mathrm{...} or \text{...} wrapping these units will be preserved.
    */
   preservedUnits?: string[];
+
+  /**
+   * Keep \times distinct from \cdot (needed for vector cross products).
+   * Default: false.
+   */
+  keepTimes?: boolean;
 }
 
 const DEFAULT_PRESERVED_UNITS = new Set([
@@ -33,6 +39,112 @@ const DEFAULT_PRESERVED_UNITS = new Set([
   'cal', 'kcal', 'eV', 'keV', 'MeV', 'GeV',
   'ohm', 'Omega',
 ]);
+
+const GREEK_COMMAND_NAMES = new Set([
+  'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'varepsilon', 'zeta', 'eta', 'theta', 'vartheta',
+  'iota', 'kappa', 'lambda', 'mu', 'nu', 'xi', 'pi', 'varpi', 'rho', 'varrho',
+  'sigma', 'varsigma', 'tau', 'upsilon', 'phi', 'varphi', 'chi', 'psi', 'omega',
+  'Gamma', 'Delta', 'Theta', 'Lambda', 'Xi', 'Pi', 'Sigma', 'Upsilon', 'Phi', 'Psi', 'Omega',
+]);
+
+const KNOWN_FUNCTION_NAMES = new Set([
+  'sin', 'cos', 'tan', 'sec', 'csc', 'cot',
+  'arcsin', 'arccos', 'arctan', 'asin', 'acos', 'atan',
+  'sinh', 'cosh', 'tanh', 'coth', 'sech', 'csch',
+  'asinh', 'acosh', 'atanh',
+  'ln', 'log', 'lg', 'exp', 'sqrt', 'abs',
+  'max', 'min', 'sgn', 'sign', 'floor', 'ceil', 'round',
+  'mod', 'gcd', 'lcm', 'det', 'dim', 'ker', 'deg', 'tr',
+  'lim', 'sup', 'inf', 'arg', 'Re', 'Im', 'Pr', 'hom', 'erf', 'erfc',
+]);
+
+function isEscapedAt(str: string, index: number): boolean {
+  let backslashes = 0;
+  for (let k = index - 1; k >= 0 && str[k] === '\\'; k--) {
+    backslashes += 1;
+  }
+  return backslashes % 2 === 1;
+}
+
+function findMatchingBraceStart(str: string, closeIdx: number): number {
+  let depth = 0;
+  for (let k = closeIdx; k >= 0; k--) {
+    if (isEscapedAt(str, k)) continue;
+    if (str[k] === '}') depth += 1;
+    else if (str[k] === '{') {
+      depth -= 1;
+      if (depth === 0) return k;
+    }
+  }
+  return -1;
+}
+
+function stripSubSupSuffix(str: string): string {
+  let s = str.trimEnd();
+  for (let pass = 0; pass < 2; pass++) {
+    const subSupBrace = /^(.*)(?:_|\^)\s*\{[^{}]*\}\s*$/.exec(s);
+    if (subSupBrace) {
+      s = subSupBrace[1].trimEnd();
+      continue;
+    }
+    const subSupSimple = /^(.*)(?:_|\^)\s*-?[0-9a-zA-Z]+\s*$/.exec(s);
+    if (subSupSimple) {
+      s = subSupSimple[1].trimEnd();
+      continue;
+    }
+    break;
+  }
+  return s;
+}
+
+function endsWithFunctionBase(before: string): boolean {
+  const base = stripSubSupSuffix(before);
+  if (/\\operatorname\s*\{[^{}]+\}$/.test(base)) return true;
+  const wordMatch = /([a-zA-Z]+)$/.exec(base);
+  if (!wordMatch) return false;
+  return KNOWN_FUNCTION_NAMES.has(wordMatch[1]);
+}
+
+/**
+ * Inserts explicit `\cdot` before parenthesized factors such as `m(v_2 - v_1)`
+ * while leaving function calls like `\sin(x)`, `\sin^2(x)`, or `log_2(x)` untouched.
+ */
+export function insertImplicitProduct(input: string): string {
+  let out = '';
+  let last = 0;
+  for (let i = 0; i < input.length; i++) {
+    if (input[i] !== '(' || isEscapedAt(input, i)) continue;
+    const before = input.slice(0, i).trimEnd();
+    if (!before || endsWithFunctionBase(before)) continue;
+    let insert = false;
+    const tailChar = before[before.length - 1];
+    if (tailChar === '}') {
+      const openIdx = findMatchingBraceStart(before, before.length - 1);
+      if (openIdx >= 0) {
+        const prefix = before.slice(0, openIdx).trimEnd();
+        const isMacroPrefix = /\\(?:operatorname|text|mathrm)$/.test(prefix);
+        if (!isMacroPrefix) {
+          insert = true;
+        }
+      }
+    } else if (/[0-9]/.test(tailChar)) {
+      insert = true;
+    } else if (/[a-zA-Z]/.test(tailChar)) {
+      const wordMatch = /([a-zA-Z]+)$/.exec(before);
+      if (wordMatch) {
+        const word = wordMatch[1];
+        const wordStart = before.length - word.length;
+        const hasBackslash = wordStart > 0 && before[wordStart - 1] === '\\' && !isEscapedAt(before, wordStart - 1);
+        insert = hasBackslash ? GREEK_COMMAND_NAMES.has(word) : !KNOWN_FUNCTION_NAMES.has(word);
+      }
+    }
+    if (insert) {
+      out += input.slice(last, before.length) + ' \\cdot ';
+      last = i;
+    }
+  }
+  return out + input.slice(last);
+}
 
 /**
  * Normalizes and preprocesses a LaTeX math string before AST parsing or equality checking.
@@ -114,17 +226,23 @@ export function preprocessLatex(input: string, options: PreprocessOptions = {}):
     });
   }
 
-  // 7. Strip \mathrm and \text wrappers around variables while preserving them for unit strings
+  // 7. Strip \mathrm and \text wrappers around variables while preserving them for upright unit strings
   s = s.replace(/\\(mathrm|text|operatorname|mathbf|mathit)\s*\{([^{}]+)\}/g, (_match, cmd, content) => {
     const trimmed = content.trim();
-    if (isUnitString(trimmed, preservedUnits)) {
+    const isUprightUnitCmd = cmd === 'mathrm' || cmd === 'text' || cmd === 'operatorname';
+    if (isUprightUnitCmd && isUnitString(trimmed, preservedUnits)) {
       return `\\${cmd}{${trimmed}}`;
     }
     return trimmed;
   });
 
+  // 7b. Insert explicit product before '(' for non-function tokens
+  s = insertImplicitProduct(s);
+
   // 8. Unify multiplication symbols (\cdot, \times, explicit vs implicit where safe)
-  s = s.replace(/\\times(?![a-zA-Z])/g, '\\cdot');
+  if (!options.keepTimes) {
+    s = s.replace(/\\times(?![a-zA-Z])/g, '\\cdot');
+  }
   s = s.replace(/\s*\*\s*/g, ' \\cdot ');
 
   // 9. Standardize single token sub/superscript braces (e.g. ^2 -> ^{2})
