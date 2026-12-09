@@ -1,7 +1,28 @@
 import { ComputeEngine, solve, type Expression } from '@cortex-js/compute-engine';
 import type { AnswerChecker, Verdict } from './types.js';
 import { preprocessLatex, type PreprocessOptions } from '../math/preprocess.js';
+import { splitAnswerParts, splitTopLevelEquation } from '../math/answer-parts.js';
 import { checkDomainCompatibility } from '../math/domain.js';
+
+const CALCULUS_VECTOR_RE = /\\(?:partial|nabla|int|oint|iint|iiint|sum|prod|lim|vec)(?![a-zA-Z])/;
+const DERIVATIVE_FRACTION_RE = /\\frac\s*\{\s*d(?:\^[0-9]+)?(?:\s+[a-zA-Z]|(?:\s*\\[a-zA-Z]+))*\s*\}\s*\{\s*d\s*[a-zA-Z\\]/;
+
+function needsLiteralComparison(given: string, expected: string): boolean {
+  return (
+    CALCULUS_VECTOR_RE.test(given) ||
+    CALCULUS_VECTOR_RE.test(expected) ||
+    DERIVATIVE_FRACTION_RE.test(given) ||
+    DERIVATIVE_FRACTION_RE.test(expected)
+  );
+}
+
+function hasErrorNode(expr: Expression): boolean {
+  if (expr.operator === 'Error' || (Array.isArray(expr.json) && expr.json[0] === 'Error')) {
+    return true;
+  }
+  const ops = getOps(expr);
+  return ops ? ops.some(hasErrorNode) : false;
+}
 
 export interface MathCheckerOptions extends PreprocessOptions {
   allowTier1?: boolean;
@@ -81,6 +102,32 @@ export class MathChecker implements AnswerChecker {
       return { correct: true, via: 'exact' };
     }
 
+    this.ce.pushScope();
+    try {
+      const givenParts = splitAnswerParts(given);
+      const expectedParts = splitAnswerParts(expected);
+      if (givenParts.length > 1 || expectedParts.length > 1) {
+        return this.checkParts(givenParts, expectedParts, opts);
+      }
+      return this.checkSingle(given, expected, opts);
+    } finally {
+      this.ce.popScope();
+    }
+  }
+
+  private checkSingle(given: string, expected: string, opts: MathCheckerOptions): Verdict {
+    if (!given || !expected) {
+      return { correct: false, via: 'normalized', message: 'Empty expression' };
+    }
+
+    if (given === expected) {
+      return { correct: true, via: 'exact' };
+    }
+
+    if (needsLiteralComparison(given, expected)) {
+      return this.checkLiteral(given, expected, opts);
+    }
+
     const preprocessedGiven = preprocessLatex(given, opts);
     const preprocessedExpected = preprocessLatex(expected, opts);
 
@@ -97,8 +144,13 @@ export class MathChecker implements AnswerChecker {
     let expectedExpr: Expression;
 
     try {
-      givenExpr = this.ce.parse(preprocessedGiven).canonical;
-      expectedExpr = this.ce.parse(preprocessedExpected).canonical;
+      const parsedGiven = this.ce.parse(preprocessedGiven);
+      const parsedExpected = this.ce.parse(preprocessedExpected);
+      givenExpr = parsedGiven.canonical;
+      expectedExpr = parsedExpected.canonical;
+      if (hasErrorNode(parsedGiven) || hasErrorNode(parsedExpected) || hasErrorNode(givenExpr) || hasErrorNode(expectedExpr)) {
+        return { correct: false, via: 'indeterminate', message: 'Unable to parse mathematical expression' };
+      }
     } catch {
       return { correct: false, via: 'indeterminate', message: 'Unable to parse mathematical expression' };
     }
@@ -139,6 +191,14 @@ export class MathChecker implements AnswerChecker {
 
     // Tier 4: Equation equivalence (rearrangements)
     if (opts.allowTier4 && isGivenEq && isExpectedEq) {
+      const isGivenIdentity = this.isEquationIdentity(givenExpr);
+      const isExpectedIdentity = this.isEquationIdentity(expectedExpr);
+      if (isGivenIdentity !== isExpectedIdentity) {
+        return { correct: false, via: 'structural', message: 'Trivial identity does not match conditional equation' };
+      }
+      if (isGivenIdentity && isExpectedIdentity) {
+        return { correct: false, via: 'structural', message: 'Distinct identities cannot be matched via equation solving' };
+      }
       const eqVerdict = this.checkEquationEquivalence(givenExpr, expectedExpr, opts);
       if (eqVerdict.correct || eqVerdict.via === 'indeterminate' || eqVerdict.via === 'numeric') {
         return eqVerdict;
@@ -448,6 +508,79 @@ export class MathChecker implements AnswerChecker {
       if (!b.has(item)) return false;
     }
     return true;
+  }
+
+  private isEquationIdentity(eqExpr: Expression): boolean {
+    const ops = getOps(eqExpr);
+    if (!ops || ops.length < 2) return false;
+    try {
+      const diff = this.ce.box(['Subtract', ops[0], ops[1]]).simplify();
+      if (diff.isSame(this.ce.box(0)) || toPrimitiveNumber(diff) === 0) {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+    return false;
+  }
+
+  private checkLiteral(given: string, expected: string, opts: MathCheckerOptions): Verdict {
+    const literalOpts: PreprocessOptions = { ...opts, keepTimes: true };
+    const normGiven = preprocessLatex(given, literalOpts).replace(/\s+/g, '');
+    const normExpected = preprocessLatex(expected, literalOpts).replace(/\s+/g, '');
+    if (normGiven === normExpected) {
+      return { correct: true, via: 'normalized' };
+    }
+    if (opts.allowSideSwap) {
+      const gSides = splitTopLevelEquation(normGiven);
+      const eSides = splitTopLevelEquation(normExpected);
+      if (gSides && eSides && gSides[0] === eSides[1] && gSides[1] === eSides[0]) {
+        return { correct: true, via: 'structural' };
+      }
+    }
+    return {
+      correct: false,
+      via: 'indeterminate',
+      message: 'Calculus and vector expressions are compared structurally',
+    };
+  }
+
+  private checkParts(givenParts: string[], expectedParts: string[], opts: MathCheckerOptions): Verdict {
+    if (givenParts.length > expectedParts.length) {
+      return { correct: false, via: 'structural', message: 'Unexpected extra answer parts' };
+    }
+
+    const used = new Array<boolean>(expectedParts.length).fill(false);
+    const matchCount = this.maxPartMatches(givenParts, expectedParts, 0, used, opts);
+
+    if (givenParts.length === expectedParts.length && matchCount === expectedParts.length) {
+      return { correct: true, via: 'structural' };
+    }
+    if (givenParts.length < expectedParts.length && matchCount === givenParts.length) {
+      return { correct: false, via: 'indeterminate', message: 'Partial answer: missing remaining required parts' };
+    }
+    return { correct: false, via: 'structural', message: 'Not all parts match expected answer' };
+  }
+
+  private maxPartMatches(
+    givenParts: string[],
+    expectedParts: string[],
+    gIdx: number,
+    used: boolean[],
+    opts: MathCheckerOptions
+  ): number {
+    if (gIdx >= givenParts.length) return 0;
+    let best = 0;
+    for (let eIdx = 0; eIdx < expectedParts.length; eIdx++) {
+      if (used[eIdx]) continue;
+      if (!this.checkSingle(givenParts[gIdx], expectedParts[eIdx], opts).correct) continue;
+      used[eIdx] = true;
+      const candidate = 1 + this.maxPartMatches(givenParts, expectedParts, gIdx + 1, used, opts);
+      used[eIdx] = false;
+      if (candidate > best) best = candidate;
+      if (best === givenParts.length - gIdx) break;
+    }
+    return best;
   }
 }
 

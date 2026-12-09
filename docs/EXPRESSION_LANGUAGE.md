@@ -62,6 +62,15 @@ When `strictDomains: false` (default), conditional equivalences are accepted and
 
 Numerical sampling is used exclusively to find refuting counterexamples or as an auxiliary fallback. It does not replace symbolic proof.
 
+## What the grader assumes
+
+- **Single-part vs multi-part answers:** Answers with top-level commas (`a = 1, \quad b = 2`) are split into unordered parts and graded part-by-part (`\,` thin spaces are preserved). Partial submissions where every supplied part matches a subset of expected parts return `indeterminate`.
+- **Parenthesized implicit multiplication:** Adjacent tokens before parentheses (`m(v_2 - v_1)`, `\rho(u + v)`, `x^2(y + 1)`) are normalized to explicit multiplication (`\cdot`), while standard functions (`\sin(x)`, `\sin^2(x)`, `\ln(x)`, `\log_2(x)`) keep function-application syntax.
+- **Trivial tautologies:** Algebraic identities (`x = x`, `x + y = y + x`) do not match non-trivial conditional equations (`x = y`).
+- **Calculus and vector notation:** Expressions containing `\partial`, `\nabla`, `\int`, `\sum`, `\prod`, `\vec`, or differential derivatives (`\frac{du}{dx}`) are compared structurally with `\times` kept distinct from `\cdot` instead of algebraic cancellation or numerical sampling.
+- **Chained equalities and relations:** Chained equalities (`a = b = c`) or equations mixed with inequalities are compared as written (see [Known Issues](known-issues.md)).
+- **Bold math variables:** `\mathbf{...}` and `\mathit{...}` wrappers are unwrapped as mathematical identifiers even when a single letter collides with a unit symbol (`\mathbf{F}` vs `F`), whereas `\mathrm{...}`, `\text{...}`, and `\operatorname{...}` continue to preserve physical units.
+
 ## Related Documentation
 
 - [Project Overview](../README.md)

@@ -10,6 +10,10 @@ The following edge cases were evaluated by the exhaustive testing harness and do
    - **Diagnosis:** Inputs such as `1,5` in standard LaTeX math modes are parsed as coordinates or lists instead of decimals unless wrapped in `{}` or handled by locale decimal rules.
    - **Status:** Handled via numeric checker preprocessing; standard dot notation is recommended in formulas.
 
+3. **Chained equalities (`a = b = c`) are compared as written**
+   - **Diagnosis:** Formulas containing multiple top-level `=` signs or chained inequalities (`a = b < c`) are not decomposed into independent pairwise equations for side-swap or symbolic rearrangement.
+   - **Status:** Normalized string comparison accepts canonical spacing and delimiter variations; write chained equalities in canonical form.
+
 ## Related Documentation
 
 - [Project Overview](../README.md)
