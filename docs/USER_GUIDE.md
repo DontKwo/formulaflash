@@ -4,7 +4,7 @@ Welcome to the Formula Flash user guide! This document will walk you through how
 
 ## 1. Study Sets and Set Overview Page
 
-Formula Flash includes the built-in **CFD: Complete Reference** set ready to open immediately, and lets you create or import unlimited custom sets.
+Formula Flash includes two built-in fluid dynamics sets (**CFD: Complete Reference** with 399 cards and **CFD Basics: Space & Propulsion** with 64 cards), lets you add any of 8 opt-in STEM starter decks (127 cards) via **Add a starter deck**, and lets you create or import unlimited custom sets.
 
 ### Opening a Set Page
 Click any study set on **Home** (or choose **All Sets** in the sidebar) to open that set's dedicated Set Overview page:

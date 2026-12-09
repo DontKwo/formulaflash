@@ -24,6 +24,10 @@ If you discover a security issue in `DontKwo/formulaflash`:
 2. Open a [Private Vulnerability Report](https://github.com/DontKwo/formulaflash/security/advisories/new) on GitHub (or contact `@DontKwo` via GitHub profile if private advisories are unavailable).
 3. Include reproduction steps, affected operating system or version, and any suggested fix.
 
+## Scope
+
+FormulaFlash stores sets, progress and settings in the app's local storage on your device. It makes no network requests after loading its own files and has no accounts or server. The desktop downloads run a local web server bound to 127.0.0.1 on port 47821 that serves only the app's bundled files. Reports of interest: script execution through imported decks or backup files, the local server answering requests from other origins in a harmful way, or anything that sends user data off the device.
+
 ## Related Documentation
 
 - [Project Overview](README.md)

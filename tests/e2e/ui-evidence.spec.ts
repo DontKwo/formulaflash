@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const EVIDENCE_DIR = join('test-results', 'evidence');
@@ -319,5 +319,226 @@ test.describe('Phase 4 UI & Interaction Guarantees', () => {
     await expect(page.locator('[role="dialog"][aria-label="Add a starter deck"]')).toHaveCount(0);
     const focused = await page.evaluate(() => document.activeElement?.getAttribute('data-testid'));
     expect(focused).toBe('home.add_starter_btn');
+  });
+});
+
+const DEMO_TSV = [
+  "Newton's second law\tF = m a",
+  'Kinetic energy\tE_k = \\frac{1}{2} m v^2',
+  'Ideal gas law\tP V = n R T',
+  "Ohm's law\tV = I R",
+  'Heat to warm a mass\tQ = m c \\left(T_2 - T_1\\right)',
+].join('\n');
+
+test.describe('promo shots', () => {
+  test('@promo capture Section 15.1 screenshots and 20s demo clip', async ({ browser }) => {
+    test.setTimeout(120000);
+    mkdirSync(EVIDENCE_DIR, { recursive: true });
+
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    try {
+      await page.goto('/');
+      await page.click('[data-testid="home.import_deck_btn"]');
+      await page.fill('[data-testid="import.set_name_input"]', 'Physics basics');
+      await page.fill('[data-testid="import.set_category_input"]', 'Physics');
+      await page.fill('[data-testid="import.raw_textarea"]', DEMO_TSV);
+      await expect(page.locator('[data-testid="import.preview_summary"]')).toContainText('5');
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: join(EVIDENCE_DIR, 'promo_06_import.png') });
+      await page.click('[data-testid="import.submit_btn"]');
+      await page.click(modeTabSel('home'));
+
+      const physicsCard = page.locator('.home-set-card', { hasText: 'Physics basics' });
+      const cfdCard = page.locator('.home-set-card', { hasText: 'CFD: Complete Reference' });
+
+      // promo_07_pdf: Export Studio preview of Physics basics
+      await physicsCard.locator('[data-testid="home.set_export"]').click();
+      await page.waitForSelector('[data-testid="export.preview_page"]');
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: join(EVIDENCE_DIR, 'promo_07_pdf.png') });
+      await page.click('[data-testid="export.studio_close_btn"]');
+
+      // promo_04_home_dark: Home with 3 sets in dark mode
+      await page.click('[data-testid="sidebar.theme_toggle"]');
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: join(EVIDENCE_DIR, 'promo_04_home_dark.png') });
+
+      // promo_03_selfgrade: Built-in CFD card with \partial, typed x, pending self-grade in dark mode
+      await cfdCard.locator('[data-testid="home.set_open"]').click();
+      await page.click('[data-testid="set.detail_write_btn"]');
+      const orderBtnCfd = page.locator('[data-testid="session.order_toggle"]');
+      if ((await orderBtnCfd.innerText()).includes('Shuffled')) {
+        await orderBtnCfd.click();
+      }
+      for (let i = 0; i < 16; i++) {
+        await page.waitForSelector('math-field');
+        await page.waitForTimeout(200);
+        await page.evaluate(() => {
+          const mf = document.querySelector('math-field') as { value?: string; dispatchEvent: (e: Event) => boolean } | null;
+          if (mf) {
+            mf.value = 'x';
+            mf.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        });
+        await page.click('[data-testid="learn.check_btn"]');
+        const isPending = (await page.locator('[data-testid="verdict.self_right_btn"]').count()) > 0;
+        const hasPartial = await page.evaluate(() =>
+          Array.from(document.querySelectorAll('annotation')).some((el) => (el.textContent ?? '').includes('\\partial'))
+        );
+        if (isPending && hasPartial) {
+          await page.waitForTimeout(250);
+          await page.screenshot({ path: join(EVIDENCE_DIR, 'promo_03_selfgrade.png') });
+          break;
+        }
+        if (isPending) {
+          await page.click('[data-testid="verdict.self_wrong_btn"]');
+        }
+        await page.click('[data-testid="verdict.continue_btn"]');
+      }
+
+      // Switch back to light mode and open Physics basics in Write Recall (ordered)
+      await page.click('[data-testid="sidebar.theme_toggle"]');
+      await page.click(modeTabSel('home'));
+      await page.locator('.home-set-card', { hasText: 'Physics basics' }).locator('[data-testid="home.set_open"]').click();
+      await page.click('[data-testid="set.detail_write_btn"]');
+      const orderBtn = page.locator('[data-testid="session.order_toggle"]');
+      if ((await orderBtn.innerText()).includes('Shuffled')) {
+        await orderBtn.click();
+      }
+
+      // hero.png: Card 0 "Newton's second law", typed a = \frac{F}{m}, verdict Correct
+      await page.evaluate(() => {
+        const mf = document.querySelector('math-field') as { value?: string; dispatchEvent: (e: Event) => boolean } | null;
+        if (mf) {
+          mf.value = 'a=\\frac{F}{m}';
+          mf.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+      await page.waitForTimeout(200);
+      await page.click('[data-testid="learn.check_btn"]');
+      await expect(page.locator('.verdict-header')).toContainText('Correct');
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: join(EVIDENCE_DIR, 'hero.png') });
+
+      // Advance to card 4 ("Heat to warm a mass") -> promo_02_product.png
+      await page.click('[data-testid="verdict.continue_btn"]');
+      for (let i = 0; i < 3; i++) {
+        await page.click('[data-testid="learn.next_btn"]');
+      }
+      await page.evaluate(() => {
+        const mf = document.querySelector('math-field') as { value?: string; dispatchEvent: (e: Event) => boolean } | null;
+        if (mf) {
+          mf.value = 'Q=mcT_2-mcT_1';
+          mf.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+      await page.waitForTimeout(200);
+      await page.click('[data-testid="learn.check_btn"]');
+      await expect(page.locator('.verdict-header')).toContainText('Correct');
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: join(EVIDENCE_DIR, 'promo_02_product.png') });
+    } finally {
+      await context.close();
+    }
+
+    // promo_05_phone.png: 412x915, light, touch, Write Recall, answer field and toolbar visible
+    const phoneCtx = await browser.newContext({
+      viewport: { width: 412, height: 915 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const phonePage = await phoneCtx.newPage();
+    try {
+      await phonePage.goto('/');
+      await phonePage.click('[data-testid="home.import_deck_btn"]');
+      await phonePage.fill('[data-testid="import.set_name_input"]', 'Physics basics');
+      await phonePage.fill('[data-testid="import.raw_textarea"]', DEMO_TSV);
+      await phonePage.click('[data-testid="import.submit_btn"]');
+      await phonePage.reload();
+      await phonePage.locator('.home-set-card', { hasText: 'Physics basics' }).locator('[data-testid="home.set_open"]').click();
+      await phonePage.click('[data-testid="set.detail_write_btn"]');
+      await phonePage.waitForSelector('math-field');
+      await phonePage.waitForTimeout(350);
+      await phonePage.evaluate(() => {
+        const mf = document.querySelector('math-field') as { blur?: () => void } | null;
+        mf?.blur?.();
+        const vk = (window as unknown as { mathVirtualKeyboard?: { hide?: () => void } }).mathVirtualKeyboard;
+        vk?.hide?.();
+      });
+      await phonePage.waitForTimeout(250);
+      await phonePage.screenshot({ path: join(EVIDENCE_DIR, 'promo_05_phone.png') });
+    } finally {
+      await phoneCtx.close();
+    }
+
+    // 20-second 1280x720 demo clip -> test-results/evidence/demo.webm
+    const videoCtx = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      recordVideo: { dir: join(EVIDENCE_DIR, 'video_tmp'), size: { width: 1280, height: 720 } },
+    });
+    const vPage = await videoCtx.newPage();
+    const video = vPage.video();
+    try {
+      await vPage.goto('/');
+      await vPage.click('[data-testid="home.import_deck_btn"]');
+      await vPage.fill('[data-testid="import.set_name_input"]', 'Physics basics');
+      await vPage.fill('[data-testid="import.raw_textarea"]', DEMO_TSV);
+      await vPage.click('[data-testid="import.submit_btn"]');
+      await vPage.reload();
+      // 0-3s: Home -> Open Physics basics -> Write Recall
+      await vPage.waitForTimeout(800);
+      await vPage.locator('.home-set-card', { hasText: 'Physics basics' }).locator('[data-testid="home.set_open"]').click();
+      await vPage.waitForTimeout(700);
+      await vPage.click('[data-testid="set.detail_write_btn"]');
+      const vOrder = vPage.locator('[data-testid="session.order_toggle"]');
+      if ((await vOrder.innerText()).includes('Shuffled')) {
+        await vOrder.click();
+      }
+      await vPage.waitForTimeout(700);
+
+      // Card 0: Newton's second law -> a=F/m (3-8s)
+      await vPage.evaluate(() => (document.querySelector('math-field') as { focus?: () => void } | null)?.focus?.());
+      await vPage.waitForTimeout(300);
+      await vPage.keyboard.type('a=F/m', { delay: 80 });
+      await vPage.waitForTimeout(600);
+      await vPage.click('[data-testid="learn.check_btn"]');
+      await expect(vPage.locator('.verdict-header')).toContainText('Correct');
+      await vPage.waitForTimeout(1600);
+      await vPage.click('[data-testid="verdict.continue_btn"]');
+
+      // Card 1: Kinetic energy -> E_k = 0.5mv^2 (exit subscript with ArrowRight before '=') (8-13s)
+      await vPage.waitForTimeout(450);
+      await vPage.evaluate(() => (document.querySelector('math-field') as { focus?: () => void } | null)?.focus?.());
+      await vPage.waitForTimeout(250);
+      await vPage.keyboard.type('E_k', { delay: 80 });
+      await vPage.keyboard.press('ArrowRight');
+      await vPage.keyboard.type('=0.5mv^2', { delay: 80 });
+      await vPage.waitForTimeout(600);
+      await vPage.click('[data-testid="learn.check_btn"]');
+      await expect(vPage.locator('.verdict-header')).toContainText('Correct');
+      await vPage.waitForTimeout(1600);
+      await vPage.click('[data-testid="verdict.continue_btn"]');
+
+      // Card 2: Ideal gas law -> wrong answer PV=nR (13-17s)
+      await vPage.waitForTimeout(450);
+      await vPage.evaluate(() => (document.querySelector('math-field') as { focus?: () => void } | null)?.focus?.());
+      await vPage.waitForTimeout(250);
+      await vPage.keyboard.type('PV=nR', { delay: 80 });
+      await vPage.waitForTimeout(500);
+      await vPage.click('[data-testid="learn.check_btn"]');
+      await expect(vPage.locator('.verdict-header')).toContainText('Not quite');
+      await vPage.waitForTimeout(1800);
+
+      // 17-20s: Click Continue and pause on next prompt
+      await vPage.click('[data-testid="verdict.continue_btn"]');
+      await vPage.waitForTimeout(2000);
+    } finally {
+      await videoCtx.close();
+    }
+    if (video) {
+      const videoPath = await video.path();
+      copyFileSync(videoPath, join(EVIDENCE_DIR, 'demo.webm'));
+    }
   });
 });

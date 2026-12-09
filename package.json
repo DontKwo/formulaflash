@@ -2,7 +2,7 @@
   "name": "formulaflash-monorepo",
   "private": true,
   "packageManager": "pnpm@9.15.9",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Flashcards where the answer can be a real equation",
   "scripts": {
     "dev": "pnpm --filter app run dev",
