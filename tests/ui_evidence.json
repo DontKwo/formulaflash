@@ -4342,6 +4342,36 @@
       "sequence_number": 434,
       "screen_state_id": "study",
       "source_hash": "f70c32a074543f93"
+    },
+    {
+      "control_id": "home.add_starter_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::home.add_starter_btn",
+      "sequence_number": 435,
+      "screen_state_id": "home",
+      "source_hash": "faac89b52aab357b"
+    },
+    {
+      "control_id": "home.starter_close_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::home.starter_close_btn",
+      "sequence_number": 436,
+      "screen_state_id": "home",
+      "source_hash": "262e4fde2d909ce7"
+    },
+    {
+      "control_id": "home.starter_add_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::home::home.starter_add_btn",
+      "sequence_number": 437,
+      "screen_state_id": "home",
+      "source_hash": "17b52b1f0cc3a65f"
     }
   ],
   "cases": [],

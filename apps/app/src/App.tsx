@@ -777,6 +777,22 @@ export const App: React.FC = () => {
             onCreateSetSubmit={handleHomeCreateSetSubmit}
             onCancelCreateSet={(): void => setShowHomeCreateSet(false)}
             onOpenSetInMode={handleOpenSetInMode}
+            onAddStarterDeck={(deck): void => {
+              if (sets.some((s): boolean => s.id === deck.id)) return;
+              saveSet({
+                id: deck.id,
+                name: deck.title,
+                category: deck.category,
+                cards: deck.cards.map((card) => ({
+                  ...card,
+                  hint: card.hint ?? '',
+                  explanation: card.explanation ?? '',
+                })),
+                glossary: deck.glossary ? structuredClone(deck.glossary) : {},
+              });
+              setSets(loadSets());
+              showToastNotification(`Added "${deck.title}"`);
+            }}
             onOpenExportPdf={(setId: string): void => {
               handleSelectSetId(setId);
               setShowExportStudio(true);

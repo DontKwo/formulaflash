@@ -3023,5 +3023,32 @@
     "preconditions": "Screen learnstudy",
     "inputs": [],
     "expectedEffect": "Interacts with study.more_star_item on learnstudy"
+  },
+  {
+    "screen": "home",
+    "testId": "home.add_starter_btn",
+    "role": "button",
+    "label": "home.add_starter_btn",
+    "preconditions": "Screen home",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.add_starter_btn on home"
+  },
+  {
+    "screen": "home",
+    "testId": "home.starter_close_btn",
+    "role": "button",
+    "label": "home.starter_close_btn",
+    "preconditions": "Screen home",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.starter_close_btn on home"
+  },
+  {
+    "screen": "home",
+    "testId": "home.starter_add_btn",
+    "role": "button",
+    "label": "home.starter_add_btn",
+    "preconditions": "Screen home",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.starter_add_btn on home"
   }
 ]

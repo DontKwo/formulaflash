@@ -305,4 +305,19 @@ test.describe('Phase 4 UI & Interaction Guarantees', () => {
       await context.close();
     }
   });
+
+  test('@smoke add optional starter deck dialog opens, adds deck, traps Escape, restores focus', async ({ page }) => {
+    await page.goto('/');
+    const opener = page.locator('[data-testid="home.add_starter_btn"]');
+    await opener.click();
+    await expect(page.locator('[role="dialog"][aria-label="Add a starter deck"]')).toBeVisible();
+    const firstAdd = page.locator('[data-testid="home.starter_add_btn"][data-key="0"]');
+    await firstAdd.click();
+    await expect(firstAdd).toBeDisabled();
+    await expect(firstAdd).toHaveText('Added');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[role="dialog"][aria-label="Add a starter deck"]')).toHaveCount(0);
+    const focused = await page.evaluate(() => document.activeElement?.getAttribute('data-testid'));
+    expect(focused).toBe('home.add_starter_btn');
+  });
 });
