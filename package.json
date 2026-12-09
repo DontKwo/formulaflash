@@ -1,6 +1,7 @@
 {
   "name": "formulaflash-monorepo",
   "private": true,
+  "packageManager": "pnpm@9.15.9",
   "version": "0.1.0",
   "description": "Flashcards where the answer can be a real equation",
   "scripts": {
@@ -33,7 +34,7 @@
     "vitest": "^1.0.0"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19.0"
   },
   "author": "DontKwo",
   "license": "MIT",

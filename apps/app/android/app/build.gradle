@@ -7,8 +7,8 @@ android {
         applicationId "com.formulaflash.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode((System.getenv("FF_VERSION_CODE") ?: "1") as Integer)
+        versionName(System.getenv("FF_VERSION_NAME") ?: "0.0.0-dev")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
