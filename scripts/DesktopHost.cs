@@ -16,6 +16,53 @@ namespace FormulaFlashHost
     internal static class Program
     {
         private static readonly Dictionary<string, byte[]> Assets = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        private static readonly int[] DefaultPorts = new int[] { 47821, 47822, 47823 };
+
+        private static bool IsFormulaFlashAt(int port)
+        {
+            try
+            {
+                using (HttpClient probe = new HttpClient())
+                {
+                    probe.Timeout = TimeSpan.FromSeconds(2);
+                    string body = probe.GetStringAsync("http://127.0.0.1:" + port + "/api/health").GetAwaiter().GetResult(); // noqa: 26
+                    return body.Contains("FormulaFlash");
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static int PickStablePort(out bool alreadyRunning)
+        {
+            alreadyRunning = false;
+            for (int i = 0; i < DefaultPorts.Length; i++)
+            {
+                int candidate = DefaultPorts[i];
+                for (int attempt = 0; attempt < 6; attempt++)
+                {
+                    TcpListener trial = new TcpListener(IPAddress.Loopback, candidate);
+                    try
+                    {
+                        trial.Start();
+                        trial.Stop();
+                        return candidate;
+                    }
+                    catch (SocketException)
+                    {
+                        if (IsFormulaFlashAt(candidate))
+                        {
+                            alreadyRunning = true;
+                            return candidate;
+                        }
+                        Thread.Sleep(300);
+                    }
+                }
+            }
+            return 0;
+        }
 
         [STAThread]
         private static int Main(string[] args)
@@ -56,6 +103,21 @@ namespace FormulaFlashHost
             }
 
             LoadEmbeddedAssets();
+            bool fallbackPort = false;
+            if (requestedPort == 0 && !selfTest && string.IsNullOrEmpty(screenshotPath))
+            {
+                bool alreadyRunning;
+                requestedPort = PickStablePort(out alreadyRunning);
+                if (alreadyRunning)
+                {
+                    string existingUrl = "http://127.0.0.1:" + requestedPort + "/"; // noqa: 26
+                    Console.WriteLine("ALREADY_RUNNING " + existingUrl);
+                    Console.Out.Flush();
+                    if (!headless) { LaunchDesktopWindow(existingUrl); }
+                    return 0;
+                }
+                fallbackPort = requestedPort != DefaultPorts[0];
+            }
             TcpListener listener = new TcpListener(IPAddress.Loopback, requestedPort);
             listener.Start();
             int activePort = ((IPEndPoint)listener.LocalEndpoint).Port;
@@ -114,7 +176,7 @@ namespace FormulaFlashHost
                 return 0;
             }
 
-            LaunchDesktopWindow(baseUrl);
+            LaunchDesktopWindow(fallbackPort ? baseUrl + "?portFallback=1" : baseUrl);
             cts.Cancel();
             try { listener.Stop(); } catch (Exception ex) { Console.Error.WriteLine(ex.Message); }
             return 0;

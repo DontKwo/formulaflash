@@ -34,6 +34,7 @@ export interface AppShellProps {
   onOpenImport: () => void;
   onOpenAddCard: () => void;
   onOpenSettings: () => void;
+  banner?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -79,6 +80,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   onOpenImport,
   onOpenAddCard,
   onOpenSettings,
+  banner,
   children,
 }) => {
   const isMobile = useIsMobileViewport();
@@ -141,6 +143,8 @@ export const AppShell: React.FC<AppShellProps> = ({
               </button>
             </div>
           </header>
+
+          {banner}
 
           <main className="ff-content">{children}</main>
 
@@ -341,6 +345,8 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
           </div>
         </header>
+
+        {banner}
 
         <main className="ff-content">{children}</main>
       </div>

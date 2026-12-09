@@ -1,3 +1,4 @@
+import { safeSetItem } from './safe-storage.ts';
 import type { FlashcardItem } from './sample-deck.ts';
 
 export interface CardLearnRecord {
@@ -62,11 +63,7 @@ export function loadProgressMap(setId: string): Record<string, CardLearnRecord> 
 
 // Persist per-card mastery progress for a deck to localStorage.
 export function saveProgressMap(setId: string, map: Record<string, CardLearnRecord>): void {
-  try {
-    localStorage.setItem(`${PROGRESS_KEY_PREFIX}${setId}`, JSON.stringify(map));
-  } catch {
-    // Ignore storage write failures.
-  }
+  safeSetItem(`${PROGRESS_KEY_PREFIX}${setId}`, JSON.stringify(map));
 }
 
 // Return an updated progress map after recording a correct or missed recall.
@@ -132,11 +129,7 @@ export function toggleStarredId(setId: string, cardId: string): string[] {
   const next = current.includes(cardId)
     ? current.filter((id): boolean => id !== cardId)
     : [...current, cardId];
-  try {
-    localStorage.setItem(`${STARRED_KEY_PREFIX}${setId}`, JSON.stringify(next));
-  } catch {
-    // Ignore storage write failures.
-  }
+  safeSetItem(`${STARRED_KEY_PREFIX}${setId}`, JSON.stringify(next));
   return next;
 }
 
@@ -168,11 +161,7 @@ export function recordStudyActivityDay(now: Date = new Date()): StudyActivity {
     dates,
     totalReviewed: current.totalReviewed + 1,
   };
-  try {
-    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(updated));
-  } catch {
-    // Ignore storage write failures.
-  }
+  safeSetItem(ACTIVITY_KEY, JSON.stringify(updated));
   return updated;
 }
 

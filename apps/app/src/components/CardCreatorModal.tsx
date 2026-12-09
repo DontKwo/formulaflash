@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import katex from 'katex';
 import { MathDisplay } from './MathDisplay.tsx';
 import type { FlashcardCheckerKind, FlashcardItem } from '../data/sample-deck.ts';
+import { safeSetItem } from '../data/safe-storage.ts';
 import type { TermDefinition } from '@formulaflash/core';
 import { CloseIcon } from './Icons.tsx';
 import {
@@ -152,7 +153,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
 
   useEffect(() => {
     if (!initialCard && (title || prompt || latexAnswer)) {
-      localStorage.setItem(
+      safeSetItem(
         DRAFT_KEY,
         JSON.stringify({
           title,

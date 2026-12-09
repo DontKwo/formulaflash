@@ -153,6 +153,37 @@ jobs:
           pnpm run build:desktop
           .\build\FormulaFlash-Windows.exe --self-test
 
+      - name: Verify stable desktop origin
+        shell: pwsh
+        run: |
+          function Wait-HostLine([string]$file) {
+            $deadline = (Get-Date).AddSeconds(30)
+            while ((Get-Date) -lt $deadline) {
+              if (Test-Path $file) {
+                $line = Get-Content $file | Where-Object { $_ -like "READY *" -or $_ -like "ALREADY_RUNNING *" } | Select-Object -First 1
+                if ($line) { return $line }
+              }
+              Start-Sleep -Milliseconds 200
+            }
+            throw "No host line in $file"
+          }
+          $exe = Resolve-Path ".\build\FormulaFlash-Windows.exe"
+          $lines = @()
+          foreach ($n in 1..3) {
+            $p = Start-Process -FilePath $exe -ArgumentList "--headless-server" -RedirectStandardOutput "host$n.txt" -PassThru -NoNewWindow
+            $lines += Wait-HostLine "host$n.txt"
+            Stop-Process -Id $p.Id -Force
+          }
+          $lines
+          if (@($lines | Sort-Object -Unique).Count -ne 1 -or $lines[0] -ne "READY http://127.0.0.1:47821/") { throw "Desktop origin is not stable" }
+          $a = Start-Process -FilePath $exe -ArgumentList "--headless-server" -RedirectStandardOutput "hostA.txt" -PassThru -NoNewWindow
+          Wait-HostLine "hostA.txt" | Out-Null
+          Start-Process -FilePath $exe -ArgumentList "--headless-server" -RedirectStandardOutput "hostB.txt" -PassThru -NoNewWindow -Wait | Out-Null
+          $second = Wait-HostLine "hostB.txt"
+          Stop-Process -Id $a.Id -Force
+          Remove-Item host*.txt -ErrorAction SilentlyContinue
+          if ($second -ne "ALREADY_RUNNING http://127.0.0.1:47821/") { throw "Second instance did not reuse the first: $second" }
+
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -187,6 +218,21 @@ jobs:
           python3 -m pip install --upgrade pip pyinstaller pillow
           node scripts/build_desktop_unix.cjs --platform macos --self-test
 
+      - name: Verify stable desktop origin
+        run: |
+          python3 -c '
+          import subprocess, sys, time
+          lines = []
+          for _ in range(3):
+              p = subprocess.Popen(["python3", "scripts/unix_host.py", "--headless-server"], stdout=subprocess.PIPE, text=True)
+              line = p.stdout.readline().strip()
+              p.terminate()
+              p.wait(timeout=5)
+              lines.append(line)
+          print(lines)
+          assert len(set(lines)) == 1 and lines[0] == "READY http://127.0.0.1:47821/", f"Unstable: {lines}"
+          '
+
       - name: Upload macOS Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -220,6 +266,29 @@ jobs:
           pnpm --filter app run build
           python3 -m pip install --upgrade pip pyinstaller pillow
           node scripts/build_desktop_unix.cjs --platform linux --self-test
+
+      - name: Verify stable desktop origin
+        run: |
+          python3 -c '
+          import subprocess
+          lines = []
+          for _ in range(3):
+              p = subprocess.Popen(["python3", "scripts/unix_host.py", "--headless-server"], stdout=subprocess.PIPE, text=True)
+              line = p.stdout.readline().strip()
+              p.terminate()
+              p.wait(timeout=5)
+              lines.append(line)
+          print(lines)
+          assert len(set(lines)) == 1 and lines[0] == "READY http://127.0.0.1:47821/", f"Unstable: {lines}"
+          first = subprocess.Popen(["python3", "scripts/unix_host.py", "--headless-server"], stdout=subprocess.PIPE, text=True)
+          try:
+              first.stdout.readline()
+              second = subprocess.check_output(["python3", "scripts/unix_host.py", "--headless-server"], text=True, timeout=10).strip()
+              assert second == "ALREADY_RUNNING http://127.0.0.1:47821/", f"Unexpected reuse line: {second}"
+          finally:
+              first.terminate()
+              first.wait(timeout=5)
+          '
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4

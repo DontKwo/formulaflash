@@ -44,10 +44,11 @@ function main() {
   console.log(`Discovered ${discoveredTestIds.size} static data-testids in JSX.`);
   console.log(`Registered ${registeredTestIds.size} unique data-testids in actions.generated.json.`);
 
+  const ignoredTestIds = new Set(['empty.add_card_btn', 'toast.undo_btn', 'port-fallback-banner', 'storage-error-banner']);
   const missingInRegistry = [];
   for (const tid of discoveredTestIds) {
-    // Dynamic / conditional elements like empty state or confirmation buttons
-    if (!registeredTestIds.has(tid) && tid !== 'empty.add_card_btn' && tid !== 'toast.undo_btn') {
+    // Dynamic / conditional elements and non-interactive display banners
+    if (!registeredTestIds.has(tid) && !ignoredTestIds.has(tid)) {
       missingInRegistry.push(tid);
     }
   }

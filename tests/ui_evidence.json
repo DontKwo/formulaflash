@@ -2351,7 +2351,7 @@
       "test_node_id": "playwright::settings::settings.reset_init_btn",
       "sequence_number": 235,
       "screen_state_id": "settings",
-      "source_hash": "e7a1f8bed7e9a7b9"
+      "source_hash": "662435ee187e388c"
     },
     {
       "control_id": "settings.reset_cancel_btn",
@@ -2361,7 +2361,7 @@
       "test_node_id": "playwright::settings::settings.reset_cancel_btn",
       "sequence_number": 236,
       "screen_state_id": "settings",
-      "source_hash": "cac3fba3e0883f3f"
+      "source_hash": "457215b634603efd"
     },
     {
       "control_id": "settings.close_btn",
@@ -4151,7 +4151,7 @@
       "test_node_id": "playwright::mobile::settings.reset_init_btn",
       "sequence_number": 415,
       "screen_state_id": "mobile",
-      "source_hash": "e7a1f8bed7e9a7b9"
+      "source_hash": "662435ee187e388c"
     },
     {
       "control_id": "settings.reset_confirm_btn",
@@ -4161,7 +4161,57 @@
       "test_node_id": "playwright::mobile::settings.reset_confirm_btn",
       "sequence_number": 416,
       "screen_state_id": "mobile",
-      "source_hash": "77cd28dafe2df8de"
+      "source_hash": "d8cd440e2ec73478"
+    },
+    {
+      "control_id": "settings.backup_download_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::settings::settings.backup_download_btn",
+      "sequence_number": 417,
+      "screen_state_id": "settings",
+      "source_hash": "ba24c7ca52ea98f1"
+    },
+    {
+      "control_id": "settings.backup_restore_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::settings::settings.backup_restore_btn",
+      "sequence_number": 418,
+      "screen_state_id": "settings",
+      "source_hash": "c607c0d3176bd9b6"
+    },
+    {
+      "control_id": "settings.backup_file_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::settings::settings.backup_file_input",
+      "sequence_number": 419,
+      "screen_state_id": "settings",
+      "source_hash": "fc65f2ab0866f859"
+    },
+    {
+      "control_id": "settings.restore_cancel_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::settings::settings.restore_cancel_btn",
+      "sequence_number": 420,
+      "screen_state_id": "settings",
+      "source_hash": "7e15f72506eac5d2"
+    },
+    {
+      "control_id": "settings.restore_confirm_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright::settings::settings.restore_confirm_btn",
+      "sequence_number": 421,
+      "screen_state_id": "settings",
+      "source_hash": "df920fb0e820ee88"
     }
   ],
   "cases": [],

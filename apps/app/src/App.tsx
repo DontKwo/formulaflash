@@ -46,6 +46,8 @@ import {
   type CardLearnRecord,
   type StudyActivity,
 } from './data/progress-storage.ts';
+import { buildBackup, downloadTextFile, STORAGE_KEY_CORRUPT_BACKUP, STORAGE_KEY_PRE_RESTORE, undoRestore } from './data/backup.ts';
+import { safeSetItem, STORAGE_ERROR_EVENT, type StorageFailure } from './data/safe-storage.ts';
 import { buildStudyOrder, createShuffleSeed } from './data/deck-order.ts';
 import type { FlashcardItem } from './data/sample-deck.ts';
 
@@ -118,6 +120,11 @@ export const App: React.FC = () => {
   const [showGlossaryModal, setShowGlossaryModal] = useState(false);
   const [showExportStudio, setShowExportStudio] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [storageError, setStorageError] = useState<StorageFailure | null>(null);
+  const portFallback = useMemo(
+    (): boolean => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('portFallback') === '1',
+    []
+  );
   const [importInitialText, setImportInitialText] = useState('');
 
   useEffect((): (() => void) | void => {
@@ -252,12 +259,44 @@ export const App: React.FC = () => {
     [studyActivity.dates]
   );
 
-  const showToastNotification = useCallback((message: string, onUndo?: () => void): void => {
+  const showToastNotification = useCallback((message: string, onUndo?: () => void, durationMs: number = 4500): void => {
     setToast({ message, onUndo });
     setTimeout((): void => {
-      setToast((prev): ToastState | null => (prev?.message === message ? null : prev));
-    }, 4500);
+      setToast((prev): ToastState | null => {
+        if (prev?.message === message) {
+          if (message === 'Backup restored.') {
+            localStorage.removeItem(STORAGE_KEY_PRE_RESTORE);
+          }
+          return null;
+        }
+        return prev;
+      });
+    }, durationMs);
   }, []);
+
+  useEffect((): (() => void) | void => {
+    if (typeof window === 'undefined') return;
+    const handleStorageErr = (event: Event): void => {
+      const detail = (event as CustomEvent<StorageFailure>).detail;
+      if (detail) setStorageError(detail);
+    };
+    window.addEventListener(STORAGE_ERROR_EVENT, handleStorageErr);
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('formulaflash_just_restored') === '1') {
+      sessionStorage.removeItem('formulaflash_just_restored');
+      if (localStorage.getItem(STORAGE_KEY_PRE_RESTORE)) {
+        showToastNotification(
+          'Backup restored.',
+          (): void => {
+            if (undoRestore()) {
+              window.location.reload();
+            }
+          },
+          15000
+        );
+      }
+    }
+    return (): void => window.removeEventListener(STORAGE_ERROR_EVENT, handleStorageErr);
+  }, [showToastNotification]);
 
   const resetCardSessionUi = useCallback((): void => {
     setUserAnswer('');
@@ -284,7 +323,7 @@ export const App: React.FC = () => {
   const handleSelectSetId = useCallback(
     (id: string): void => {
       setActiveSetId(id);
-      localStorage.setItem('formulaflash_active_set', id);
+      safeSetItem('formulaflash_active_set', id);
       setCategoryFilter('all');
       setStarredOnly(false);
       setCurrentIndex(0);
@@ -416,6 +455,12 @@ export const App: React.FC = () => {
     });
   }, [currentCard, activeLearnStage]);
 
+  const requestPersistentStorage = (): void => {
+    if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
+      void navigator.storage.persist();
+    }
+  };
+
   const handleCreateSet = (name: string, category: string): void => {
     const newSet: FlashcardSet = {
       id:
@@ -431,6 +476,7 @@ export const App: React.FC = () => {
     setSets(loadSets());
     handleSelectSetId(newSet.id);
     setMode('set');
+    requestPersistentStorage();
     showToastNotification(`Created study set "${name}"`);
   };
 
@@ -571,6 +617,68 @@ export const App: React.FC = () => {
           setShowCardCreator(true);
         }}
         onOpenSettings={(): void => setShowSettings(true)}
+        banner={
+          <>
+            {portFallback && (
+              <div className="ff-status-banner" data-testid="port-fallback-banner" role="status">
+                <span>
+                  FormulaFlash is using a backup address because port 47821 is busy. Sets saved in earlier sessions are not shown. Close the other program or restart your computer, then reopen FormulaFlash.
+                </span>
+              </div>
+            )}
+            {storageError && (
+              <div className="ff-status-banner error" data-testid="storage-error-banner" role="alert">
+                <span>
+                  {storageError === 'quota'
+                    ? "Could not save: this device's storage for FormulaFlash is full. Download a backup, then delete sets you no longer need."
+                    : storageError === 'unavailable'
+                      ? 'Could not save: the browser is blocking storage (private window or disabled site data). Changes will be lost when you close this tab.'
+                      : 'Saved sets could not be read and were reset. A copy of the unreadable data was kept.'}
+                </span>
+                <div className="ff-banner-actions">
+                  {storageError === 'corrupt' ? (
+                    <button
+                      type="button"
+                      data-testid="storage_error.download_copy_btn"
+                      className="btn-secondary"
+                      onClick={(): void => {
+                        const raw = localStorage.getItem(STORAGE_KEY_CORRUPT_BACKUP) ?? '';
+                        void downloadTextFile(raw, 'formulaflash-recovery.txt', 'text/plain');
+                      }}
+                    >
+                      Download copy
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid="storage_error.download_backup_btn"
+                      className="btn-secondary"
+                      onClick={(): void => {
+                        const backup = buildBackup(new Date());
+                        void downloadTextFile(
+                          JSON.stringify(backup, null, 2),
+                          `formulaflash-backup-${backup.exportedAt.slice(0, 10)}.json`,
+                          'application/json'
+                        );
+                      }}
+                    >
+                      Download backup
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="storage_error.close_btn"
+                    className="btn-secondary"
+                    aria-label="Dismiss storage notice"
+                    onClick={(): void => setStorageError(null)}
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        }
       >
         {mode === 'home' ? (
           <HomeLibraryView
@@ -828,12 +936,14 @@ export const App: React.FC = () => {
             setSets(loadSets());
             handleSelectSetId(created.id);
             setMode('set');
+            requestPersistentStorage();
             showToastNotification(`Created "${created.name}" with ${cards.length} cards`);
           }}
           onAddCardsToSet={(targetSetId, cards): void => {
             addCardsToSet(targetSetId, cards);
             setSets(loadSets());
             handleSelectSetId(targetSetId);
+            requestPersistentStorage();
             showToastNotification(`Added ${cards.length} cards to study set`);
           }}
           onClose={(): void => {

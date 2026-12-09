@@ -2852,5 +2852,77 @@
     "preconditions": "Screen virtualmathtoolbar",
     "inputs": [],
     "expectedEffect": "Interacts with math.toolbar_btn on virtualmathtoolbar"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.backup_download_btn",
+    "role": "button",
+    "label": "settings.backup_download_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.backup_download_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.backup_restore_btn",
+    "role": "button",
+    "label": "settings.backup_restore_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.backup_restore_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.backup_file_input",
+    "role": "textbox",
+    "label": "settings.backup_file_input",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.backup_file_input on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.restore_cancel_btn",
+    "role": "button",
+    "label": "settings.restore_cancel_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.restore_cancel_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.restore_confirm_btn",
+    "role": "button",
+    "label": "settings.restore_confirm_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.restore_confirm_btn on settings"
+  },
+  {
+    "screen": "app",
+    "testId": "storage_error.download_copy_btn",
+    "role": "button",
+    "label": "storage_error.download_copy_btn",
+    "preconditions": "Screen app",
+    "inputs": [],
+    "expectedEffect": "Interacts with storage_error.download_copy_btn on app"
+  },
+  {
+    "screen": "app",
+    "testId": "storage_error.download_backup_btn",
+    "role": "button",
+    "label": "storage_error.download_backup_btn",
+    "preconditions": "Screen app",
+    "inputs": [],
+    "expectedEffect": "Interacts with storage_error.download_backup_btn on app"
+  },
+  {
+    "screen": "app",
+    "testId": "storage_error.close_btn",
+    "role": "button",
+    "label": "storage_error.close_btn",
+    "preconditions": "Screen app",
+    "inputs": [],
+    "expectedEffect": "Interacts with storage_error.close_btn on app"
   }
 ]

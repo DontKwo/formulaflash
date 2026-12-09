@@ -10,6 +10,7 @@ import json
 import mimetypes
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,33 @@ import webbrowser
 
 
 APP_TITLE: str = "FormulaFlash"
+DEFAULT_PORTS: tuple[int, ...] = (47821, 47822, 47823)
+
+
+def is_formulaflash_at(port: int) -> bool:
+    """Report whether a FormulaFlash host already answers on this loopback port."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=2) as resp:  # noqa: 26
+            return json.loads(resp.read().decode("utf-8")).get("app") == APP_TITLE
+    except (OSError, ValueError):
+        return False
+
+
+def pick_stable_port() -> tuple[int, bool]:
+    """Return (port, already_running); port 0 means other programs hold every default port."""
+    for candidate in DEFAULT_PORTS:
+        probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(("127.0.0.1", candidate))
+        except OSError:
+            if is_formulaflash_at(candidate):
+                return candidate, True
+            continue
+        finally:
+            probe.close()
+        return candidate, False
+    return 0, False
 
 
 def resolve_dist_dir() -> Path:
@@ -125,7 +153,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse FormulaFlash Unix desktop CLI flags."""
     parser = argparse.ArgumentParser(description="FormulaFlash Unix desktop host")
     parser.add_argument("--self-test", action="store_true", help="Run loopback verification and exit")
-    parser.add_argument("--headless-server", type=int, default=None, help="Serve over HTTP without opening browser")
+    parser.add_argument("--headless-server", type=int, nargs="?", const=0, default=None, help="Serve over HTTP without opening browser")
     parser.add_argument("--screenshot", default=None, help="Capture a screenshot PNG path and exit")
     return parser.parse_args(argv)
 
@@ -134,7 +162,16 @@ def main(argv: list[str] | None = None) -> int:
     """Start local FormulaFlash loopback HTTP server and optional GUI shell."""
     args = parse_args(argv)
     dist_dir = resolve_dist_dir()
-    port = int(args.headless_server) if args.headless_server is not None else 0
+    explicit_port = int(args.headless_server) if args.headless_server else 0
+    fixed_mode = args.self_test or bool(args.screenshot) or explicit_port != 0
+    port, already_running = (explicit_port, False) if fixed_mode else pick_stable_port()
+    if already_running:
+        existing_url = f"http://127.0.0.1:{port}/"  # noqa: 26
+        print(f"ALREADY_RUNNING {existing_url}", flush=True)
+        if args.headless_server is None:
+            webbrowser.open(existing_url)
+        return 0
+    fallback_port = not fixed_mode and port != DEFAULT_PORTS[0]
     handler_cls = partial(AppHandler, dist_dir)
     server = ThreadingHTTPServer(("127.0.0.1", port), handler_cls)
     actual_port = server.server_address[1]
@@ -153,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"READY {base_url}", flush=True)
             thread.join()
             return 0
-        webbrowser.open(base_url)
+        webbrowser.open(f"{base_url}?portFallback=1" if fallback_port else base_url)
         print(f"FormulaFlash running at {base_url} (Ctrl+C to quit)", flush=True)
         thread.join()
     except KeyboardInterrupt:
