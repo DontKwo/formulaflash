@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@cortex-js/compute-engine": "^0.175.0",
-    "zod": "^3.22.0"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "typescript": "^5.0.0",
