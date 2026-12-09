@@ -5,6 +5,7 @@ import type { StarterDeck } from './types.js';
 export * from './types.js';
 export * from './cfd/index.js';
 export * from './cfd-basics/index.js';
+export * from './optional/index.js';
 
 export const CFD_STARTER_DECK: StarterDeck = {
   id: 'cfd-complete-reference',

@@ -3,7 +3,7 @@ FormulaFlash is an offline-first STEM flashcard and active-recall study app buil
 Key Features:
 - Algebraic Equivalence Grading: Accepts rearranged and algebraically equivalent formulas (such as P = nRT / V for PV = nRT) while distinguishing accented symbols like \hat{\rho} vs \rho.
 - Text & Numeric Checkers: Supports both symbolic LaTeX equations and chemistry/science terminology or unit-aware numeric answers.
-- Built-in Starter Decks: Includes two built-in decks (463 cards) on fluid dynamics and propulsion, plus TSV/CSV import for any course.
+- Built-in & Opt-In Starter Decks: Ships with two fluid dynamics decks (463 cards) plus 8 opt-in STEM starter decks (127 cards across Calculus, Physics, Linear Algebra, Differential Equations, Thermodynamics, Chemistry, Algebra, Trigonometry) and TSV/CSV import for any course.
 - Quizlet & Anki Importer: Import TSV, CSV, Anki text exports, and .flashset bundles directly on your device with live KaTeX formula previews.
 - Adaptive Learn Mode: Steps from recognition multiple choice into typed recall with a built-in virtual math toolbar.
 - Offline PDF Cheat Sheets: Export custom multi-column printable study sheets with per-deck symbol glossaries, with zero cloud accounts or tracking.

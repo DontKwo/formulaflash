@@ -695,6 +695,26 @@
   font-weight: 600;
 }
 
+.starter-library-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sz-8);
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--sz-4) 0;
+}
+
+.starter-library-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sz-12);
+  padding: var(--sz-10) var(--sz-12);
+  border-radius: var(--sz-10);
+  border: var(--sz-1) solid var(--border);
+  background: var(--bg-subtle);
+}
+
 .ff-status-banner {
   display: flex;
   flex-wrap: wrap;
