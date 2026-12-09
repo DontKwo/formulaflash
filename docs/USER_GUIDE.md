@@ -64,12 +64,12 @@ A fast flip-and-sort review mode.
 - Click the card or press **Space** to flip between prompt and equation.
 - Toggle **Track progress** on to sort cards into **Still learning** (press **1**) and **Know** (press **2**) piles, or toggle **Starred** to focus on flagged terms (**S** to star/unstar, **Left/Right** arrows to navigate).
 
-### Learn Mode (Spaced Repetition)
-The adaptive learn mode tracks your progress and tests you interactively.
+### Learn Mode (Four Mastery Levels)
+The adaptive learn mode tracks four mastery levels per card and tests you interactively.
 - You must actively type in the answer.
 - For math answers, use the math keyboard or LaTeX.
-- The computer algebra system checks your answer for true mathematical equivalence.
-- Cards you get wrong will be shown more frequently until you master them.
+- The computer algebra system checks your answer for true mathematical equivalence, and asks you to grade yourself when equivalence cannot be decided automatically.
+- Missed cards drop down in mastery level so they stay in rotation until mastered.
 
 ## 5. Export & Import
 

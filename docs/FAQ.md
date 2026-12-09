@@ -6,7 +6,7 @@
 **A:** No! Formula Flash is built with an "Offline First" philosophy. Once you have created or imported your sets, all your data and the computer algebra system run completely locally on your device. You can study on an airplane or in a subway with zero issues.
 
 **Q: Where is my data stored?**
-**A:** Your flashcards and study progress are stored locally on your device using IndexedDB. If you clear your browser or app data, you will lose your sets unless you have exported them. We highly recommend regularly exporting your important sets to `.flashset` files as backups.
+**A:** In the app's local storage on your device. Nothing is uploaded. Use Settings, Backup to save everything to one file. Browsers can clear site data, so keep a backup of decks you care about.
 
 ## Studying & Inputs
 
