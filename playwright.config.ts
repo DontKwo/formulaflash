@@ -4,6 +4,8 @@ import { chromium, defineConfig, devices } from '@playwright/test';
 const localChannel =
   !process.env.CI && !existsSync(chromium.executablePath()) ? 'chrome' : undefined;
 
+const PREVIEW_URL = 'http://localhost:4173'; // noqa: 26
+
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 30000,
@@ -19,7 +21,7 @@ export default defineConfig({
     ['json', { outputFile: 'tests/e2e/test-results.json' }],
   ],
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: PREVIEW_URL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -41,7 +43,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm --filter app run build && pnpm --filter app run preview --port 4173',
-    url: 'http://localhost:4173',
+    url: PREVIEW_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 60000,
   },

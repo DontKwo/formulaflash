@@ -49,11 +49,11 @@ Browse release notes on [All Releases](https://github.com/DontKwo/formulaflash/r
 
 ## Key Features
 
-- **Equivalence-Aware Formula Grading**: Accepts algebraically equivalent forms (`y + x`, `P = nRT / V`) while catching distinct symbols like `\hat{\rho}` vs `\rho`.
-- **Visual Math Editor**: Type fractions, exponents, subscripts, Greek letters, and roots with a built-in keyboard.
-- **Adaptive Learn Mode**: Steps from recognition prompts into typed recall with retype-after-miss practice and spaced repetition.
-- **Offline Storage & PDF Cheat Sheets**: Stores decks locally in your device database and exports printable formula sheets and `.flashset` backups.
-- **Open Source**: Transparent source code released under the [MIT License](LICENSE).
+- Equivalence-Aware Formula Grading: Accepts algebraically equivalent forms (`y + x`, `P = nRT / V`) while catching distinct symbols like `\hat{\rho}` vs `\rho`.
+- Visual Math Editor: Type fractions, exponents, subscripts, Greek letters, and roots with a built-in keyboard.
+- Adaptive Learn Mode: Steps from recognition prompts into typed recall with retype-after-miss practice and spaced repetition.
+- Offline Storage & PDF Cheat Sheets: Stores decks locally in your device database and exports printable formula sheets and `.flashset` backups.
+- Open Source: Transparent source code released under the [MIT License](LICENSE).
 
 ---
 

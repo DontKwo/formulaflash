@@ -76,9 +76,8 @@ export function recordCardOutcome(
   correct: boolean
 ): Record<string, CardLearnRecord> {
   const cur = prev[cardId] || { level: 0 as const, streak: 0, seen: 0, right: 0, wrong: 0 };
-  const nextLevel = correct
-    ? (Math.min(3, cur.level + 1) as 0 | 1 | 2 | 3)
-    : (Math.max(0, cur.level - 1) as 0 | 1 | 2 | 3);
+  const delta = correct ? 1 : -1;
+  const nextLevel = Math.max(0, Math.min(3, cur.level + delta)) as 0 | 1 | 2 | 3;
 
   return {
     ...prev,

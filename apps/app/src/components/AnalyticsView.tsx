@@ -1,4 +1,5 @@
 import React from 'react';
+import { calcPercent } from '../data/percent.ts';
 import type { DayActivityItem, MasteryBucket, MasteryStats } from '../data/progress-storage.ts';
 import { FlashcardsIcon, FlameIcon, LearnIcon, MasteryRingIcon } from './Icons.tsx';
 
@@ -10,10 +11,6 @@ export interface AnalyticsProps {
   totalReviewed?: number;
   onStartLearn?: () => void;
   onStartFlashcards?: () => void;
-}
-
-function calcPercent(part: number, total: number): number {
-  return total > 0 ? Math.round((part / total) * 100) : 0;
 }
 
 // Render Knowt-style proportional Study Progress pills and Quizlet streak summary.
@@ -51,7 +48,7 @@ export const AnalyticsView: React.FC<AnalyticsProps> = ({
 
         <div className="analytics-stat-card">
           <div className="analytics-stat-label">Study Streak</div>
-          <div className="analytics-stat-value" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="analytics-stat-value" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)' }}>
             <FlameIcon size={24} />
             <span>
               {streakDays} {streakDays === 1 ? 'day' : 'days'}
@@ -66,9 +63,9 @@ export const AnalyticsView: React.FC<AnalyticsProps> = ({
       </div>
 
       <section className="knowt-progress-card" aria-label="Study progress breakdown">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--sz-12)' }}>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h2 style={{ fontSize: 'var(--sz-20)', fontWeight: 800, color: 'var(--text-primary)' }}>
               Study progress
             </h2>
             <p className="overview-meta">
@@ -76,11 +73,11 @@ export const AnalyticsView: React.FC<AnalyticsProps> = ({
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 'var(--sz-8)', flexWrap: 'wrap' }}>
             {onStartFlashcards && (
               <button
                 type="button"
-                data-testid="analytics-start-flashcards-btn"
+                data-testid="analytics.start_flashcards_btn"
                 className="btn-secondary"
                 onClick={onStartFlashcards}
               >
@@ -91,7 +88,7 @@ export const AnalyticsView: React.FC<AnalyticsProps> = ({
             {onStartLearn && (
               <button
                 type="button"
-                data-testid="analytics-start-learn-btn"
+                data-testid="analytics.start_learn_btn"
                 className="btn-primary"
                 onClick={onStartLearn}
               >

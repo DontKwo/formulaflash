@@ -5,6 +5,13 @@ import type {
   Margins,
   ColorTheme,
 } from './types.js';
+import {
+  DEFAULT_ACCENT,
+  PALETTE_BLACK_AND_WHITE,
+  PALETTE_COLOR,
+  PALETTE_GRAYSCALE,
+  PALETTE_HIGH_CONTRAST,
+} from './theme.js';
 
 // Standard paper dimensions in points (72 pt/inch)
 export const PAGE_SIZES_PT: Record<Exclude<PageSizeName, 'custom'>, { width: number; height: number }> = {
@@ -199,41 +206,13 @@ export interface ColorPalette {
 export function getColorPalette(theme: ColorTheme, categoryColor?: string): ColorPalette {
   switch (theme) {
     case 'black-and-white':
-      return {
-        textPrimary: '#000000',
-        textSecondary: '#222222',
-        textMuted: '#444444',
-        bgCard: '#ffffff',
-        borderCard: '#000000',
-        accent: '#000000',
-      };
+      return { ...PALETTE_BLACK_AND_WHITE };
     case 'grayscale':
-      return {
-        textPrimary: '#111111',
-        textSecondary: '#444444',
-        textMuted: '#777777',
-        bgCard: '#f5f5f5',
-        borderCard: '#cccccc',
-        accent: '#555555',
-      };
+      return { ...PALETTE_GRAYSCALE };
     case 'high-contrast':
-      return {
-        textPrimary: '#000000',
-        textSecondary: '#000000',
-        textMuted: '#222222',
-        bgCard: '#ffffff',
-        borderCard: '#000000',
-        accent: '#0000ee',
-      };
+      return { ...PALETTE_HIGH_CONTRAST };
     case 'color':
     default:
-      return {
-        textPrimary: '#0f172a',
-        textSecondary: '#475569',
-        textMuted: '#64748b',
-        bgCard: '#f8fafc',
-        borderCard: '#cbd5e1',
-        accent: categoryColor || '#3b82f6',
-      };
+      return { ...PALETTE_COLOR, accent: categoryColor || DEFAULT_ACCENT };
   }
 }

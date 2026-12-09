@@ -42,10 +42,7 @@ export function validateCfdDefaultDeck(): ValidationReport {
       categoryMap.set(card.category, count + 1);
     }
 
-    const normalizedPrompt = card.prompt
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '')
-      .trim();
+    const normalizedPrompt = card.prompt.toLowerCase().replace(/[^a-z0-9]/g, '').trim();
 
     if (normalizedFronts.has(normalizedPrompt)) {
       errors.push(

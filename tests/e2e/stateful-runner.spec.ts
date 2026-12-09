@@ -28,7 +28,7 @@ function loadSavedSeeds(): RegressionSeed[] {
   return [];
 }
 
-function recordFailingSeed(seed: number, sequenceLength: number, failingAction: string, errorMsg: string) {
+function recordFailingSeed(seed: number, sequenceLength: number, failingAction: string, errorMsg: string): void {
   const current = loadSavedSeeds();
   current.push({ seed, sequenceLength, failingAction, error: errorMsg });
   writeFileSync(SEEDS_FILE, JSON.stringify(current, null, 2));
@@ -43,6 +43,7 @@ test.describe('Stateful Sequence Layer (Model-Based Random Testing)', () => {
         const prng = new SeededPRNG(record.seed);
         const seq = generateRandomSequence(record.sequenceLength, prng);
         await runSequenceAgainstApp(page, seq);
+        await expect(page.locator('#root')).not.toBeEmpty();
       });
     }
   }
@@ -67,14 +68,17 @@ test.describe('Stateful Sequence Layer (Model-Based Random Testing)', () => {
         throw err;
       }
     }
+    await expect(page.locator('#root')).not.toBeEmpty();
   });
 });
 
-async function runSequenceAgainstApp(page: import('@playwright/test').Page, sequence: ActionName[]) {
+async function runSequenceAgainstApp(page: import('@playwright/test').Page, sequence: ActionName[]): Promise<void> {
   let model = createInitialModel();
 
   await page.goto('/');
-  await page.waitForSelector('[data-testid="mode-tab-learn"]');
+  await page.waitForSelector('[data-testid="home.set_open"][data-key="0"]');
+  await page.click('[data-testid="home.set_open"][data-key="0"]');
+  await page.waitForSelector('[data-testid="sidebar.mode_tab"][data-key="learn"], [data-testid="mode.tab"][data-key="learn"]');
 
   for (let i = 0; i < sequence.length; i++) {
     const action = sequence[i];
@@ -82,13 +86,13 @@ async function runSequenceAgainstApp(page: import('@playwright/test').Page, sequ
     // If modal is open and the action is not a close action, close the modal first
     if (model.modalOpen !== 'none' && !action.startsWith('CLOSE_')) {
       if (model.modalOpen === 'settings') {
-        const closeBtn = page.locator('[data-testid="settings-close-btn"]');
+        const closeBtn = page.locator('[data-testid="settings.close_btn"]');
         if (await closeBtn.isVisible()) await closeBtn.click();
       } else if (model.modalOpen === 'decks') {
-        const closeBtn = page.locator('[data-testid="set-selector-close-btn"]');
+        const closeBtn = page.locator('[data-testid="set.selector_close_btn"]');
         if (await closeBtn.isVisible()) await closeBtn.click();
       } else if (model.modalOpen === 'creator') {
-        const closeBtn = page.locator('[data-testid="creator-close-btn"]');
+        const closeBtn = page.locator('[data-testid="creator.close_btn"]');
         if (await closeBtn.isVisible()) await closeBtn.click();
       }
       model.modalOpen = 'none';
@@ -97,62 +101,62 @@ async function runSequenceAgainstApp(page: import('@playwright/test').Page, sequ
 
     switch (action) {
       case 'SWITCH_MODE_LEARN': {
-        const tab = page.locator('[data-testid="mode-tab-learn"]');
+        const tab = page.locator('[data-testid="sidebar.mode_tab"][data-key="learn"]:visible, [data-testid="mode.tab"][data-key="learn"]:visible').first();
         if (await tab.isVisible()) await tab.click();
         break;
       }
       case 'SWITCH_MODE_STUDY': {
-        const tab = page.locator('[data-testid="mode-tab-study"]');
+        const tab = page.locator('[data-testid="sidebar.mode_tab"][data-key="study"]:visible, [data-testid="mode.tab"][data-key="study"]:visible').first();
         if (await tab.isVisible()) await tab.click();
         break;
       }
       case 'SWITCH_MODE_ANALYTICS': {
-        const tab = page.locator('[data-testid="mode-tab-analytics"]');
+        const tab = page.locator('[data-testid="sidebar.mode_tab"][data-key="analytics"]:visible, [data-testid="mode.tab"][data-key="analytics"]:visible').first();
         if (await tab.isVisible()) await tab.click();
         break;
       }
       case 'STUDY_FLIP': {
-        const flipBtn = page.locator('[data-testid="study-flip-btn"]');
+        const flipBtn = page.locator('[data-testid="study.flip_btn"]');
         if (await flipBtn.isVisible()) await flipBtn.click();
         break;
       }
       case 'STUDY_NEXT': {
-        const nextBtn = page.locator('[data-testid="study-next-btn"]');
+        const nextBtn = page.locator('[data-testid="study.next_btn"]');
         if (await nextBtn.isVisible()) await nextBtn.click();
         break;
       }
       case 'STUDY_PREV': {
-        const prevBtn = page.locator('[data-testid="study-prev-btn"]');
+        const prevBtn = page.locator('[data-testid="study.prev_btn"]');
         if (await prevBtn.isVisible()) await prevBtn.click();
         break;
       }
       case 'OPEN_SETTINGS': {
-        const btn = page.locator('[data-testid="nav-settings-btn"]');
+        const btn = page.locator('[data-testid="sidebar.settings_btn"]:visible, [data-testid="nav.settings_btn"]:visible').first();
         if (await btn.isVisible()) await btn.click();
         break;
       }
       case 'CLOSE_SETTINGS': {
-        const btn = page.locator('[data-testid="settings-close-btn"]');
+        const btn = page.locator('[data-testid="settings.close_btn"]');
         if (await btn.isVisible()) await btn.click();
         break;
       }
       case 'OPEN_DECKS': {
-        const btn = page.locator('[data-testid="nav-decks-btn"]');
+        const btn = page.locator('[data-testid="sidebar.decks_btn"]:visible, [data-testid="nav.decks_btn"]:visible').first();
         if (await btn.isVisible()) await btn.click();
         break;
       }
       case 'CLOSE_DECKS': {
-        const btn = page.locator('[data-testid="set-selector-close-btn"]');
+        const btn = page.locator('[data-testid="set.selector_close_btn"]');
         if (await btn.isVisible()) await btn.click();
         break;
       }
       case 'OPEN_CREATOR': {
-        const btn = page.locator('[data-testid="nav-add-card-btn"]');
+        const btn = page.locator('[data-testid="topbar.add_card_btn"]:visible, [data-testid="nav.add_card_btn"]:visible').first();
         if (await btn.isVisible()) await btn.click();
         break;
       }
       case 'CLOSE_CREATOR': {
-        const btn = page.locator('[data-testid="creator-close-btn"]');
+        const btn = page.locator('[data-testid="creator.close_btn"]');
         if (await btn.isVisible()) await btn.click();
         break;
       }

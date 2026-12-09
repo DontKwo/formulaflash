@@ -639,21 +639,7 @@ export const App: React.FC = () => {
               onUpdateMeta={handleUpdateSetMeta}
               onDeleteSet={(): void => handleDeleteSet(activeSet.id)}
             />
-          ) : (
-            <div className="home-dashboard" style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-              <h2 className="home-title">No Study Set Selected</h2>
-              <p className="home-subtitle" style={{ margin: '1rem 0' }}>
-                Select a study set from your library to view its overview and practice cards.
-              </p>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={(): void => setShowSetSelector(true)}
-              >
-                Choose Study Set
-              </button>
-            </div>
-          )
+          ) : null
         ) : mode === 'study' ? (
           <FlashcardsStudyView
             setName={activeSet?.name || 'Study Set'}
@@ -787,15 +773,7 @@ export const App: React.FC = () => {
         <aside className="toast-container" role="status" aria-live="polite">
           <span>{toast.message}</span>
           {toast.onUndo && (
-            <button
-              type="button"
-              data-testid="toast-undo-btn"
-              className="toast-btn"
-              onClick={(): void => {
-                toast.onUndo?.();
-                setToast(null);
-              }}
-            >
+            <button type="button" data-testid="toast.undo_btn" className="toast-btn" onClick={(): void => { toast.onUndo?.(); setToast(null); }}>
               Undo
             </button>
           )}

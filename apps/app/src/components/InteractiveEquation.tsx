@@ -81,7 +81,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
                 <button
                   key={idx}
                   type="button"
-                  data-testid={`term-symbol-chip-${idx}`}
+                  data-testid="term.symbol_chip" data-key={String(idx)}
                   className={`symbol-chip ${isSelected ? 'active' : ''} ${!isDefined ? 'undefined-chip' : ''}`}
                   onClick={() => {
                     setActiveSymbol(activeSymbol === symbol ? null : symbol);
@@ -96,7 +96,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
                     </span>
                   )}
                   {!isDefined && (
-                    <span style={{ marginLeft: '4px', fontSize: '11px', color: 'var(--error)' }}>
+                    <span style={{ marginLeft: 'var(--sz-4)', fontSize: 'var(--sz-11)', color: 'var(--error)' }}>
                       ?
                     </span>
                   )}
@@ -106,7 +106,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
 
             <button
               type="button"
-              data-testid="interactive-terms-toggle-btn"
+              data-testid="interactive.terms_toggle_btn"
               className={`symbol-chip symbol-chip-toggle ${showTermsPanel ? 'active' : ''}`}
               onClick={() => setShowTermsPanel(!showTermsPanel)}
               aria-expanded={showTermsPanel}
@@ -116,14 +116,14 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
           </div>
         </div>
       ) : (
-        <div style={{ padding: '12px', textAlign: 'center' }}>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+        <div style={{ padding: 'var(--sz-12)', textAlign: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 'var(--sz-8)', flexWrap: 'wrap', marginBottom: 'var(--sz-8)' }}>
             <span className="deck-tag">Variables & Definitions (Symbols Hidden)</span>
             <button
               type="button"
-              data-testid="interactive-reveal-symbols-btn"
+              data-testid="interactive.reveal_symbols_btn"
               className="toolbar-btn"
-              style={{ fontSize: '12px', padding: '4px 10px', height: '32px' }}
+              style={{ fontSize: 'var(--sz-12)', padding: 'var(--sz-4) var(--sz-10)', height: 'var(--sz-32)' }}
               onClick={() => setSymbolsRevealed(true)}
             >
               Reveal Symbols
@@ -135,19 +135,19 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
       {activeResolved && (
         <aside
           className="term-popover"
-          data-testid="term-popover-card"
+          data-testid="term.popover_card"
           role="region"
           aria-label={`Definition for ${activeResolved.symbol}`}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--sz-8)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-10)', minWidth: 0, flexWrap: 'wrap' }}>
               {symbolsRevealed && (
-                <span style={{ fontSize: '20px', fontWeight: 700 }}>
+                <span style={{ fontSize: 'var(--sz-20)', fontWeight: 700 }}>
                   <MathDisplay latex={activeResolved.symbol} display={false} />
                 </span>
               )}
               <div>
-                <strong style={{ fontSize: '15px' }}>
+                <strong style={{ fontSize: 'var(--sz-15)' }}>
                   <MathText
                     text={
                       activeResolved.term.name ||
@@ -156,7 +156,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
                   />
                 </strong>
                 {activeResolved.term.units && (
-                  <span className="deck-tag" style={{ marginLeft: '8px', fontSize: '11px' }}>
+                  <span className="deck-tag" style={{ marginLeft: 'var(--sz-8)', fontSize: 'var(--sz-11)' }}>
                     [<UnitText text={activeResolved.term.units} />]
                   </span>
                 )}
@@ -164,9 +164,9 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
             </div>
             <button
               type="button"
-              data-testid="term-popover-close-btn"
+              data-testid="term.popover_close_btn"
               className="modal-close-btn"
-              style={{ minHeight: '32px', height: '32px', minWidth: '32px', width: '32px' }}
+              style={{ minHeight: 'var(--sz-32)', height: 'var(--sz-32)', minWidth: 'var(--sz-32)', width: 'var(--sz-32)' }}
               onClick={() => setActiveSymbol(null)}
               aria-label="Close definition"
             >
@@ -174,7 +174,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
             </button>
           </div>
 
-          <p style={{ margin: '8px 0 0 0', fontSize: '14px', lineHeight: 1.5, color: 'var(--text-primary)' }}>
+          <p style={{ margin: 'var(--sz-8) 0 0 0', fontSize: 'var(--sz-14)', lineHeight: 1.5, color: 'var(--text-primary)' }}>
             {activeResolved.term.definition ? (
               <MathText text={activeResolved.term.definition} />
             ) : (
@@ -183,9 +183,9 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
                 {onEditCardTerms && (
                   <button
                     type="button"
-                    data-testid="term-popover-define-btn"
+                    data-testid="term.popover_define_btn"
                     className="btn-secondary"
-                    style={{ fontSize: '11px', padding: '2px 8px', minHeight: '26px', height: '26px', flex: 'none' }}
+                    style={{ fontSize: 'var(--sz-11)', padding: 'var(--sz-2) var(--sz-8)', minHeight: 'var(--sz-26)', height: 'var(--sz-26)', flex: 'none' }}
                     onClick={onEditCardTerms}
                   >
                     Define Now
@@ -196,7 +196,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
           </p>
 
           {activeResolved.term.note && (
-            <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--text-secondary)' }}>
+            <div style={{ marginTop: 'var(--sz-6)', fontSize: 'var(--sz-12)', color: 'var(--text-secondary)' }}>
               Note: <MathText text={activeResolved.term.note} />
             </div>
           )}
@@ -206,19 +206,19 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
       {showTermsPanel && (
         <section
           className="terms-list-panel"
-          data-testid="terms-list-panel"
+          data-testid="terms.list_panel"
           aria-label="Term definitions list"
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sz-10)' }}>
             <span className="settings-section-title" style={{ marginBottom: 0 }}>
               Variables & Parameters
             </span>
             {onEditCardTerms && (
               <button
                 type="button"
-                data-testid="terms-panel-edit-btn"
+                data-testid="terms.panel_edit_btn"
                 className="btn-secondary"
-                style={{ fontSize: '12px', padding: '4px 10px', minHeight: '30px', height: '30px', flex: 'none' }}
+                style={{ fontSize: 'var(--sz-12)', padding: 'var(--sz-4) var(--sz-10)', minHeight: 'var(--sz-30)', height: 'var(--sz-30)', flex: 'none' }}
                 onClick={onEditCardTerms}
               >
                 Edit Terms
@@ -226,13 +226,13 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
             )}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-8)' }}>
             {resolvedTerms.map(({ symbol, term, isDefined }, idx) => {
               const isSelected = activeSymbol === symbol;
               return (
                 <div
                   key={idx}
-                  data-testid={`term-panel-row-${idx}`}
+                  data-testid="term.panel_row" data-key={String(idx)}
                   className={`term-panel-row ${isSelected ? 'active' : ''}`}
                   onClick={() => setActiveSymbol(isSelected ? null : symbol)}
                   role="button"
@@ -250,17 +250,17 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
                     </div>
                   )}
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                      <strong style={{ fontSize: '13px', color: 'var(--text-primary)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-6)', flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: 'var(--sz-13)', color: 'var(--text-primary)' }}>
                         <MathText text={term.name || (isDefined ? 'Named Term' : 'Undefined')} />
                       </strong>
                       {term.units && (
-                        <span className="deck-tag" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                        <span className="deck-tag" style={{ fontSize: 'var(--sz-12)', padding: 'var(--sz-2) var(--sz-6)' }}>
                           <UnitText text={term.units} />
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                    <div style={{ fontSize: 'var(--sz-12)', color: 'var(--text-secondary)', marginTop: 'var(--sz-2)' }}>
                       <MathText text={term.definition || 'No definition set'} />
                     </div>
                   </div>

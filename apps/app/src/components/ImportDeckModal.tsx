@@ -176,7 +176,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-deck-dialog-title"
-      data-testid="import-deck-modal"
+      data-testid="import.deck_modal"
       onClick={(e): void => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -193,7 +193,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
           </div>
           <button
             type="button"
-            data-testid="import-modal-close-btn"
+            data-testid="import.modal_close_btn"
             className="modal-close-btn"
             onClick={onClose}
             aria-label="Close import modal"
@@ -208,7 +208,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
             <div className="segmented-control" role="group" aria-label="Import target">
               <button
                 type="button"
-                data-testid="import-target-new-btn"
+                data-testid="import.target_new_btn"
                 className={`segmented-btn ${targetMode === 'new' ? 'active' : ''}`}
                 onClick={(): void => setTargetMode('new')}
               >
@@ -216,7 +216,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="import-target-append-btn"
+                data-testid="import.target_append_btn"
                 className={`segmented-btn ${targetMode === 'append' ? 'active' : ''}`}
                 onClick={(): void => setTargetMode('append')}
               >
@@ -232,13 +232,14 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
                 ref={fileInputRef}
                 type="file"
                 accept=".tsv,.csv,.txt,.flashset"
-                data-testid="import-file-input"
+                data-testid="import.file_input"
+                aria-label="Upload study set file"
                 hidden
                 onChange={handleFileChange}
               />
               <button
                 type="button"
-                data-testid="import-file-btn"
+                data-testid="import.file_btn"
                 className="btn-secondary import-file-btn"
                 onClick={(): void => fileInputRef.current?.click()}
               >
@@ -254,22 +255,22 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
         {targetMode === 'new' && (
           <div className="import-controls-grid">
             <div className="input-group">
-              <label htmlFor="import-set-name">New Set Title *</label>
+              <label htmlFor="import.set_name_input">New Set Title *</label>
               <input
-                id="import-set-name"
+                id="import.set_name_input"
                 type="text"
-                data-testid="import-set-name-input"
+                data-testid="import.set_name_input"
                 value={newSetName}
                 onChange={(e): void => setNewSetName(e.target.value)}
                 placeholder="e.g. Organic Chemistry Exam 1"
               />
             </div>
             <div className="input-group">
-              <label htmlFor="import-set-category">Subject / Category</label>
+              <label htmlFor="import.set_category_input">Subject / Category</label>
               <input
-                id="import-set-category"
+                id="import.set_category_input"
                 type="text"
-                data-testid="import-set-category-input"
+                data-testid="import.set_category_input"
                 value={newSetCategory}
                 onChange={(e): void => setNewSetCategory(e.target.value)}
                 placeholder="e.g. Chemistry"
@@ -280,15 +281,15 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
 
         <div className="import-options-bar">
           <div className="input-group import-delim-group">
-            <label htmlFor="import-delimiter-select">
+            <label htmlFor="import.delimiter_select">
               Delimiter{' '}
-              <span className="deck-tag" data-testid="import-detected-badge">
+              <span className="deck-tag" data-testid="import.detected_badge">
                 Detected: {formatDetectedBadge(parsed)}
               </span>
             </label>
             <select
-              id="import-delimiter-select"
-              data-testid="import-delimiter-select"
+              id="import.delimiter_select"
+              data-testid="import.delimiter_select"
               value={delimiterOverride}
               onChange={(e): void => setDelimiterOverride(e.target.value)}
             >
@@ -304,7 +305,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
           <label className="import-swap-label">
             <input
               type="checkbox"
-              data-testid="import-swap-toggle"
+              data-testid="import.swap_toggle"
               checked={swapFrontBack}
               onChange={(e): void => setSwapFrontBack(e.target.checked)}
             />
@@ -313,15 +314,15 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
         </div>
 
         <div className="input-group">
-          <label htmlFor="import-raw-textarea">Paste TSV, CSV, Anki text, or .flashset JSON</label>
+          <label htmlFor="import.raw_textarea">Paste TSV, CSV, Anki text, or .flashset JSON</label>
           <textarea
-            id="import-raw-textarea"
-            data-testid="import-raw-textarea"
+            id="import.raw_textarea"
+            data-testid="import.raw_textarea"
             value={rawText}
             onChange={(e): void => setRawText(e.target.value)}
             rows={5}
             placeholder={'Ideal Gas Law\tPV = nRT\nAldehyde group (-CHO)\tAldehyde\nGravitational accel\t9.81 m/s^2'}
-            style={{ fontFamily: 'var(--font-mono)', fontSize: '13px' }}
+            style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--sz-13)' }}
           />
         </div>
 
@@ -337,13 +338,13 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
               <span className="settings-section-title" style={{ marginBottom: 0 }}>
                 Live Preview ({resolvedRows.length} cards)
               </span>
-              <span className="settings-desc" data-testid="import-preview-summary">
+              <span className="settings-desc" data-testid="import.preview_summary">
                 {countsByChecker.math} Math · {countsByChecker.text} Text · {countsByChecker.numeric} Numeric
               </span>
             </div>
 
             <div className="import-preview-table-wrap">
-              <table className="import-preview-table" data-testid="import-preview-table">
+              <table className="import-preview-table" data-testid="import.preview_table">
                 <thead>
                   <tr>
                     <th>Prompt / Front</th>
@@ -367,7 +368,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
                       <td className="import-preview-checker-cell">
                         <button
                           type="button"
-                          data-testid={`import-row-checker-${idx}`}
+                          data-testid="import.row_checker" data-key={String(idx)}
                           className={`import-checker-pill checker-${checker}`}
                           onClick={(): void => handleCycleRowChecker(idx, checker)}
                           title="Click to switch between Math, Text, and Numeric checker"
@@ -386,7 +387,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
         <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
           <button
             type="button"
-            data-testid="import-cancel-btn"
+            data-testid="import.cancel_btn"
             className="btn-secondary"
             onClick={onClose}
           >
@@ -394,7 +395,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
           </button>
           <button
             type="button"
-            data-testid="import-submit-btn"
+            data-testid="import.submit_btn"
             className="btn-primary"
             disabled={!canSubmit}
             onClick={handleSubmit}

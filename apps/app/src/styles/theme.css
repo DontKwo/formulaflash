@@ -231,3 +231,87 @@ math-field.math-input {
   background: var(--border-strong);
   border-radius: 9999px;
 }
+
+:root {
+  --sz-0p35: 0.35px;
+  --sz-0p5: 0.5px;
+  --sz-0p6: 0.6px;
+  --sz-1: 1px;
+  --sz-2: 2px;
+  --sz-3: 3px;
+  --sz-4: 4px;
+  --sz-5: 5px;
+  --sz-6: 6px;
+  --sz-7: 7px;
+  --sz-8: 8px;
+  --sz-10: 10px;
+  --sz-11: 11px;
+  --sz-12: 12px;
+  --sz-13: 13px;
+  --sz-14: 14px;
+  --sz-15: 15px;
+  --sz-16: 16px;
+  --sz-17: 17px;
+  --sz-18: 18px;
+  --sz-19: 19px;
+  --sz-20: 20px;
+  --sz-22: 22px;
+  --sz-24: 24px;
+  --sz-26: 26px;
+  --sz-28: 28px;
+  --sz-30: 30px;
+  --sz-32: 32px;
+  --sz-34: 34px;
+  --sz-36: 36px;
+  --sz-38: 38px;
+  --sz-40: 40px;
+  --sz-42: 42px;
+  --sz-44: 44px;
+  --sz-46: 46px;
+  --sz-48: 48px;
+  --sz-52: 52px;
+  --sz-56: 56px;
+  --sz-62: 62px;
+  --sz-64: 64px;
+  --sz-70: 70px;
+  --sz-72: 72px;
+  --sz-74: 74px;
+  --sz-76: 76px;
+  --sz-80: 80px;
+  --sz-88: 88px;
+  --sz-90: 90px;
+  --sz-100: 100px;
+  --sz-120: 120px;
+  --sz-130: 130px;
+  --sz-140: 140px;
+  --sz-150: 150px;
+  --sz-175: 175px;
+  --sz-200: 200px;
+  --sz-220: 220px;
+  --sz-240: 240px;
+  --sz-244: 244px;
+  --sz-270: 270px;
+  --sz-300: 300px;
+  --sz-370: 370px;
+  --sz-380: 380px;
+  --sz-480: 480px;
+  --sz-580: 580px;
+  --sz-640: 640px;
+  --sz-760: 760px;
+  --sz-780: 780px;
+  --sz-820: 820px;
+  --sz-840: 840px;
+  --sz-860: 860px;
+  --sz-1080: 1080px;
+  --sz-1140: 1140px;
+  --sz-1200: 1200px;
+  --sz-9999: 9999px;
+}
+
+:root {
+  --white: #ffffff;
+  --ink-fixed: #1a1d28;
+  --white-30: rgba(255, 255, 255, 0.3);
+  --shadow-nav: rgba(0, 0, 0, 0.06);
+  --sz-0: 0px;
+}

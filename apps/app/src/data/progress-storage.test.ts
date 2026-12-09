@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import type { FlashcardItem } from './sample-deck.ts';
 
 const mockStorage = new Map<string, string>();
 const fakeLocalStorage = {
@@ -29,7 +30,6 @@ import {
   computeStreakDays,
   getLastSevenDayActivity,
 } from './progress-storage.ts';
-import type { FlashcardItem } from './sample-deck.ts';
 
 describe('progress-storage helpers', () => {
   beforeEach((): void => {

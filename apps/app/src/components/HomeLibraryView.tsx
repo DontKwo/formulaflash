@@ -1,4 +1,5 @@
 import React from 'react';
+import { calcPercent } from '../data/percent.ts';
 import type { FlashcardSet } from '../data/storage.ts';
 import {
   computeMasteryStats,
@@ -27,10 +28,6 @@ export interface HomeLibraryViewProps {
   onCancelCreateSet: () => void;
   onOpenSetInMode: (setId: string, mode: 'set' | 'study' | 'learn') => void;
   onOpenExportPdf?: (setId: string) => void;
-}
-
-function calcPercent(part: number, total: number): number {
-  return total > 0 ? Math.round((part / total) * 100) : 0;
 }
 
 // Render Quizlet + Knowt library home with Continue Studying hero, streak card, and deck grid.
@@ -75,7 +72,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
         <div className="home-toolbar">
           <button
             type="button"
-            data-testid="home-import-deck-btn"
+            data-testid="home.import_deck_btn"
             className="btn-secondary"
             onClick={onOpenImport}
           >
@@ -84,7 +81,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
           </button>
           <button
             type="button"
-            data-testid="home-create-set-btn"
+            data-testid="home.create_set_btn"
             className="btn-primary"
             onClick={onToggleCreateCard}
           >
@@ -98,10 +95,10 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
         <div className="home-create-card" role="region" aria-label="Create New Study Set">
           <div className="home-create-fields">
             <div className="input-group">
-              <label htmlFor="home-create-name">Set Title *</label>
+              <label htmlFor="home.create_name_input">Set Title *</label>
               <input
-                id="home-create-name"
-                data-testid="home-create-name-input"
+                id="home.create_name_input"
+                data-testid="home.create_name_input"
                 type="text"
                 value={newSetName}
                 onChange={(e): void => onChangeNewSetName(e.target.value)}
@@ -110,10 +107,10 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
               />
             </div>
             <div className="input-group">
-              <label htmlFor="home-create-category">Subject / Category</label>
+              <label htmlFor="home.create_category_input">Subject / Category</label>
               <input
-                id="home-create-category"
-                data-testid="home-create-category-input"
+                id="home.create_category_input"
+                data-testid="home.create_category_input"
                 type="text"
                 value={newSetCategory}
                 onChange={(e): void => onChangeNewSetCategory(e.target.value)}
@@ -124,7 +121,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
           <div className="home-create-actions">
             <button
               type="button"
-              data-testid="home-create-cancel-btn"
+              data-testid="home.create_cancel_btn"
               className="btn-secondary"
               onClick={onCancelCreateSet}
             >
@@ -132,7 +129,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
             </button>
             <button
               type="button"
-              data-testid="home-create-submit-btn"
+              data-testid="home.create_submit_btn"
               className="btn-primary"
               disabled={!newSetName.trim()}
               onClick={onCreateSetSubmit}
@@ -161,7 +158,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
             <div className="overview-actions">
               <button
                 type="button"
-                data-testid="home-hero-flashcards-btn"
+                data-testid="home.hero_flashcards_btn"
                 className="btn-primary"
                 onClick={(): void => onOpenSetInMode(heroSet.id, 'study')}
               >
@@ -170,7 +167,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="home-hero-learn-btn"
+                data-testid="home.hero_learn_btn"
                 className="btn-secondary"
                 onClick={(): void => onOpenSetInMode(heroSet.id, 'learn')}
               >
@@ -191,7 +188,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
             <div className="overview-actions">
               <button
                 type="button"
-                data-testid="home-hero-create-btn"
+                data-testid="home.hero_create_btn"
                 className="btn-primary"
                 onClick={onToggleCreateCard}
               >
@@ -200,7 +197,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="home-hero-import-btn"
+                data-testid="home.hero_import_btn"
                 className="btn-secondary"
                 onClick={onOpenImport}
               >
@@ -246,7 +243,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
           <h2 className="home-section-title">My Study Sets ({filteredSets.length})</h2>
           <input
             type="search"
-            data-testid="home-search-input"
+            data-testid="home.search_input"
             className="home-search-input"
             value={searchQuery}
             onChange={(e): void => onChangeSearch(e.target.value)}
@@ -281,7 +278,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                   <button
                     type="button"
                     className="home-set-title-btn"
-                    data-testid={`home-set-card-title-${idx}`}
+                    data-testid="home.set_card_title" data-key={String(idx)}
                     onClick={(): void => onOpenSetInMode(set.id, 'set')}
                   >
                     <h3 className="home-set-title">{set.name}</h3>
@@ -299,7 +296,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                   <div className="home-set-actions">
                     <button
                       type="button"
-                      data-testid={`home-set-open-${idx}`}
+                      data-testid="home.set_open" data-key={String(idx)}
                       className="home-action-primary"
                       onClick={(): void => onOpenSetInMode(set.id, 'set')}
                     >
@@ -307,7 +304,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-testid={`home-set-study-${idx}`}
+                      data-testid="home.set_study" data-key={String(idx)}
                       className="home-action-btn"
                       onClick={(): void => onOpenSetInMode(set.id, 'study')}
                     >
@@ -315,7 +312,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-testid={`home-set-learn-${idx}`}
+                      data-testid="home.set_learn" data-key={String(idx)}
                       className="home-action-btn"
                       onClick={(): void => onOpenSetInMode(set.id, 'learn')}
                     >
@@ -323,7 +320,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-testid={idx === 0 ? 'nav-export-pdf-btn' : `home-set-export-${idx}`}
+                      data-testid="home.set_export" data-key={String(idx)}
                       className="home-action-btn"
                       onClick={(): void => {
                         if (onOpenExportPdf) onOpenExportPdf(set.id);

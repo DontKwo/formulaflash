@@ -55,13 +55,13 @@ def capture_screenshots(out_dir: Path, dist_dir: Path) -> None:
             page.wait_for_timeout(800)
             page.screenshot(path=str(out_resolved / "01_main.png"), full_page=False)
 
-            if page.locator('[data-testid="home-set-study-0"]').is_visible():
-                page.click('[data-testid="home-set-study-0"]')
+            if page.locator('[data-testid="home.set_study"][data-key="0"]').is_visible():
+                page.click('[data-testid="home.set_study"][data-key="0"]')
             else:
-                page.click('[data-testid="mode-tab-study"]')
-            page.wait_for_selector('[data-testid="study-flip-btn"]', timeout=15000)
+                page.click('[data-testid="sidebar.mode_tab"][data-key="study"]')
+            page.wait_for_selector('[data-testid="study.flip_btn"]', timeout=15000)
             page.wait_for_timeout(600)
-            page.click('[data-testid="study-flip-btn"]')
+            page.click('[data-testid="study.flip_btn"]')
             page.wait_for_timeout(800)
             page.screenshot(path=str(out_resolved / "02_flashcards.png"), full_page=False)
             desktop_ctx.close()

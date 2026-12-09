@@ -47,7 +47,7 @@ function main() {
   const missingInRegistry = [];
   for (const tid of discoveredTestIds) {
     // Dynamic / conditional elements like empty state or confirmation buttons
-    if (!registeredTestIds.has(tid) && tid !== 'empty-add-card-btn' && tid !== 'toast-undo-btn') {
+    if (!registeredTestIds.has(tid) && tid !== 'empty.add_card_btn' && tid !== 'toast.undo_btn') {
       missingInRegistry.push(tid);
     }
   }

@@ -153,7 +153,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
         <div className="study-header-left">
           <button
             type="button"
-            data-testid="back-to-home-btn"
+            data-testid="back.to_home_btn"
             className="back-home-btn"
             onClick={onBackToSets}
           >
@@ -163,7 +163,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
           <button
             type="button"
-            data-testid="study-set-overview-btn"
+            data-testid="study.set_overview_btn"
             className="study-set-link"
             onClick={onOpenSetPage}
           >
@@ -173,7 +173,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
           {categories.length > 1 && (
             <select
-              data-testid="deck-category-filter"
+              data-testid="deck.category_filter"
               className="deck-category-select"
               aria-label="Filter by topic category"
               value={categoryFilter}
@@ -192,7 +192,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
         <div className="study-header-right">
           <button
             type="button"
-            data-testid="session-order-toggle"
+            data-testid="session.order_toggle"
             className={`study-tool-btn ${shuffleCards ? 'active' : ''}`}
             onClick={onToggleOrder}
           >
@@ -203,7 +203,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
           {shuffleCards && cardsCount > 1 && (
             <button
               type="button"
-              data-testid="session-reshuffle-btn"
+              data-testid="session.reshuffle_btn"
               className="study-tool-btn"
               onClick={onReshuffle}
             >
@@ -214,7 +214,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
           <button
             type="button"
-            data-testid="session-terms-mode-toggle"
+            data-testid="session.terms_mode_toggle"
             className="study-tool-btn"
             onClick={onCycleTermsMode}
           >
@@ -223,7 +223,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
           <button
             type="button"
-            data-testid="nav-glossary-btn"
+            data-testid="nav.glossary_btn"
             className="study-tool-btn"
             onClick={onOpenGlossary}
             aria-label="Deck Glossary"
@@ -235,12 +235,12 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
       </section>
 
       {cardsCount === 0 || !currentCard ? (
-        <section className="overview-card" style={{ alignItems: 'center', textAlign: 'center', padding: '44px 20px' }}>
+        <section className="overview-card" style={{ alignItems: 'center', textAlign: 'center', padding: 'var(--sz-44) var(--sz-20)' }}>
           <h2 className="card-title">This study set has no cards yet</h2>
           <p className="card-prompt">Add equations or terms to start practicing in Learn mode.</p>
           <button
             type="button"
-            data-testid="empty-add-card-btn"
+            data-testid="empty.add_card_btn"
             className="btn-primary"
             onClick={onAddCard}
           >
@@ -272,7 +272,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
           <section className="learn-card" aria-label="Learn Interactive Card">
             <div className="learn-card-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)', flexWrap: 'wrap' }}>
                 <span className={`stage-pill ${bucket}`}>
                   <MasteryRingIcon bucket={bucket} size={15} />
                   <span>{BUCKET_LABELS[bucket]}</span>
@@ -280,13 +280,13 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                 <span className="deck-tag">{currentCard.category}</span>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-6)', flexWrap: 'wrap' }}>
                 {currentCard.hint && (
                   <button
                     type="button"
-                    data-testid="learn-hint-btn"
+                    data-testid="learn.hint_btn"
                     className="study-tool-btn"
-                    style={{ minHeight: '36px', fontSize: '12px' }}
+                    style={{ minHeight: 'var(--sz-36)', fontSize: 'var(--sz-12)' }}
                     onClick={onToggleHint}
                   >
                     <LightbulbIcon size={14} />
@@ -296,7 +296,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
                 <button
                   type="button"
-                  data-testid="learn-star-btn"
+                  data-testid="learn.star_btn"
                   className={`card-action-icon ${isStarred ? 'starred' : ''}`}
                   onClick={onToggleStar}
                   aria-label={isStarred ? 'Unstar card' : 'Star card'}
@@ -306,9 +306,9 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
                 <button
                   type="button"
-                  data-testid="learn-switch-write-btn"
+                  data-testid="learn.switch_write_btn"
                   className="study-tool-btn"
-                  style={{ minHeight: '36px', fontSize: '12px' }}
+                  style={{ minHeight: 'var(--sz-36)', fontSize: 'var(--sz-12)' }}
                   onClick={onToggleStage}
                 >
                   {activeLearnStage === 'mc' ? 'Switch to Write Mode' : 'Switch to Multiple Choice'}
@@ -325,17 +325,17 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
               </p>
 
               {effectiveTermsMode === 'hint-before-answer' && !isTextLike && (
-                <div style={{ marginTop: '8px' }}>
+                <div style={{ marginTop: 'var(--sz-8)' }}>
                   <button
                     type="button"
-                    data-testid="learn-terms-hint-btn"
+                    data-testid="learn.terms_hint_btn"
                     className="toolbar-btn"
                     onClick={onToggleLearnTermsHint}
                   >
                     {showLearnTermsHint ? 'Hide Variable Hints' : 'Peek Variables & Definitions'}
                   </button>
                   {showLearnTermsHint && (
-                    <div style={{ marginTop: '8px' }}>
+                    <div style={{ marginTop: 'var(--sz-8)' }}>
                       <InteractiveEquation
                         latex={currentCard.latexAnswer}
                         cardTerms={currentCard.terms}
@@ -381,7 +381,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                       <button
                         key={opt.id}
                         type="button"
-                        data-testid={`learn-mc-option-${idx}`}
+                        data-testid="learn.mc_option" data-key={String(idx)}
                         className={`mc-option-btn ${optionStateClass}`}
                         disabled={!!verdict}
                         onClick={(): void => onSelectMcOption(idx)}
@@ -401,13 +401,13 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
               </div>
             ) : isTextLike ? (
               <div className="input-container">
-                <label htmlFor="text-answer-input" className="input-label">
+                <label htmlFor="learn.answer_input" className="input-label">
                   {checkerKind === 'numeric' ? 'Answer with numeric value & unit' : 'Answer to the best of your ability'}
                 </label>
                 <input
-                  id="text-answer-input"
+                  id="learn.answer_input"
                   type="text"
-                  data-testid="learn-answer-input"
+                  data-testid="learn.answer_input"
                   className="math-input"
                   value={userAnswer}
                   onChange={(e): void => onChangeUserAnswer(e.target.value)}
@@ -423,7 +423,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                   Write the matching equation (LaTeX / ASCII)
                 </label>
                 <MathLiveField
-                  data-testid="learn-answer-input"
+                  data-testid="learn.answer_input"
                   value={userAnswer}
                   onChange={onChangeUserAnswer}
                   placeholder="e.g. PV = nRT"
@@ -462,7 +462,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                 </div>
 
                 {verdict.message && (
-                  <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>{verdict.message}</p>
+                  <p style={{ fontSize: 'var(--sz-14)', color: 'var(--text-secondary)' }}>{verdict.message}</p>
                 )}
 
                 <div className="verdict-compare-box">
@@ -505,7 +505,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                   {activeLearnStage === 'mc' && verdict.correct && (
                     <button
                       type="button"
-                      data-testid="learn-advance-write-btn"
+                      data-testid="learn.advance_write_btn"
                       className="btn-secondary"
                       onClick={onAdvanceToWrite}
                     >
@@ -514,7 +514,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                   )}
                   <button
                     type="button"
-                    data-testid="verdict-continue-btn"
+                    data-testid="verdict.continue_btn"
                     className="btn-primary"
                     onClick={onNext}
                   >
@@ -528,7 +528,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
               <div className="study-bottom-group">
                 <button
                   type="button"
-                  data-testid="learn-prev-btn"
+                  data-testid="learn.prev_btn"
                   className="circle-nav-btn"
                   onClick={onPrev}
                   aria-label="Previous card"
@@ -537,7 +537,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  data-testid="learn-next-btn"
+                  data-testid="learn.next_btn"
                   className="circle-nav-btn"
                   onClick={onNext}
                   aria-label="Next card"
@@ -548,18 +548,13 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
               {!verdict && (
                 <div className="study-bottom-group">
-                  <button
-                    type="button"
-                    data-testid="learn-reveal-btn"
-                    className="btn-secondary"
-                    onClick={onShowAnswer}
-                  >
+                  <button type="button" data-testid="learn.reveal_btn" className="btn-secondary" onClick={onShowAnswer}>
                     Don&apos;t know?
                   </button>
                   {activeLearnStage === 'write' && (
                     <button
                       type="button"
-                      data-testid="learn-check-btn"
+                      data-testid="learn.check_btn"
                       className="btn-primary"
                       disabled={!userAnswer.trim()}
                       onClick={onCheckAnswer}

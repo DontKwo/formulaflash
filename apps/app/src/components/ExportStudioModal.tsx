@@ -7,6 +7,9 @@ import {
   BUILTIN_PRESETS,
   ExportPresetSchema,
   layoutWithAutoFit,
+  PREVIEW_BORDER,
+  PREVIEW_MUTED_TEXT,
+  PREVIEW_STRONG_TEXT,
 } from '@formulaflash/core';
 import type { FlashcardSet } from '../data/storage.ts';
 import { generatePdfAsync, sharePdfNative, type ExportProgress } from '../export/export-platform.ts';
@@ -24,15 +27,15 @@ type StudioTab = 'cards' | 'layout' | 'content' | 'style' | 'presets';
 const STORAGE_KEY_PRESETS = 'formulaflash_export_presets';
 const STORAGE_KEY_LAST_USED = 'formulaflash_export_last_used';
 
-function triStateToBool(val: string): boolean | undefined {
-  if (val === 'show') return true;
-  if (val === 'hide') return false;
+function triStateToBool(selection: string): boolean | undefined {
+  if (selection === 'show') return true;
+  if (selection === 'hide') return false;
   return undefined;
 }
 
-function boolToTriState(val: boolean | undefined): string {
-  if (val === true) return 'show';
-  if (val === false) return 'hide';
+function boolToTriState(flag: boolean | undefined): string {
+  if (flag === true) return 'show';
+  if (flag === false) return 'hide';
   return 'inherit';
 }
 
@@ -255,17 +258,17 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-studio-title"
-      data-testid="export-studio-modal"
+      data-testid="export.studio_modal"
     >
       <div className="export-studio-container">
         <header className="export-studio-header">
           <div className="export-studio-title-group">
             <h2 id="export-studio-title" className="modal-title">Export PDF Cheat Sheet</h2>
-            <span className="deck-tag" data-testid="export-studio-deck-name">{activeSet.name}</span>
+            <span className="deck-tag" data-testid="export.studio_deck_name">{activeSet.name}</span>
           </div>
           <button
             type="button"
-            data-testid="export-studio-close-btn"
+            data-testid="export.studio_close_btn"
             className="modal-close-btn"
             onClick={onClose}
             aria-label="Close Export Studio"
@@ -278,14 +281,14 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
           {/* Left: Virtualized Preview Pane */}
           <section className="export-studio-preview-pane" aria-label="PDF Live Paged Preview">
             <div className="preview-toolbar">
-              <span data-testid="export-studio-counter">
+              <span data-testid="export.studio_counter">
                 {selectedCount} of {allCards.length} cards - {debouncedDocModel.pages.length} page
                 {debouncedDocModel.pages.length === 1 ? '' : 's'}
               </span>
               {debouncedDocModel.warnings.length > 0 && (
                 <span
-                  style={{ color: 'var(--warning)', fontWeight: 600, fontSize: '12px' }}
-                  data-testid="export-studio-warning-badge"
+                  style={{ color: 'var(--warning)', fontWeight: 600, fontSize: 'var(--sz-12)' }}
+                  data-testid="export.studio_warning_badge"
                   title={debouncedDocModel.warnings.join(' | ')}
                 >
                   Notice: {debouncedDocModel.warnings[0]}
@@ -293,9 +296,9 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
               )}
             </div>
 
-            <div className="preview-viewport" data-testid="export-studio-preview-viewport">
+            <div className="preview-viewport" data-testid="export.studio_preview_viewport">
               {allCards.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-secondary)' }}>
+                <div style={{ textAlign: 'center', padding: 'var(--sz-40) var(--sz-20)', color: 'var(--text-secondary)' }}>
                   <p>This deck has no cards yet to export.</p>
                 </div>
               ) : (
@@ -309,7 +312,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                     <div
                       key={`preview-page-${page.pageNumber}`}
                       className="pdf-preview-page"
-                      data-testid={`export-preview-page-${page.pageNumber}`}
+                      data-testid="export.preview_page" data-key={String(page.pageNumber)}
                       style={{
                         width: `${pWidth}px`,
                         height: `${pHeight}px`,
@@ -323,7 +326,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                             top: `${Math.max(4, page.margins.top - 16) * previewScale}px`,
                             left: `${page.margins.left * previewScale}px`,
                             fontSize: `${7.5 * previewScale}px`,
-                            color: '#64748b',
+                            color: PREVIEW_MUTED_TEXT,
                           }}
                         >
                           {page.headerFooter.headerLeft}
@@ -337,7 +340,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                             top: `${Math.max(4, page.margins.top - 16) * previewScale}px`,
                             right: `${page.margins.right * previewScale}px`,
                             fontSize: `${7.5 * previewScale}px`,
-                            color: '#64748b',
+                            color: PREVIEW_MUTED_TEXT,
                           }}
                         >
                           {page.headerFooter.headerRight}
@@ -353,7 +356,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                         return (
                           <div
                             key={box.id}
-                            data-testid={`preview-box-${box.id}`}
+                            data-testid="preview.box" data-key={String(box.id)}
                             style={{
                               position: 'absolute',
                               left: `${box.rect.x * previewScale}px`,
@@ -362,7 +365,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                               height: `${box.rect.height * previewScale}px`,
                               backgroundColor: box.backgroundColor || 'transparent',
                               border: box.borderWidth
-                                ? `${Math.max(0.5, box.borderWidth * previewScale)}px solid ${box.borderColor || '#cbd5e1'}`
+                                ? `${Math.max(0.5, box.borderWidth * previewScale)}px solid ${box.borderColor || PREVIEW_BORDER}`
                                 : 'none',
                               borderRadius: `${(box.borderRadius || 0) * previewScale}px`,
                               padding: `${5 * previewScale}px`,
@@ -392,7 +395,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                   style={{
                                     margin: `${2 * previewScale}px 0`,
                                     fontSize: `${item.data.fontSize * previewScale}px`,
-                                    color: '#0f172a',
+                                    color: PREVIEW_STRONG_TEXT,
                                     maxWidth: '100%',
                                     overflowX: 'hidden',
                                   }}
@@ -412,7 +415,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                             bottom: `${Math.max(4, page.margins.bottom - 16) * previewScale}px`,
                             left: `${page.margins.left * previewScale}px`,
                             fontSize: `${7.5 * previewScale}px`,
-                            color: '#64748b',
+                            color: PREVIEW_MUTED_TEXT,
                           }}
                         >
                           {page.headerFooter.footerLeft}
@@ -426,7 +429,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                             bottom: `${Math.max(4, page.margins.bottom - 16) * previewScale}px`,
                             right: `${page.margins.right * previewScale}px`,
                             fontSize: `${7.5 * previewScale}px`,
-                            color: '#64748b',
+                            color: PREVIEW_MUTED_TEXT,
                           }}
                         >
                           {page.headerFooter.footerRight}
@@ -436,7 +439,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   );
                 })}
                   {debouncedDocModel.pages.length > 2 && (
-                    <div style={{ textAlign: 'center', padding: '8px', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                    <div style={{ textAlign: 'center', padding: 'var(--sz-8)', fontSize: 'var(--sz-12)', color: 'var(--text-secondary)' }}>
                       Showing live preview of first 2 pages ({debouncedDocModel.pages.length} total pages in full PDF).
                     </div>
                   )}
@@ -451,7 +454,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
               <button
                 type="button"
                 role="tab"
-                data-testid="studio-tab-content"
+                data-testid="studio.tab_content"
                 aria-selected={activeTab === 'content'}
                 className={`studio-tab-btn ${activeTab === 'content' ? 'active' : ''}`}
                 onClick={() => setActiveTab('content')}
@@ -461,7 +464,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
               <button
                 type="button"
                 role="tab"
-                data-testid="studio-tab-cards"
+                data-testid="studio.tab_cards"
                 aria-selected={activeTab === 'cards'}
                 className={`studio-tab-btn ${activeTab === 'cards' ? 'active' : ''}`}
                 onClick={() => setActiveTab('cards')}
@@ -471,7 +474,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
               <button
                 type="button"
                 role="tab"
-                data-testid="studio-tab-layout"
+                data-testid="studio.tab_layout"
                 aria-selected={activeTab === 'layout'}
                 className={`studio-tab-btn ${activeTab === 'layout' ? 'active' : ''}`}
                 onClick={() => setActiveTab('layout')}
@@ -481,7 +484,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
               <button
                 type="button"
                 role="tab"
-                data-testid="studio-tab-style"
+                data-testid="studio.tab_style"
                 aria-selected={activeTab === 'style'}
                 className={`studio-tab-btn ${activeTab === 'style' ? 'active' : ''}`}
                 onClick={() => setActiveTab('style')}
@@ -491,7 +494,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
               <button
                 type="button"
                 role="tab"
-                data-testid="studio-tab-presets"
+                data-testid="studio.tab_presets"
                 aria-selected={activeTab === 'presets'}
                 className={`studio-tab-btn ${activeTab === 'presets' ? 'active' : ''}`}
                 onClick={() => setActiveTab('presets')}
@@ -503,12 +506,12 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
             <div className="studio-tab-content">
               {/* Tab 1: Content */}
               {activeTab === 'content' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-16)' }}>
                   <div className="input-group">
-                    <label htmlFor="content-layout-mode">Card Layout Mode</label>
+                    <label htmlFor="content.layout_mode_select">Card Layout Mode</label>
                     <select
-                      id="content-layout-mode"
-                      data-testid="content-layout-mode-select"
+                      id="content.layout_mode_select"
+                      data-testid="content.layout_mode_select"
                       value={options.cardLayoutMode}
                       onChange={(e) =>
                         setOptions((prev) => ({
@@ -532,7 +535,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       <label className="switch">
                         <input
                           type="checkbox"
-                          data-testid="content-only-formulas-toggle"
+                          data-testid="content.only_formulas_toggle"
                           aria-labelledby="label-only-formulas"
                           checked={options.onlyShowFormulas}
                           onChange={(e) => setOptions((prev) => ({ ...prev, onlyShowFormulas: e.target.checked }))}
@@ -549,7 +552,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       <label className="switch">
                         <input
                           type="checkbox"
-                          data-testid="content-use-cheatsheet-toggle"
+                          data-testid="content.use_cheatsheet_toggle"
                           aria-labelledby="label-use-cheatsheet"
                           checked={options.useCheatSheetVersion}
                           onChange={(e) => setOptions((prev) => ({ ...prev, useCheatSheetVersion: e.target.checked }))}
@@ -563,7 +566,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       <label className="switch">
                         <input
                           type="checkbox"
-                          data-testid="content-show-title-toggle"
+                          data-testid="content.show_title_toggle"
                           aria-labelledby="label-show-title"
                           checked={options.showCardTitle}
                           onChange={(e) => setOptions((prev) => ({ ...prev, showCardTitle: e.target.checked }))}
@@ -577,7 +580,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       <label className="switch">
                         <input
                           type="checkbox"
-                          data-testid="content-show-prompt-toggle"
+                          data-testid="content.show_prompt_toggle"
                           aria-labelledby="label-show-prompt"
                           checked={options.showPrompt}
                           onChange={(e) => setOptions((prev) => ({ ...prev, showPrompt: e.target.checked }))}
@@ -591,7 +594,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       <label className="switch">
                         <input
                           type="checkbox"
-                          data-testid="content-show-number-toggle"
+                          data-testid="content.show_number_toggle"
                           aria-labelledby="label-show-number"
                           checked={options.showCardNumber}
                           onChange={(e) => setOptions((prev) => ({ ...prev, showCardNumber: e.target.checked }))}
@@ -605,7 +608,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       <label className="switch">
                         <input
                           type="checkbox"
-                          data-testid="content-show-cheatnotes-toggle"
+                          data-testid="content.show_cheatnotes_toggle"
                           aria-labelledby="label-show-cheatnotes"
                           checked={options.showCheatSheetNotes}
                           onChange={(e) => setOptions((prev) => ({ ...prev, showCheatSheetNotes: e.target.checked }))}
@@ -619,7 +622,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       <label className="switch">
                         <input
                           type="checkbox"
-                          data-testid="content-show-hints-toggle"
+                          data-testid="content.show_hints_toggle"
                           aria-labelledby="label-show-hints"
                           checked={options.showHint}
                           onChange={(e) => setOptions((prev) => ({ ...prev, showHint: e.target.checked }))}
@@ -633,7 +636,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       <label className="switch">
                         <input
                           type="checkbox"
-                          data-testid="content-include-appendix-toggle"
+                          data-testid="content.include_appendix_toggle"
                           aria-labelledby="label-inc-appendix"
                           checked={options.includeGlossaryAppendix}
                           onChange={(e) => setOptions((prev) => ({ ...prev, includeGlossaryAppendix: e.target.checked }))}
@@ -652,7 +655,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                         <label className="switch">
                           <input
                             type="checkbox"
-                            data-testid="content-show-terms-toggle"
+                            data-testid="content.show_terms_toggle"
                             aria-labelledby="label-show-terms"
                             checked={options.showTerms}
                             onChange={(e) => setOptions((prev) => ({ ...prev, showTerms: e.target.checked }))}
@@ -661,29 +664,29 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                         </label>
                       </div>
 
-                      <div className="settings-row" style={{ gap: '12px', flexWrap: 'wrap' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
+                      <div className="settings-row" style={{ gap: 'var(--sz-12)', flexWrap: 'wrap' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)', fontSize: 'var(--sz-13)', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
-                            data-testid="content-show-term-names-toggle"
+                            data-testid="content.show_term_names_toggle"
                             checked={options.showTermNames}
                             onChange={(e) => setOptions((prev) => ({ ...prev, showTermNames: e.target.checked }))}
                           />
                           Term Names
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)', fontSize: 'var(--sz-13)', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
-                            data-testid="content-show-term-defs-toggle"
+                            data-testid="content.show_term_defs_toggle"
                             checked={options.showTermDefinitions}
                             onChange={(e) => setOptions((prev) => ({ ...prev, showTermDefinitions: e.target.checked }))}
                           />
                           Term Definitions
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)', fontSize: 'var(--sz-13)', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
-                            data-testid="content-show-units-toggle"
+                            data-testid="content.show_units_toggle"
                             checked={options.showUnits}
                             onChange={(e) => setOptions((prev) => ({ ...prev, showUnits: e.target.checked }))}
                           />
@@ -694,10 +697,10 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="content-terms-mode">Term Definitions Layout</label>
+                    <label htmlFor="content.terms_mode_select">Term Definitions Layout</label>
                     <select
-                      id="content-terms-mode"
-                      data-testid="content-terms-mode-select"
+                      id="content.terms_mode_select"
+                      data-testid="content.terms_mode_select"
                       value={options.termsMode}
                       onChange={(e) =>
                         setOptions((prev) => ({
@@ -714,11 +717,11 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="content-header-text">Custom Header Text</label>
+                    <label htmlFor="content.header_text_input">Custom Header Text</label>
                     <input
-                      id="content-header-text"
+                      id="content.header_text_input"
                       type="text"
-                      data-testid="content-header-text-input"
+                      data-testid="content.header_text_input"
                       value={options.headerText}
                       onChange={(e) => setOptions((prev) => ({ ...prev, headerText: e.target.value }))}
                       placeholder="{setName}"
@@ -729,22 +732,23 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
 
               {/* Tab 2: Cards & Per-Card Overrides */}
               {activeTab === 'cards' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-14)' }}>
+                  <div style={{ display: 'flex', gap: 'var(--sz-8)', flexWrap: 'wrap' }}>
                     <input
                       type="search"
-                      data-testid="cards-filter-search"
+                      data-testid="cards.filter_search"
                       placeholder="Search cards..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      style={{ flex: 1, minWidth: '150px' }}
+                      style={{ flex: 1, minWidth: 'var(--sz-150)' }}
                     />
                     {categories.length > 0 && (
                       <select
-                        data-testid="cards-filter-category"
+                        data-testid="cards.filter_category"
+                        aria-label="Filter by category"
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
-                        style={{ flex: 1, minWidth: '130px' }}
+                        style={{ flex: 1, minWidth: 'var(--sz-130)' }}
                       >
                         <option value="all">All Categories</option>
                         {categories.map((c) => (
@@ -754,30 +758,30 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                     )}
                   </div>
 
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 'var(--sz-8)', flexWrap: 'wrap' }}>
                     <button
                       type="button"
-                      data-testid="cards-select-all-btn"
+                      data-testid="cards.select_all_btn"
                       className="btn-secondary"
-                      style={{ flex: 1, minHeight: '36px', height: '36px', fontSize: '13px' }}
+                      style={{ flex: 1, minHeight: 'var(--sz-36)', height: 'var(--sz-36)', fontSize: 'var(--sz-13)' }}
                       onClick={handleSelectAll}
                     >
                       Select All
                     </button>
                     <button
                       type="button"
-                      data-testid="cards-select-none-btn"
+                      data-testid="cards.select_none_btn"
                       className="btn-secondary"
-                      style={{ flex: 1, minHeight: '36px', height: '36px', fontSize: '13px' }}
+                      style={{ flex: 1, minHeight: 'var(--sz-36)', height: 'var(--sz-36)', fontSize: 'var(--sz-13)' }}
                       onClick={handleSelectNone}
                     >
                       None
                     </button>
                     <button
                       type="button"
-                      data-testid="cards-select-invert-btn"
+                      data-testid="cards.select_invert_btn"
                       className="btn-secondary"
-                      style={{ flex: 1, minHeight: '36px', height: '36px', fontSize: '13px' }}
+                      style={{ flex: 1, minHeight: 'var(--sz-36)', height: 'var(--sz-36)', fontSize: 'var(--sz-13)' }}
                       onClick={handleInvertSelection}
                     >
                       Invert
@@ -785,10 +789,10 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="cards-sort-order">Sort Order</label>
+                    <label htmlFor="cards.sort_select">Sort Order</label>
                     <select
-                      id="cards-sort-order"
-                      data-testid="cards-sort-select"
+                      id="cards.sort_select"
+                      data-testid="cards.sort_select"
                       value={options.sortOrder}
                       onChange={(e) =>
                         setOptions((prev) => ({
@@ -807,10 +811,10 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
 
                   <div
                     style={{
-                      maxHeight: '380px',
+                      maxHeight: 'var(--sz-380)',
                       overflowY: 'auto',
-                      border: '1px solid var(--border)',
-                      borderRadius: '8px',
+                      border: 'var(--sz-1) solid var(--border)',
+                      borderRadius: 'var(--sz-8)',
                       background: 'var(--bg-card-secondary)',
                     }}
                     role="list"
@@ -828,30 +832,30 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                         <div
                           key={card.id}
                           style={{
-                            borderBottom: '1px solid var(--border)',
-                            padding: '10px 12px',
+                            borderBottom: 'var(--sz-1) solid var(--border)',
+                            padding: 'var(--sz-10) var(--sz-12)',
                           }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-10)' }}>
                             <input
                               type="checkbox"
-                              data-testid={`card-select-checkbox-${idx}`}
+                              data-testid="card.select_checkbox" data-key={String(idx)}
                               checked={isSelected}
                               onChange={() => handleToggleCardSelection(card.id)}
                               aria-label={`Select card ${card.title}`}
-                              style={{ width: '20px', height: '20px' }}
+                              style={{ width: 'var(--sz-20)', height: 'var(--sz-20)' }}
                             />
                             <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ fontWeight: 600, fontSize: '14px' }}>{card.title}</div>
-                              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                              <div style={{ fontWeight: 600, fontSize: 'var(--sz-14)' }}>{card.title}</div>
+                              <div style={{ fontSize: 'var(--sz-12)', color: 'var(--text-secondary)' }}>
                                 {card.category}
                               </div>
                             </div>
                             <button
                               type="button"
-                              data-testid={`card-override-btn-${idx}`}
+                              data-testid="card.override_btn" data-key={String(idx)}
                               className="btn-secondary"
-                              style={{ minHeight: '32px', height: '32px', padding: '0 8px', fontSize: '12px', flex: 'none' }}
+                              style={{ minHeight: 'var(--sz-32)', height: 'var(--sz-32)', padding: '0 var(--sz-8)', fontSize: 'var(--sz-12)', flex: 'none' }}
                               onClick={() => setEditingOverrideCardId(isEditing ? null : card.id)}
                             >
                               {isEditing ? 'Close' : 'Overrides'}
@@ -859,9 +863,9 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                             {onEditCard && (
                               <button
                                 type="button"
-                                data-testid={`card-jump-edit-btn-${idx}`}
+                                data-testid="card.jump_edit_btn" data-key={String(idx)}
                                 className="toolbar-btn"
-                                style={{ width: '44px', height: '32px', minHeight: '32px', fontSize: '11px' }}
+                                style={{ width: 'var(--sz-44)', height: 'var(--sz-32)', minHeight: 'var(--sz-32)', fontSize: 'var(--sz-11)' }}
                                 title="Edit in Card Creator"
                                 onClick={() => {
                                   onClose();
@@ -875,24 +879,24 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
 
                           {isEditing && (
                             <div
-                              data-testid={`card-override-drawer-${idx}`}
+                              data-testid="card.override_drawer" data-key={String(idx)}
                               style={{
-                                marginTop: '10px',
-                                padding: '10px',
+                                marginTop: 'var(--sz-10)',
+                                padding: 'var(--sz-10)',
                                 background: 'var(--bg-card)',
-                                borderRadius: '8px',
-                                border: '1px solid var(--border)',
+                                borderRadius: 'var(--sz-8)',
+                                border: 'var(--sz-1) solid var(--border)',
                                 display: 'flex',
                                 flexDirection: 'column',
-                                gap: '10px',
+                                gap: 'var(--sz-10)',
                               }}
                             >
-                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sz-8)' }}>
                                 <div className="input-group">
                                   <label>Custom Title</label>
                                   <input
                                     type="text"
-                                    data-testid={`card-override-title-input-${idx}`}
+                                    data-testid="card.override_title_input" data-key={String(idx)}
                                     value={override?.customTitle ?? ''}
                                     placeholder={card.title}
                                     onChange={(e) => updateCardOverride(card.id, { customTitle: e.target.value || undefined })}
@@ -902,7 +906,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                   <label>Custom Prompt / Cue</label>
                                   <input
                                     type="text"
-                                    data-testid={`card-override-prompt-input-${idx}`}
+                                    data-testid="card.override_prompt_input" data-key={String(idx)}
                                     value={override?.replacementPrompt ?? ''}
                                     placeholder={card.shortPrompt || card.prompt}
                                     onChange={(e) => updateCardOverride(card.id, { replacementPrompt: e.target.value || undefined })}
@@ -910,12 +914,12 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                 </div>
                               </div>
 
-                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sz-8)' }}>
                                 <div className="input-group">
                                   <label>Replacement Formula</label>
                                   <input
                                     type="text"
-                                    data-testid={`card-override-formula-input-${idx}`}
+                                    data-testid="card.override_formula_input" data-key={String(idx)}
                                     value={override?.replacementFormula ?? ''}
                                     placeholder={card.latexAnswer}
                                     onChange={(e) => updateCardOverride(card.id, { replacementFormula: e.target.value || undefined })}
@@ -925,7 +929,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                   <label>Cheat Sheet Note Override</label>
                                   <input
                                     type="text"
-                                    data-testid={`card-override-cheatnote-input-${idx}`}
+                                    data-testid="card.override_cheatnote_input" data-key={String(idx)}
                                     value={override?.cheatSheetNote ?? ''}
                                     placeholder={card.cheatSheetNote || 'Short note...'}
                                     onChange={(e) => updateCardOverride(card.id, { cheatSheetNote: e.target.value || undefined })}
@@ -933,11 +937,12 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                 </div>
                               </div>
 
-                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--sz-8)' }}>
                                 <div className="input-group">
                                   <label>Title</label>
                                   <select
-                                    data-testid={`card-override-title-select-${idx}`}
+                                    data-testid="card.override_title_select" data-key={String(idx)}
+                                    aria-label="Override card title visibility"
                                     value={boolToTriState(override?.showCardTitle)}
                                     onChange={(e) => updateCardOverride(card.id, { showCardTitle: triStateToBool(e.target.value) })}
                                   >
@@ -949,7 +954,8 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                 <div className="input-group">
                                   <label>Prompt</label>
                                   <select
-                                    data-testid={`card-override-prompt-select-${idx}`}
+                                    data-testid="card.override_prompt_select" data-key={String(idx)}
+                                    aria-label="Override card prompt visibility"
                                     value={boolToTriState(override?.showPrompt)}
                                     onChange={(e) => updateCardOverride(card.id, { showPrompt: triStateToBool(e.target.value) })}
                                   >
@@ -961,7 +967,8 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                 <div className="input-group">
                                   <label>Formula</label>
                                   <select
-                                    data-testid={`card-override-formula-select-${idx}`}
+                                    data-testid="card.override_formula_select" data-key={String(idx)}
+                                    aria-label="Override card formula visibility"
                                     value={boolToTriState(override?.showFormula)}
                                     onChange={(e) => updateCardOverride(card.id, { showFormula: triStateToBool(e.target.value) })}
                                   >
@@ -973,7 +980,8 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                 <div className="input-group">
                                   <label>Terms</label>
                                   <select
-                                    data-testid={`card-override-terms-select-${idx}`}
+                                    data-testid="card.override_terms_select" data-key={String(idx)}
+                                    aria-label="Override card terms visibility"
                                     value={boolToTriState(override?.showTerms)}
                                     onChange={(e) => updateCardOverride(card.id, { showTerms: triStateToBool(e.target.value) })}
                                   >
@@ -985,7 +993,8 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                 <div className="input-group">
                                   <label>Term Names</label>
                                   <select
-                                    data-testid={`card-override-termnames-select-${idx}`}
+                                    data-testid="card.override_termnames_select" data-key={String(idx)}
+                                    aria-label="Override card term names visibility"
                                     value={boolToTriState(override?.showTermNames)}
                                     onChange={(e) => updateCardOverride(card.id, { showTermNames: triStateToBool(e.target.value) })}
                                   >
@@ -997,7 +1006,8 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                 <div className="input-group">
                                   <label>Term Defs</label>
                                   <select
-                                    data-testid={`card-override-termdefs-select-${idx}`}
+                                    data-testid="card.override_termdefs_select" data-key={String(idx)}
+                                    aria-label="Override card term definitions visibility"
                                     value={boolToTriState(override?.showTermDefinitions)}
                                     onChange={(e) => updateCardOverride(card.id, { showTermDefinitions: triStateToBool(e.target.value) })}
                                   >
@@ -1008,20 +1018,20 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                                 </div>
                               </div>
 
-                              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                              <div style={{ display: 'flex', gap: 'var(--sz-12)', flexWrap: 'wrap' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-6)', fontSize: 'var(--sz-12)' }}>
                                   <input
                                     type="checkbox"
-                                    data-testid={`card-override-span-toggle-${idx}`}
+                                    data-testid="card.override_span_toggle" data-key={String(idx)}
                                     checked={override?.spanAllColumns ?? false}
                                     onChange={(e) => updateCardOverride(card.id, { spanAllColumns: e.target.checked })}
                                   />
                                   Span all columns
                                 </label>
-                                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-6)', fontSize: 'var(--sz-12)' }}>
                                   <input
                                     type="checkbox"
-                                    data-testid={`card-override-break-toggle-${idx}`}
+                                    data-testid="card.override_break_toggle" data-key={String(idx)}
                                     checked={override?.pageBreakBefore ?? false}
                                     onChange={(e) => updateCardOverride(card.id, { pageBreakBefore: e.target.checked })}
                                   />
@@ -1039,12 +1049,12 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
 
               {/* Tab 3: Layout */}
               {activeTab === 'layout' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-16)' }}>
                   <div className="input-group">
-                    <label htmlFor="layout-page-size">Page Size</label>
+                    <label htmlFor="layout.pagesize_select">Page Size</label>
                     <select
-                      id="layout-page-size"
-                      data-testid="layout-pagesize-select"
+                      id="layout.pagesize_select"
+                      data-testid="layout.pagesize_select"
                       value={options.pageSize}
                       onChange={(e) =>
                         setOptions((prev) => ({
@@ -1065,7 +1075,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                     <div className="segmented-control">
                       <button
                         type="button"
-                        data-testid="layout-orient-portrait-btn"
+                        data-testid="layout.orient_portrait_btn"
                         className={`segmented-btn ${options.orientation === 'portrait' ? 'active' : ''}`}
                         onClick={() => setOptions((prev) => ({ ...prev, orientation: 'portrait' }))}
                       >
@@ -1073,7 +1083,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       </button>
                       <button
                         type="button"
-                        data-testid="layout-orient-landscape-btn"
+                        data-testid="layout.orient_landscape_btn"
                         className={`segmented-btn ${options.orientation === 'landscape' ? 'active' : ''}`}
                         onClick={() => setOptions((prev) => ({ ...prev, orientation: 'landscape' }))}
                       >
@@ -1083,10 +1093,10 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="layout-margins-select">Margins</label>
+                    <label htmlFor="layout.margins_select">Margins</label>
                     <select
-                      id="layout-margins-select"
-                      data-testid="layout-margins-select"
+                      id="layout.margins_select"
+                      data-testid="layout.margins_select"
                       value={options.marginPreset}
                       onChange={(e) =>
                         setOptions((prev) => ({
@@ -1102,10 +1112,10 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="layout-columns-select">Number of Columns (1 to 6)</label>
+                    <label htmlFor="layout.columns_select">Number of Columns (1 to 6)</label>
                     <select
-                      id="layout-columns-select"
-                      data-testid="layout-columns-select"
+                      id="layout.columns_select"
+                      data-testid="layout.columns_select"
                       value={options.columns}
                       onChange={(e) =>
                         setOptions((prev) => ({
@@ -1128,7 +1138,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                     <div className="segmented-control">
                       <button
                         type="button"
-                        data-testid="layout-fill-down-btn"
+                        data-testid="layout.fill_down_btn"
                         className={`segmented-btn ${options.fillOrder === 'down-columns' ? 'active' : ''}`}
                         onClick={() => setOptions((prev) => ({ ...prev, fillOrder: 'down-columns' }))}
                       >
@@ -1136,7 +1146,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       </button>
                       <button
                         type="button"
-                        data-testid="layout-fill-across-btn"
+                        data-testid="layout.fill_across_btn"
                         className={`segmented-btn ${options.fillOrder === 'across-rows' ? 'active' : ''}`}
                         onClick={() => setOptions((prev) => ({ ...prev, fillOrder: 'across-rows' }))}
                       >
@@ -1146,10 +1156,10 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="layout-container-style">Card Container Style</label>
+                    <label htmlFor="layout.container_style_select">Card Container Style</label>
                     <select
-                      id="layout-container-style"
-                      data-testid="layout-container-style-select"
+                      id="layout.container_style_select"
+                      data-testid="layout.container_style_select"
                       value={options.containerStyle}
                       onChange={(e) =>
                         setOptions((prev) => ({
@@ -1174,7 +1184,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                       <label className="switch">
                         <input
                           type="checkbox"
-                          data-testid="layout-group-categories-toggle"
+                          data-testid="layout.group_categories_toggle"
                           aria-labelledby="label-group-cat"
                           checked={options.groupByCategory}
                           onChange={(e) =>
@@ -1187,22 +1197,23 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
 
                     <div className="settings-row">
                       <div className="settings-label-group">
-                        <label htmlFor="layout-fit-pages-input" className="settings-label">Fit to N Pages Mode</label>
+                        <label htmlFor="layout.fit_pages_input" className="settings-label">Fit to N Pages Mode</label>
                         <span className="settings-desc">Auto-adjust scale to fit target page count</span>
                       </div>
                       <input
-                        id="layout-fit-pages-input"
+                        id="layout.fit_pages_input"
                         type="number"
-                        data-testid="layout-fit-pages-input"
+                        data-testid="layout.fit_pages_input"
                         min="1"
                         max="20"
                         placeholder="Off"
                         value={options.fitToPageCount || ''}
+                        onWheel={(e) => e.currentTarget.blur()}
                         onChange={(e) => {
                           const parsedPageCount = e.target.value ? parseInt(e.target.value, 10) : undefined;
                           setOptions((prev) => ({ ...prev, fitToPageCount: parsedPageCount }));
                         }}
-                        style={{ width: '80px', minHeight: '36px', height: '36px' }}
+                        style={{ width: 'var(--sz-80)', minHeight: 'var(--sz-36)', height: 'var(--sz-36)' }}
                       />
                     </div>
                   </div>
@@ -1211,12 +1222,12 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
 
               {/* Tab 4: Style */}
               {activeTab === 'style' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-16)' }}>
                   <div className="input-group">
-                    <label htmlFor="style-font-family">Font Family</label>
+                    <label htmlFor="style.font_family_select">Font Family</label>
                     <select
-                      id="style-font-family"
-                      data-testid="style-font-family-select"
+                      id="style.font_family_select"
+                      data-testid="style.font_family_select"
                       value={options.fontFamily}
                       onChange={(e) =>
                         setOptions((prev) => ({
@@ -1232,10 +1243,10 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="style-color-theme">Color Theme</label>
+                    <label htmlFor="style.color_theme_select">Color Theme</label>
                     <select
-                      id="style-color-theme"
-                      data-testid="style-color-theme-select"
+                      id="style.color_theme_select"
+                      data-testid="style.color_theme_select"
                       value={options.colorTheme}
                       onChange={(e) =>
                         setOptions((prev) => ({
@@ -1252,13 +1263,13 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="style-global-scale">
+                    <label htmlFor="style.global_scale_slider">
                       Global Text Scale: {options.globalScale.toFixed(2)}x
                     </label>
                     <input
-                      id="style-global-scale"
+                      id="style.global_scale_slider"
                       type="range"
-                      data-testid="style-global-scale-slider"
+                      data-testid="style.global_scale_slider"
                       min="0.5"
                       max="1.5"
                       step="0.05"
@@ -1273,13 +1284,13 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="style-formula-scale">
+                    <label htmlFor="style.formula_scale_slider">
                       Formula Scale: {options.formulaScale.toFixed(2)}x
                     </label>
                     <input
-                      id="style-formula-scale"
+                      id="style.formula_scale_slider"
                       type="range"
-                      data-testid="style-formula-scale-slider"
+                      data-testid="style.formula_scale_slider"
                       min="0.6"
                       max="1.6"
                       step="0.05"
@@ -1297,28 +1308,36 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
 
               {/* Tab 5: Presets */}
               {activeTab === 'presets' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-16)' }}>
                   <div className="settings-section-title">Built-In Presets</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-8)' }}>
                     {BUILTIN_PRESETS.map((preset, idx) => (
                       <div
                         key={preset.id}
-                        data-testid={`builtin-preset-item-${idx}`}
+                        data-testid="builtin.preset_item" data-key={String(idx)}
                         className="set-item"
+                        role="button"
+                        tabIndex={0}
                         style={{ cursor: 'pointer' }}
                         onClick={() => handleApplyPreset(preset)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleApplyPreset(preset);
+                          }
+                        }}
                       >
                         <div>
                           <div className="set-name">{preset.name}</div>
-                          <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                          <div style={{ fontSize: 'var(--sz-12)', color: 'var(--text-secondary)' }}>
                             {preset.description}
                           </div>
                         </div>
                         <button
                           type="button"
-                          data-testid={`builtin-preset-apply-btn-${idx}`}
+                          data-testid="builtin.preset_apply_btn" data-key={String(idx)}
                           className="btn-primary"
-                          style={{ minHeight: '34px', height: '34px', padding: '0 12px', fontSize: '13px', flex: 'none' }}
+                          style={{ minHeight: 'var(--sz-34)', height: 'var(--sz-34)', padding: '0 var(--sz-12)', fontSize: 'var(--sz-13)', flex: 'none' }}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleApplyPreset(preset);
@@ -1332,32 +1351,32 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
 
                   {customPresets.length > 0 && (
                     <>
-                      <div className="settings-section-title" style={{ marginTop: '12px' }}>
+                      <div className="settings-section-title" style={{ marginTop: 'var(--sz-12)' }}>
                         Custom Saved Presets
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-8)' }}>
                         {customPresets.map((preset, idx) => (
                           <div
                             key={preset.id}
-                            data-testid={`custom-preset-item-${idx}`}
+                            data-testid="custom.preset_item" data-key={String(idx)}
                             className="set-item"
                           >
                             <div className="set-name">{preset.name}</div>
-                            <div style={{ display: 'flex', gap: '8px' }}>
+                            <div style={{ display: 'flex', gap: 'var(--sz-8)' }}>
                               <button
                                 type="button"
-                                data-testid={`custom-preset-apply-btn-${idx}`}
+                                data-testid="custom.preset_apply_btn" data-key={String(idx)}
                                 className="btn-primary"
-                                style={{ minHeight: '34px', height: '34px', padding: '0 10px', fontSize: '12px', flex: 'none' }}
+                                style={{ minHeight: 'var(--sz-34)', height: 'var(--sz-34)', padding: '0 var(--sz-10)', fontSize: 'var(--sz-12)', flex: 'none' }}
                                 onClick={() => handleApplyPreset(preset)}
                               >
                                 Apply
                               </button>
                               <button
                                 type="button"
-                                data-testid={`custom-preset-delete-btn-${idx}`}
+                                data-testid="custom.preset_delete_btn" data-key={String(idx)}
                                 className="btn-danger"
-                                style={{ minHeight: '34px', height: '34px', padding: '0 10px', fontSize: '12px', flex: 'none' }}
+                                style={{ minHeight: 'var(--sz-34)', height: 'var(--sz-34)', padding: '0 var(--sz-10)', fontSize: 'var(--sz-12)', flex: 'none' }}
                                 onClick={() => handleDeletePreset(preset.id)}
                               >
                                 Delete
@@ -1369,20 +1388,20 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                     </>
                   )}
 
-                  <div className="input-group" style={{ marginTop: '14px' }}>
-                    <label htmlFor="new-preset-name">Save Current Configuration as Preset</label>
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                  <div className="input-group" style={{ marginTop: 'var(--sz-14)' }}>
+                    <label htmlFor="new.preset_name_input">Save Current Configuration as Preset</label>
+                    <div style={{ display: 'flex', gap: 'var(--sz-8)' }}>
                       <input
-                        id="new-preset-name"
+                        id="new.preset_name_input"
                         type="text"
-                        data-testid="new-preset-name-input"
+                        data-testid="new.preset_name_input"
                         placeholder="e.g. My Exam Layout"
                         value={newPresetName}
                         onChange={(e) => setNewPresetName(e.target.value)}
                       />
                       <button
                         type="button"
-                        data-testid="save-preset-submit-btn"
+                        data-testid="save.preset_submit_btn"
                         className="btn-primary"
                         disabled={!newPresetName.trim()}
                         onClick={handleSavePreset}
@@ -1399,29 +1418,29 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
         </div>
 
         <footer className="export-studio-footer">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-12)' }}>
             {isExporting && exportProgress && (
-              <span data-testid="export-progress-text" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+              <span data-testid="export.progress_text" style={{ fontSize: 'var(--sz-13)', color: 'var(--text-secondary)' }}>
                 {exportProgress.phase} ({exportProgress.current} / {exportProgress.total})
               </span>
             )}
             {exportError && (
-              <span data-testid="export-error-text" style={{ fontSize: '13px', color: 'var(--error)' }}>
+              <span data-testid="export.error_text" style={{ fontSize: 'var(--sz-13)', color: 'var(--error)' }}>
                 {exportError}
               </span>
             )}
             {exportSuccess && (
-              <span data-testid="export-success-text" style={{ fontSize: '13px', color: 'var(--success)', fontWeight: 600 }}>
+              <span data-testid="export.success_text" style={{ fontSize: 'var(--sz-13)', color: 'var(--success)', fontWeight: 600 }}>
                 Export Complete ({exportSuccess.filename})
               </span>
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: '12px' }}>
+          <div style={{ display: 'flex', gap: 'var(--sz-12)' }}>
             {isExporting ? (
               <button
                 type="button"
-                data-testid="export-cancel-btn"
+                data-testid="export.cancel_btn"
                 className="btn-danger"
                 onClick={handleCancelExport}
               >
@@ -1431,7 +1450,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
               <>
                 <button
                   type="button"
-                  data-testid="export-studio-cancel-btn"
+                  data-testid="export.studio_cancel_btn"
                   className="btn-secondary"
                   onClick={onClose}
                 >
@@ -1439,7 +1458,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                 </button>
                 <button
                   type="button"
-                  data-testid="export-pdf-action-btn"
+                  data-testid="export.pdf_action_btn"
                   className="btn-primary"
                   disabled={allCards.length === 0 || selectedCount === 0}
                   onClick={handleStartExport}

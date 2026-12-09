@@ -283,7 +283,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
     setTerms(next);
   };
 
-  const handleSave = (addAnother = false): void => {
+  const handleSave = (addAnother: boolean = false): void => {
     if (!title.trim() || !prompt.trim() || !latexAnswer.trim()) return;
 
     const newCard: FlashcardItem = {
@@ -353,13 +353,14 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
     <div
       className="modal-overlay"
       role="dialog"
+      data-testid="creator.dialog"
       aria-modal="true"
       aria-labelledby="card-creator-dialog-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-content" style={{ maxWidth: '760px', width: '95vw', maxHeight: '92vh', overflowY: 'auto' }}>
+      <div className="modal-content" style={{ maxWidth: 'var(--sz-760)', width: '95vw', maxHeight: '92vh', overflowY: 'auto' }}>
         <div className="modal-header">
           <div>
             <h2 id="card-creator-dialog-title" className="modal-title">
@@ -370,11 +371,11 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
             )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)' }}>
             <div className="segmented-control" role="group" aria-label="Creation Mode">
               <button
                 type="button"
-                data-testid="creator-tab-single-btn"
+                data-testid="creator.tab_single_btn"
                 className={`segmented-btn ${activeTab === 'single' ? 'active' : ''}`}
                 onClick={() => setActiveTab('single')}
               >
@@ -382,7 +383,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </button>
               <button
                 type="button"
-                data-testid="creator-tab-bulk-btn"
+                data-testid="creator.tab_bulk_btn"
                 className={`segmented-btn ${activeTab === 'bulk' ? 'active' : ''}`}
                 onClick={() => setActiveTab('bulk')}
               >
@@ -392,7 +393,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
 
             <button
               type="button"
-              data-testid="creator-close-btn"
+              data-testid="creator.close_btn"
               className="modal-close-btn"
               onClick={onClose}
               aria-label="Close dialog"
@@ -403,13 +404,13 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
         </div>
 
         {activeTab === 'single' ? (
-          <div className="modal-form" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 130px', gap: '12px' }}>
+          <div className="modal-form" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-14)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr var(--sz-130)', gap: 'var(--sz-12)' }}>
               <div className="input-group">
-                <label htmlFor="card-title">Card Title *</label>
+                <label htmlFor="creator.title_input">Card Title *</label>
                 <input
-                  id="card-title"
-                  data-testid="creator-title-input"
+                  id="creator.title_input"
+                  data-testid="creator.title_input"
                   type="text"
                   value={title}
                   onChange={(e): void => setTitle(e.target.value)}
@@ -419,10 +420,10 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </div>
 
               <div className="input-group">
-                <label htmlFor="card-category">Category / Topic</label>
+                <label htmlFor="creator.category_input">Category / Topic</label>
                 <input
-                  id="card-category"
-                  data-testid="creator-category-input"
+                  id="creator.category_input"
+                  data-testid="creator.category_input"
                   type="text"
                   value={category}
                   onChange={(e): void => setCategory(e.target.value)}
@@ -431,10 +432,10 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </div>
 
               <div className="input-group">
-                <label htmlFor="card-checker">Checker</label>
+                <label htmlFor="creator.checker_select">Checker</label>
                 <select
-                  id="card-checker"
-                  data-testid="creator-checker-select"
+                  id="creator.checker_select"
+                  data-testid="creator.checker_select"
                   value={checker}
                   onChange={(e): void => setChecker(e.target.value as FlashcardCheckerKind)}
                 >
@@ -446,10 +447,10 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
             </div>
 
             <div className="input-group">
-              <label htmlFor="card-prompt">Question / Prompt *</label>
+              <label htmlFor="creator.prompt_input">Question / Prompt *</label>
               <textarea
-                id="card-prompt"
-                data-testid="creator-prompt-input"
+                id="creator.prompt_input"
+                data-testid="creator.prompt_input"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="State the equation relating pressure, volume, moles and temperature..."
@@ -460,18 +461,18 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
             {/* Equation Editor */}
             <div className="input-group">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <label htmlFor="card-answer-input">Equation Answer (LaTeX / Math) *</label>
+                <label htmlFor="creator.answer_input">Equation Answer (LaTeX / Math) *</label>
                 <span className="input-helper">Live preview updates as you type</span>
               </div>
 
-              <div style={{ display: 'flex', gap: '4px', marginBottom: '4px', overflowX: 'auto' }}>
+              <div style={{ display: 'flex', gap: 'var(--sz-4)', marginBottom: 'var(--sz-4)', overflowX: 'auto' }}>
                 {TOOLBAR_CATEGORIES.map((cat, idx) => (
                   <button
                     key={cat.name}
                     type="button"
-                    data-testid={`creator-toolbar-cat-${idx}`}
+                    data-testid="creator.toolbar_cat" data-key={String(idx)}
                     className={`segmented-btn ${activeCategory === cat.name ? 'active' : ''}`}
-                    style={{ fontSize: '12px', padding: '4px 8px', minHeight: '32px' }}
+                    style={{ fontSize: 'var(--sz-12)', padding: 'var(--sz-4) var(--sz-8)', minHeight: 'var(--sz-32)' }}
                     onClick={() => setActiveCategory(cat.name)}
                   >
                     {cat.name}
@@ -484,7 +485,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                   <button
                     key={item.label}
                     type="button"
-                    data-testid={`creator-toolbar-item-${idx}`}
+                    data-testid="creator.toolbar_item" data-key={String(idx)}
                     className="toolbar-btn"
                     title={item.title}
                     onClick={() => insertSnippet(item.snippet)}
@@ -495,8 +496,8 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </div>
 
               <textarea
-                id="card-answer-input"
-                data-testid="creator-answer-input"
+                id="creator.answer_input"
+                data-testid="creator.answer_input"
                 ref={mathInputRef}
                 value={latexAnswer}
                 onChange={(e) => setLatexAnswer(e.target.value)}
@@ -504,20 +505,20 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 rows={3}
                 style={{
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '16px',
+                  fontSize: 'var(--sz-16)',
                   lineHeight: '1.4',
                   resize: 'vertical',
                 }}
               />
 
               {validationError && (
-                <div style={{ color: 'var(--error)', fontSize: '13px', display: 'flex', gap: '6px' }}>
+                <div style={{ color: 'var(--error)', fontSize: 'var(--sz-13)', display: 'flex', gap: 'var(--sz-6)' }}>
                   <strong>Syntax notice:</strong>
                   <span>{validationError}</span>
                 </div>
               )}
 
-              <div className="preview-card" style={{ minHeight: '56px' }}>
+              <div className="preview-card" style={{ minHeight: 'var(--sz-56)' }}>
                 {latexAnswer.trim() ? (
                   checker === 'text' || checker === 'numeric' ? (
                     <span>{latexAnswer}</span>
@@ -531,19 +532,19 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
             </div>
 
             {/* Compact PDF Cheat Sheet Section */}
-            <div className="settings-section" style={{ border: '1px solid var(--border)', borderRadius: '12px', padding: '12px', background: 'var(--bg-card-secondary)' }}>
-              <span className="settings-section-title" style={{ marginBottom: '2px' }}>
+            <div className="settings-section" style={{ border: 'var(--sz-1) solid var(--border)', borderRadius: 'var(--sz-12)', padding: 'var(--sz-12)', background: 'var(--bg-card-secondary)' }}>
+              <span className="settings-section-title" style={{ marginBottom: 'var(--sz-2)' }}>
                 Cheat Sheet Summary Fields (Optional Short PDF Text)
               </span>
-              <span className="settings-desc" style={{ marginBottom: '6px' }}>
+              <span className="settings-desc" style={{ marginBottom: 'var(--sz-6)' }}>
                 Shorter prompt cue and key note shown when generating compact cheat sheets instead of long explanations.
               </span>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sz-10)' }}>
                 <div className="input-group">
-                  <label htmlFor="card-short-prompt">Short Cheat Sheet Prompt / Cue</label>
+                  <label htmlFor="creator.short_prompt_input">Short Cheat Sheet Prompt / Cue</label>
                   <input
-                    id="card-short-prompt"
-                    data-testid="creator-short-prompt-input"
+                    id="creator.short_prompt_input"
+                    data-testid="creator.short_prompt_input"
                     type="text"
                     value={shortPrompt}
                     onChange={(e) => setShortPrompt(e.target.value)}
@@ -551,10 +552,10 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                   />
                 </div>
                 <div className="input-group">
-                  <label htmlFor="card-cheatsheet-note">Extra Cheat Sheet Note</label>
+                  <label htmlFor="creator.cheatsheet_note_input">Extra Cheat Sheet Note</label>
                   <input
-                    id="card-cheatsheet-note"
-                    data-testid="creator-cheatsheet-note-input"
+                    id="creator.cheatsheet_note_input"
+                    data-testid="creator.cheatsheet_note_input"
                     type="text"
                     value={cheatSheetNote}
                     onChange={(e) => setCheatSheetNote(e.target.value)}
@@ -565,20 +566,20 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
             </div>
 
             {/* Terms Section */}
-            <div className="settings-section" style={{ border: '1px solid var(--border)', borderRadius: '12px', padding: '12px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <div className="settings-section" style={{ border: 'var(--sz-1) solid var(--border)', borderRadius: 'var(--sz-12)', padding: 'var(--sz-12)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sz-8)' }}>
                 <div>
-                  <span className="settings-section-title" style={{ fontSize: '14px' }}>Term Definitions</span>
-                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                  <span className="settings-section-title" style={{ fontSize: 'var(--sz-14)' }}>Term Definitions</span>
+                  <div style={{ fontSize: 'var(--sz-12)', color: 'var(--text-secondary)' }}>
                     {terms.length > 0 ? `${definedCount} of ${terms.length} terms defined` : 'Define variables and parameters in this formula'}
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  data-testid="creator-detect-terms-btn"
+                  data-testid="creator.detect_terms_btn"
                   className="btn-secondary"
-                  style={{ minHeight: '34px', height: '34px', fontSize: '13px', padding: '0 12px', flex: 'none' }}
+                  style={{ minHeight: 'var(--sz-34)', height: 'var(--sz-34)', fontSize: 'var(--sz-13)', padding: '0 var(--sz-12)', flex: 'none' }}
                   onClick={handleDetectTerms}
                   disabled={!latexAnswer.trim()}
                 >
@@ -587,15 +588,15 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </div>
 
               {diff.stale.length > 0 && (
-                <div style={{ backgroundColor: 'var(--error-bg)', border: '1px solid var(--error)', padding: '8px 12px', borderRadius: '8px', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '12px', color: 'var(--error)' }}>
+                <div style={{ backgroundColor: 'var(--error-bg)', border: 'var(--sz-1) solid var(--error)', padding: 'var(--sz-8) var(--sz-12)', borderRadius: 'var(--sz-8)', marginBottom: 'var(--sz-10)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 'var(--sz-12)', color: 'var(--error)' }}>
                     Notice: {diff.stale.length} term(s) absent from current formula: {diff.stale.map((s) => s.symbol).join(', ')}
                   </span>
                   <button
                     type="button"
-                    data-testid="creator-remove-stale-btn"
+                    data-testid="creator.remove_stale_btn"
                     className="btn-secondary"
-                    style={{ minHeight: '28px', height: '28px', fontSize: '11px', padding: '0 8px', flex: 'none' }}
+                    style={{ minHeight: 'var(--sz-28)', height: 'var(--sz-28)', fontSize: 'var(--sz-11)', padding: '0 var(--sz-8)', flex: 'none' }}
                     onClick={handleRemoveStaleTerms}
                   >
                     Remove Stale
@@ -603,7 +604,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 </div>
               )}
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '35vh', overflowY: 'auto' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-8)', maxHeight: '35vh', overflowY: 'auto' }}>
                 {terms.map((term, idx) => {
                   const isDefined = !!term.definition?.trim();
                   const suggestions = getSuggestionsForSymbol(term.symbol);
@@ -611,32 +612,32 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                   return (
                     <div
                       key={idx}
-                      data-testid={`creator-term-row-${idx}`}
+                      data-testid="creator.term_row" data-key={String(idx)}
                       style={{
-                        padding: '10px',
-                        borderRadius: '8px',
+                        padding: 'var(--sz-10)',
+                        borderRadius: 'var(--sz-8)',
                         backgroundColor: 'var(--bg-card-secondary)',
-                        border: isDefined ? '1px solid var(--border)' : '1px solid var(--error)',
+                        border: isDefined ? 'var(--sz-1) solid var(--border)' : 'var(--sz-1) solid var(--error)',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <span style={{ fontSize: '18px', fontWeight: 600, minWidth: '36px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sz-6)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-10)' }}>
+                          <span style={{ fontSize: 'var(--sz-18)', fontWeight: 600, minWidth: 'var(--sz-36)' }}>
                             <MathDisplay latex={term.symbol} display={false} />
                           </span>
                           {!isDefined && (
-                            <span className="deck-tag" style={{ backgroundColor: 'var(--error-bg)', color: 'var(--error)', fontSize: '11px' }}>
+                            <span className="deck-tag" style={{ backgroundColor: 'var(--error-bg)', color: 'var(--error)', fontSize: 'var(--sz-11)' }}>
                               Undefined
                             </span>
                           )}
                         </div>
 
-                        <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', gap: 'var(--sz-4)', alignItems: 'center' }}>
                           <button
                             type="button"
-                            data-testid={`creator-term-up-${idx}`}
+                            data-testid="creator.term_up" data-key={String(idx)}
                             className="toolbar-btn"
-                            style={{ minHeight: '32px', height: '32px', minWidth: '38px', fontSize: '12px' }}
+                            style={{ minHeight: 'var(--sz-32)', height: 'var(--sz-32)', minWidth: 'var(--sz-38)', fontSize: 'var(--sz-12)' }}
                             disabled={idx === 0}
                             onClick={() => handleMoveTerm(idx, 'up')}
                             title="Move up"
@@ -645,9 +646,9 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                           </button>
                           <button
                             type="button"
-                            data-testid={`creator-term-down-${idx}`}
+                            data-testid="creator.term_down" data-key={String(idx)}
                             className="toolbar-btn"
-                            style={{ minHeight: '32px', height: '32px', minWidth: '42px', fontSize: '12px' }}
+                            style={{ minHeight: 'var(--sz-32)', height: 'var(--sz-32)', minWidth: 'var(--sz-42)', fontSize: 'var(--sz-12)' }}
                             disabled={idx === terms.length - 1}
                             onClick={() => handleMoveTerm(idx, 'down')}
                             title="Move down"
@@ -657,9 +658,9 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                           {onApplyTermToSetGlossary && (
                             <button
                               type="button"
-                              data-testid={`creator-term-apply-glossary-${idx}`}
+                              data-testid="creator.term_apply_glossary" data-key={String(idx)}
                               className="toolbar-btn"
-                              style={{ fontSize: '11px', padding: '0 8px', minHeight: '32px', height: '32px' }}
+                              style={{ fontSize: 'var(--sz-11)', padding: '0 var(--sz-8)', minHeight: 'var(--sz-32)', height: 'var(--sz-32)' }}
                               title={`Save definition to ${deckName || 'this deck'} glossary`}
                               onClick={() => onApplyTermToSetGlossary(term)}
                             >
@@ -668,9 +669,9 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                           )}
                           <button
                             type="button"
-                            data-testid={`creator-term-delete-${idx}`}
+                            data-testid="creator.term_delete" data-key={String(idx)}
                             className="toolbar-btn"
-                            style={{ color: 'var(--error)', minHeight: '32px', height: '32px', minWidth: '32px' }}
+                            style={{ color: 'var(--error)', minHeight: 'var(--sz-32)', height: 'var(--sz-32)', minWidth: 'var(--sz-32)' }}
                             onClick={() => handleRemoveTerm(idx)}
                             title="Remove term"
                           >
@@ -680,15 +681,15 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                       </div>
 
                       {suggestions.length > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' }}>
-                          <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Suggestions:</span>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sz-4)', marginBottom: 'var(--sz-6)' }}>
+                          <span style={{ fontSize: 'var(--sz-11)', color: 'var(--text-secondary)' }}>Suggestions:</span>
                           {suggestions.map((sugg, sIdx) => (
                             <button
                               key={sIdx}
                               type="button"
-                              data-testid={`creator-term-${idx}-suggestion-${sIdx}`}
+                              data-testid="creator.term_suggestion" data-key={String(idx)} data-key2={String(sIdx)}
                               className="toolbar-btn"
-                              style={{ fontSize: '11px', padding: '2px 6px', height: 'auto', minHeight: '26px' }}
+                              style={{ fontSize: 'var(--sz-11)', padding: 'var(--sz-2) var(--sz-6)', height: 'auto', minHeight: 'var(--sz-26)' }}
                               onClick={() =>
                                 handleUpdateTerm(idx, {
                                   ...term,
@@ -704,49 +705,49 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                         </div>
                       )}
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '8px', marginBottom: '6px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 'var(--sz-8)', marginBottom: 'var(--sz-6)' }}>
                         <input
                           type="text"
-                          data-testid={`creator-term-name-${idx}`}
+                          data-testid="creator.term_name" data-key={String(idx)}
                           value={term.name || ''}
                           onChange={(e) => handleUpdateTerm(idx, { ...term, name: e.target.value })}
                           placeholder="Full name (e.g. Kinematic viscosity)"
-                          style={{ fontSize: '13px', padding: '6px 8px' }}
+                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
                         />
                         <input
                           type="text"
-                          data-testid={`creator-term-shortname-${idx}`}
+                          data-testid="creator.term_shortname" data-key={String(idx)}
                           value={term.shortName || ''}
                           onChange={(e) => handleUpdateTerm(idx, { ...term, shortName: e.target.value })}
                           placeholder="Short cheat label"
-                          style={{ fontSize: '13px', padding: '6px 8px' }}
+                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
                         />
                         <input
                           type="text"
-                          data-testid={`creator-term-units-${idx}`}
+                          data-testid="creator.term_units" data-key={String(idx)}
                           value={term.units || ''}
                           onChange={(e) => handleUpdateTerm(idx, { ...term, units: e.target.value })}
                           placeholder="Units (e.g. m^2/s)"
-                          style={{ fontSize: '13px', padding: '6px 8px' }}
+                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
                         />
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sz-8)' }}>
                         <textarea
-                          data-testid={`creator-term-definition-${idx}`}
+                          data-testid="creator.term_definition" data-key={String(idx)}
                           value={term.definition || ''}
                           onChange={(e) => handleUpdateTerm(idx, { ...term, definition: e.target.value })}
                           placeholder="Full definition of this quantity..."
                           rows={2}
-                          style={{ fontSize: '13px', padding: '6px 8px' }}
+                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
                         />
                         <textarea
-                          data-testid={`creator-term-shortdef-${idx}`}
+                          data-testid="creator.term_shortdef" data-key={String(idx)}
                           value={term.shortDefinition || ''}
                           onChange={(e) => handleUpdateTerm(idx, { ...term, shortDefinition: e.target.value })}
                           placeholder="Short cheat sheet definition (optional)..."
                           rows={2}
-                          style={{ fontSize: '13px', padding: '6px 8px' }}
+                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
                         />
                       </div>
                     </div>
@@ -754,20 +755,20 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 })}
               </div>
 
-              <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+              <div style={{ display: 'flex', gap: 'var(--sz-8)', marginTop: 'var(--sz-10)' }}>
                 <input
                   type="text"
-                  data-testid="creator-manual-symbol-input"
+                  data-testid="creator.manual_symbol_input"
                   value={manualSymbolInput}
                   onChange={(e) => setManualSymbolInput(e.target.value)}
                   placeholder="Add manual symbol (e.g. \nabla or \partial)"
-                  style={{ flex: 1, fontSize: '13px' }}
+                  style={{ flex: 1, fontSize: 'var(--sz-13)' }}
                 />
                 <button
                   type="button"
-                  data-testid="creator-add-manual-term-btn"
+                  data-testid="creator.add_manual_term_btn"
                   className="btn-secondary"
-                  style={{ minHeight: '34px', height: '34px', fontSize: '13px', padding: '0 12px', flex: 'none' }}
+                  style={{ minHeight: 'var(--sz-34)', height: 'var(--sz-34)', fontSize: 'var(--sz-13)', padding: '0 var(--sz-12)', flex: 'none' }}
                   onClick={handleAddManualTerm}
                   disabled={!manualSymbolInput.trim()}
                 >
@@ -776,12 +777,12 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sz-12)' }}>
               <div className="input-group">
-                <label htmlFor="card-hint">Hint (Optional)</label>
+                <label htmlFor="creator.hint_input">Hint (Optional)</label>
                 <input
-                  id="card-hint"
-                  data-testid="creator-hint-input"
+                  id="creator.hint_input"
+                  data-testid="creator.hint_input"
                   type="text"
                   value={hint}
                   onChange={(e) => setHint(e.target.value)}
@@ -790,10 +791,10 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </div>
 
               <div className="input-group">
-                <label htmlFor="card-explanation">Explanation / Derivation (Optional)</label>
+                <label htmlFor="creator.explanation_input">Explanation / Derivation (Optional)</label>
                 <input
-                  id="card-explanation"
-                  data-testid="creator-explanation-input"
+                  id="creator.explanation_input"
+                  data-testid="creator.explanation_input"
                   type="text"
                   value={explanation}
                   onChange={(e) => setExplanation(e.target.value)}
@@ -802,21 +803,21 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </div>
             </div>
 
-            <div className="modal-actions" style={{ justifyContent: 'space-between', marginTop: '8px' }}>
+            <div className="modal-actions" style={{ justifyContent: 'space-between', marginTop: 'var(--sz-8)' }}>
               <button
                 type="button"
-                data-testid="creator-cancel-btn"
+                data-testid="creator.cancel_btn"
                 className="btn-secondary"
                 onClick={onClose}
               >
                 Cancel
               </button>
 
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ display: 'flex', gap: 'var(--sz-8)' }}>
                 {!initialCard && (
                   <button
                     type="button"
-                    data-testid="creator-save-another-btn"
+                    data-testid="creator.save_another_btn"
                     className="btn-secondary"
                     onClick={() => handleSave(true)}
                     disabled={!title.trim() || !prompt.trim() || !latexAnswer.trim()}
@@ -826,7 +827,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 )}
                 <button
                   type="button"
-                  data-testid="creator-save-btn"
+                  data-testid="creator.save_btn"
                   className="btn-primary"
                   onClick={() => handleSave(false)}
                   disabled={!title.trim() || !prompt.trim() || !latexAnswer.trim()}
@@ -837,12 +838,12 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
             </div>
           </div>
         ) : (
-          <div className="modal-form" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div className="modal-form" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-14)' }}>
             <div className="input-group">
-              <label htmlFor="bulk-delimiter">Separator between Term & Equation</label>
+              <label htmlFor="creator.bulk_delimiter_select">Separator between Term & Equation</label>
               <select
-                id="bulk-delimiter"
-                data-testid="creator-bulk-delimiter-select"
+                id="creator.bulk_delimiter_select"
+                data-testid="creator.bulk_delimiter_select"
                 value={bulkDelimiter}
                 onChange={(e) => setBulkDelimiter(e.target.value)}
               >
@@ -855,47 +856,39 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
             </div>
 
             <div className="input-group">
-              <label htmlFor="bulk-cards-text">Paste Cards (One card per line)</label>
+              <label htmlFor="creator.bulk_textarea">Paste Cards (One card per line)</label>
               <textarea
-                id="bulk-cards-text"
-                data-testid="creator-bulk-textarea"
+                id="creator.bulk_textarea"
+                data-testid="creator.bulk_textarea"
                 value={bulkText}
                 onChange={(e) => setBulkText(e.target.value)}
                 placeholder={'Ideal Gas Law\tPV = nRT\nKinetic Energy\tE = \\frac{1}{2}mv^2\nOhm\'s Law\tV = IR'}
                 rows={8}
-                style={{ fontFamily: 'var(--font-mono)', fontSize: '14px' }}
+                style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--sz-14)' }}
               />
               <span className="input-helper">
                 Format: Term &lt;delimiter&gt; Equation [&lt;delimiter&gt; Hint &lt;delimiter&gt; Explanation &lt;delimiter&gt; Cheat Sheet Note]
               </span>
             </div>
 
-            <div className="modal-actions" style={{ justifyContent: 'space-between', marginTop: '12px', flexWrap: 'wrap' }}>
+            <div className="modal-actions" style={{ justifyContent: 'space-between', marginTop: 'var(--sz-12)', flexWrap: 'wrap' }}>
               <button
                 type="button"
-                data-testid="creator-bulk-cancel-btn"
+                data-testid="creator.bulk_cancel_btn"
                 className="btn-secondary"
                 onClick={onClose}
               >
                 Cancel
               </button>
-              <div style={{ display: 'flex', gap: '8px', flex: 1, justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: 'var(--sz-8)', flex: 1, justifyContent: 'flex-end' }}>
                 {onOpenImport && (
-                  <button
-                    type="button"
-                    data-testid="creator-bulk-open-importer-btn"
-                    className="btn-secondary"
-                    onClick={(): void => {
-                      onClose();
-                      onOpenImport(bulkText);
-                    }}
-                  >
+                  <button type="button" data-testid="creator.bulk_open_importer_btn" className="btn-secondary" onClick={(): void => { onClose(); onOpenImport(bulkText); }}>
                     File & Preview Importer
                   </button>
                 )}
                 <button
                   type="button"
-                  data-testid="creator-bulk-submit-btn"
+                  data-testid="creator.bulk_submit_btn"
                   className="btn-primary"
                   onClick={handleBulkImport}
                   disabled={!bulkText.trim()}
