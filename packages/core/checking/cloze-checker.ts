@@ -13,13 +13,14 @@ export class ClozeChecker implements AnswerChecker {
   readonly id = 'cloze';
 
   check(given: string | string[], expected: string, options?: Record<string, unknown>): Verdict {
-    // Parse the expected string to extract cloze deletion texts.
     // Format: {{c1::hidden text}} or {{c1::hidden text::hint}}
-    const clozeRegex = /{{c\d+::(.*?)(?:::.*?)?}}/g;
+    const clozeRegex = /\{\{c\d+::([^}]*)\}\}/g;
     const expectedTexts: string[] = [];
     let match;
     while ((match = clozeRegex.exec(expected)) !== null) {
-      expectedTexts.push(match[1]);
+      const inner = match[1];
+      const hintSep = inner.indexOf('::');
+      expectedTexts.push(hintSep >= 0 ? inner.slice(0, hintSep) : inner);
     }
 
     if (expectedTexts.length === 0) {

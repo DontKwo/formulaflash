@@ -138,7 +138,7 @@ export const ExportOptionsSchema = z.object({
   // Sort & selection
   sortOrder: CardSortOrderSchema.default('original'),
   selectedCardIds: z.array(z.string()).default([]),
-  cardOverrides: z.record(CardOverrideSchema).default({}),
+  cardOverrides: z.record(z.string(), CardOverrideSchema).default({}),
 });
 export type ExportOptions = z.infer<typeof ExportOptionsSchema>;
 

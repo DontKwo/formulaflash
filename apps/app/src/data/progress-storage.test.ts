@@ -24,6 +24,8 @@ import {
   recordCardOutcome,
   overrideLastOutcome,
   computeMasteryStats,
+  countDueCards,
+  migrateCardLearnRecord,
   loadStarredIds,
   toggleStarredId,
   loadStudyActivity,
@@ -130,5 +132,30 @@ describe('progress-storage helpers', () => {
 
     // Repeated override with the same prior snapshot is idempotent
     expect(overrideLastOutcome(freshOverride, 'c2', undefined)).toEqual(freshOverride);
+  });
+
+  it('migrates legacy mastery records to include FSRS due dates while keeping levels (#33)', () => {
+    const fixedNow = 1_750_000_000_000;
+    const legacyMap = {
+      c1: { level: 1 as const, streak: 1, seen: 2, right: 1, wrong: 1 },
+      c2: { level: 3 as const, streak: 4, seen: 4, right: 4, wrong: 0 },
+    };
+    fakeLocalStorage.setItem('formulaflash_progress_legacy', JSON.stringify(legacyMap));
+
+    const loaded = loadProgressMap('legacy', fixedNow);
+    expect(loaded.c1.level).toBe(1);
+    expect(loaded.c1.seen).toBe(2);
+    expect(loaded.c1.fsrs?.due).toBeLessThanOrEqual(fixedNow);
+    expect(loaded.c2.level).toBe(3);
+    expect(loaded.c2.fsrs?.due).toBeGreaterThan(fixedNow);
+
+    const cards: FlashcardItem[] = [
+      { id: 'c1', category: 'CFD', title: 'A', prompt: 'A', latexAnswer: 'a', hint: '', explanation: '' },
+      { id: 'c2', category: 'CFD', title: 'B', prompt: 'B', latexAnswer: 'b', hint: '', explanation: '' },
+      { id: 'c3', category: 'CFD', title: 'C', prompt: 'C', latexAnswer: 'c', hint: '', explanation: '' },
+    ];
+    expect(countDueCards(cards, loaded, fixedNow)).toBe(2);
+    const idempotent = migrateCardLearnRecord('c1', loaded.c1, fixedNow + 99999);
+    expect(idempotent).toBe(loaded.c1);
   });
 });

@@ -46,3 +46,50 @@ export function buildStudyOrder<T>(cards: readonly T[], shuffle: boolean, seed: 
 
   return copy;
 }
+
+export interface DueOrderRecord {
+  seen: number;
+  fsrs?: { due: number };
+}
+
+export function buildDuePriorityOrder<T extends { id: string }>(
+  cards: readonly T[],
+  progress: Record<string, DueOrderRecord | undefined>,
+  shuffle: boolean,
+  seed: number,
+  now: number = Date.now()
+): T[] {
+  if (cards.length <= 1) return [...cards];
+
+  const endOfToday = new Date(now);
+  endOfToday.setHours(23, 59, 59, 999);
+  const cutoffMs = endOfToday.getTime();
+
+  const dueReviewed: Array<{ card: T; due: number }> = [];
+  const unseen: T[] = [];
+  const future: Array<{ card: T; due: number }> = [];
+
+  for (const card of cards) {
+    const rec = progress[card.id];
+    if (!rec || rec.seen === 0) {
+      unseen.push(card);
+    } else {
+      const due = rec.fsrs?.due ?? now;
+      if (due <= cutoffMs) {
+        dueReviewed.push({ card, due });
+      } else {
+        future.push({ card, due });
+      }
+    }
+  }
+
+  dueReviewed.sort((a, b): number => a.due - b.due);
+  future.sort((a, b): number => a.due - b.due);
+  const orderedUnseen = buildStudyOrder(unseen, shuffle, seed);
+
+  return [
+    ...dueReviewed.map((item): T => item.card),
+    ...orderedUnseen,
+    ...future.map((item): T => item.card),
+  ];
+}

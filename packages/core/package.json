@@ -9,11 +9,11 @@
   },
   "dependencies": {
     "@cortex-js/compute-engine": "^0.175.0",
-    "zod": "^3.22.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "typescript": "^5.0.0",
-    "vitest": "^1.0.0"
+    "vitest": "^5.1.2"
   },
   "author": "DontKwo",
   "license": "MIT",

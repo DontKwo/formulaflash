@@ -8,7 +8,7 @@ import {
   type DetectedCheckerKind,
 } from './math-detector.js';
 
-export type ImportFormat = 'flashset' | 'tsv' | 'csv' | 'semicolon' | 'pipe' | 'hyphen' | 'delimited';
+export type ImportFormat = 'flashset' | 'apkg' | 'tsv' | 'csv' | 'semicolon' | 'pipe' | 'hyphen' | 'delimited';
 
 export interface ImportedCardDraft {
   id: string;
@@ -88,15 +88,53 @@ const NAMED_ENTITIES: Record<string, string> = {
 const HEADER_FRONT_ALIASES = new Set(['front', 'term', 'question', 'prompt', 'title', 'word']);
 const HEADER_BACK_ALIASES = new Set(['back', 'definition', 'answer', 'equation', 'formula', 'meaning']);
 
-// Strip HTML tags and scripts safely in pure TS and decode standard HTML entities.
+function stripBlockedTagBlock(input: string, tagName: string): string {
+  const openToken = `<${tagName}`;
+  const closeToken = `</${tagName}`;
+  let out = input;
+  for (;;) {
+    const lower = out.toLowerCase();
+    const startIdx = lower.indexOf(openToken);
+    if (startIdx < 0) break;
+    const endStart = lower.indexOf(closeToken, startIdx);
+    if (endStart < 0) {
+      out = out.slice(0, startIdx);
+      break;
+    }
+    const closeEnd = lower.indexOf('>', endStart);
+    if (closeEnd < 0) {
+      out = out.slice(0, startIdx);
+      break;
+    }
+    out = out.slice(0, startIdx) + out.slice(closeEnd + 1);
+  }
+  return out;
+}
+
+// Strip HTML tags and scripts cleanly in O(n) without regex backtracking and decode entities.
 export function stripHtmlAndDecodeEntities(raw: string): string {
   if (!raw) return '';
-  let s = raw
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<\s*br\s*\/?>/gi, ' ')
-    .replace(/<\/(?:p|div|li|tr|h[1-6])>/gi, ' ')
-    .replace(/<[^>]+>/g, '');
+  let s = stripBlockedTagBlock(stripBlockedTagBlock(raw, 'script'), 'style');
+  s = s.replace(/<\s{0,4}br\s{0,4}\/?>/gi, ' ');
+  s = s.replace(/<\/(?:p|div|li|tr|h[1-6])>/gi, ' ');
+
+  let stripped = '';
+  let inTag = false;
+  for (let idx = 0; idx < s.length; idx++) {
+    const ch = s[idx];
+    if (ch === '<') {
+      inTag = true;
+      continue;
+    }
+    if (ch === '>') {
+      inTag = false;
+      continue;
+    }
+    if (!inTag) {
+      stripped += ch;
+    }
+  }
+  s = stripped;
 
   s = s.replace(/&([a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);/g, (_full: string, entity: string): string => {
     if (entity.startsWith('#x') || entity.startsWith('#X')) {

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
+  parseApkgBytes,
   parseImportInput,
   type DetectedCheckerKind,
   type ImportedCardDraft,
@@ -41,6 +42,7 @@ function nextCheckerKind(current: DetectedCheckerKind): DetectedCheckerKind {
 
 function formatDetectedBadge(parsed: ImportParseResult): string {
   if (parsed.format === 'flashset') return '.flashset JSON';
+  if (parsed.format === 'apkg') return '.apkg Anki Package';
   if (parsed.detectedDelimiter && DELIMITER_LABELS[parsed.detectedDelimiter]) {
     return DELIMITER_LABELS[parsed.detectedDelimiter];
   }
@@ -63,6 +65,8 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
   const [swapFrontBack, setSwapFrontBack] = useState(false);
   const [checkerOverrides, setCheckerOverrides] = useState<Record<number, DetectedCheckerKind>>({});
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [apkgParsed, setApkgParsed] = useState<ImportParseResult | null>(null);
+  const [binaryError, setBinaryError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect((): (() => void) => {
@@ -74,12 +78,15 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
   }, [onClose]);
 
   const parsed = useMemo((): ImportParseResult => {
+    if (apkgParsed && !rawText.trim()) {
+      return apkgParsed;
+    }
     return parseImportInput(rawText, {
       delimiter: delimiterOverride,
       swapFrontBack,
       defaultCategory: newSetCategory.trim() || 'Imported',
     });
-  }, [rawText, delimiterOverride, swapFrontBack, newSetCategory]);
+  }, [apkgParsed, rawText, delimiterOverride, swapFrontBack, newSetCategory]);
 
   // Reset per-row checker overrides when parsed input text or delimiter changes.
   useEffect((): void => {
@@ -118,10 +125,27 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadedFileName(file.name);
-    const baseName = file.name.replace(/\.(tsv|csv|txt|flashset)$/i, '');
+    setBinaryError(null);
+    const baseName = file.name.replace(/\.(tsv|csv|txt|flashset|apkg)$/i, '');
     if (!newSetName.trim() && baseName) {
       setNewSetName(baseName);
     }
+    if (/\.apkg$/i.test(file.name)) {
+      void file.arrayBuffer().then(async (buf: ArrayBuffer): Promise<void> => {
+        try {
+          const result = await parseApkgBytes(new Uint8Array(buf), {
+            defaultCategory: newSetCategory.trim() || 'Imported',
+          });
+          setRawText('');
+          setApkgParsed(result);
+        } catch (err: unknown) {
+          setApkgParsed(null);
+          setBinaryError(err instanceof Error ? err.message : 'Unable to parse .apkg file.');
+        }
+      });
+      return;
+    }
+    setApkgParsed(null);
     const reader = new FileReader();
     reader.onload = (): void => {
       if (typeof reader.result === 'string') {
@@ -226,12 +250,12 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
           </div>
 
           <div className="input-group">
-            <span className="import-label">Upload File (.tsv, .csv, .txt, .flashset)</span>
+            <span className="import-label">Upload File (.tsv, .csv, .txt, .flashset, .apkg)</span>
             <div className="import-file-row">
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".tsv,.csv,.txt,.flashset"
+                accept=".tsv,.csv,.txt,.flashset,.apkg"
                 data-testid="import.file_input"
                 aria-label="Upload study set file"
                 hidden
@@ -325,6 +349,12 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
             style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--sz-13)' }}
           />
         </div>
+
+        {binaryError && (
+          <div className="import-warning-box" role="alert">
+            {binaryError}
+          </div>
+        )}
 
         {parsed.warnings.length > 0 && (
           <div className="import-warning-box" role="note">

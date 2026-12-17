@@ -11,6 +11,7 @@ export interface AppSettings {
   accentsMatter: boolean;
   greekVariantsEqual: boolean;
   allowSideSwap: boolean;
+  decimalComma: boolean;
   theme: 'dark' | 'light' | 'system';
   termDefinitionsMode: TermDefinitionsSetting;
 }
@@ -20,6 +21,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   accentsMatter: true,
   greekVariantsEqual: true,
   allowSideSwap: true,
+  decimalComma: false,
   theme: 'system',
   termDefinitionsMode: 'on-request',
 };
@@ -348,6 +350,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
                 <span className="switch-slider" />
               </label>
             </div>
+
+            <div className="settings-row">
+              <div className="settings-label-group">
+                <label htmlFor="settings.decimal_comma_switch" className="settings-label">
+                  Decimal Comma (1,5)
+                </label>
+                <span className="settings-desc">
+                  Accept European decimal commas (e.g. 1,5 x equals 1.5 x) while keeping f(1,5) intact.
+                </span>
+              </div>
+              <label className="switch">
+                <input
+                  id="settings.decimal_comma_switch"
+                  data-testid="settings.decimal_comma_switch"
+                  type="checkbox"
+                  checked={settings.decimalComma}
+                  onChange={() => handleToggle('decimalComma')}
+                />
+                <span className="switch-slider" />
+              </label>
+            </div>
           </div>
         </div>
 
@@ -512,6 +535,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <span className="settings-section-title">About &amp; Licenses</span>
+          <div className="settings-group">
+            <div className="settings-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 'var(--sz-8)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--sz-12)' }}>
+                <span className="settings-label">FormulaFlash Version</span>
+                <span className="settings-desc" style={{ fontWeight: 600 }}>
+                  v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.1.0'}
+                </span>
+              </div>
+              <details>
+                <summary className="settings-label" style={{ cursor: 'pointer' }}>
+                  Third-Party Notices
+                </summary>
+                <pre
+                  aria-label="Third-Party Notices"
+                  style={{
+                    marginTop: 'var(--sz-8)',
+                    maxHeight: 'var(--sz-140)',
+                    overflowY: 'auto',
+                    whiteSpace: 'pre-wrap',
+                    fontSize: 'var(--sz-12)',
+                    padding: 'var(--sz-8)',
+                    borderRadius: 'var(--sz-8)',
+                    background: 'var(--bg-elevated, var(--bg-surface))',
+                  }}
+                >
+                  {typeof __THIRD_PARTY_NOTICES__ !== 'undefined' ? __THIRD_PARTY_NOTICES__ : 'See THIRD_PARTY_NOTICES.md'}
+                </pre>
+              </details>
             </div>
           </div>
         </div>
