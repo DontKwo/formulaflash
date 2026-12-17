@@ -243,19 +243,51 @@ function isNumericUnitToken(unit: string): boolean {
   return parts.length > 0 && parts.every((part: string): boolean => KNOWN_NUMERIC_UNITS.has(part));
 }
 
+function extractNumericUnit(trimmed: string): { isNumeric: boolean; unit: string } {
+  if (trimmed.length > 96) return { isNumeric: false, unit: '' };
+  let idx = 0;
+  if (trimmed[idx] === '+' || trimmed[idx] === '-') idx++;
+  let intDigits = 0;
+  while (idx < trimmed.length && trimmed[idx] >= '0' && trimmed[idx] <= '9') {
+    intDigits++;
+    idx++;
+  }
+  let fracDigits = 0;
+  if (trimmed[idx] === '.') {
+    idx++;
+    while (idx < trimmed.length && trimmed[idx] >= '0' && trimmed[idx] <= '9') {
+      fracDigits++;
+      idx++;
+    }
+  }
+  if (intDigits === 0 && fracDigits === 0) return { isNumeric: false, unit: '' };
+
+  // Optional scientific notation: e[+-]?d+ or * 10^{?[+-]?d+}?
+  if (trimmed[idx] === 'e' || trimmed[idx] === 'E') {
+    const expMatch = /^[eE][+-]?\d{1,4}/.exec(trimmed.slice(idx));
+    if (!expMatch) return { isNumeric: false, unit: '' };
+    idx += expMatch[0].length;
+  } else {
+    const tenPow = /^\s{0,4}\*\s{0,4}10\^\{?[+-]?\d{1,4}\}?/.exec(trimmed.slice(idx));
+    if (tenPow) idx += tenPow[0].length;
+  }
+
+  const rest = trimmed.slice(idx);
+  if (!rest) return { isNumeric: true, unit: '' };
+  if (!/^\s{1,4}[a-zA-Z%°/^*0-9·.-]{1,16}$/.test(rest)) {
+    return { isNumeric: false, unit: '' };
+  }
+  return { isNumeric: true, unit: rest.trim() };
+}
+
 // Classify an answer string into numeric, math equation/expression, or plain text.
 export function classifyAnswerChecker(answer: string, hadMathDelimiters: boolean = false): DetectedCheckerKind {
   const trimmed = answer.trim();
   if (!trimmed) return 'text';
 
-  const numericMatch = trimmed.match(
-    /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+|\s{0,4}\*\s{0,4}10\^\{?[+-]?\d+\}?)?(?:\s{1,4}([a-zA-Z%°/^*0-9·.-]{1,16}))?$/i
-  );
-  if (numericMatch) {
-    const unit = (numericMatch[1] || '').trim();
-    if (!unit || isNumericUnitToken(unit)) {
-      return 'numeric';
-    }
+  const parsedNum = extractNumericUnit(trimmed);
+  if (parsedNum.isNumeric && (!parsedNum.unit || isNumericUnitToken(parsedNum.unit))) {
+    return 'numeric';
   }
 
   if (hadMathDelimiters) return 'math';

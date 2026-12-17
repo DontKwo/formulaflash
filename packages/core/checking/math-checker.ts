@@ -5,14 +5,54 @@ import { splitAnswerParts, splitRelationChain, splitTopLevelEquation, stripCondi
 import { checkDomainCompatibility } from '../math/domain.js';
 
 const CALCULUS_VECTOR_RE = /\\(?:partial|nabla|int|oint|iint|iiint|sum|prod|lim|vec)(?![a-zA-Z])/;
-const DERIVATIVE_FRACTION_RE = /\\frac\s*\{\s*d(?:\^[0-9]+)?(?:\s*[a-zA-Z]|\\[a-zA-Z]+)*\s*\}\s*\{\s*d(?:\s+[a-zA-Z]|\\[a-zA-Z]+|[a-zA-Z])+(?:\^[0-9]+)?\s*\}/;
+
+function readBraceGroup(str: string, startPos: number): { content: string; nextPos: number } | null {
+  let idx = startPos;
+  while (idx < str.length && /\s/.test(str[idx])) idx++;
+  if (str[idx] !== '{') return null;
+  let depth = 1;
+  let cursor = idx + 1;
+  while (cursor < str.length && depth > 0) {
+    if (str[cursor] === '\\') {
+      cursor += 2;
+      continue;
+    }
+    if (str[cursor] === '{') depth++;
+    else if (str[cursor] === '}') depth--;
+    cursor++;
+  }
+  if (depth !== 0) return null;
+  return { content: str.slice(idx + 1, cursor - 1).trim(), nextPos: cursor };
+}
+
+function hasDerivativeFraction(latex: string): boolean {
+  let pos = 0;
+  while (pos < latex.length) {
+    const idx = latex.indexOf('\\frac', pos);
+    if (idx < 0) break;
+    const afterCmd = latex[idx + 5];
+    if (afterCmd && /[a-zA-Z]/.test(afterCmd)) {
+      pos = idx + 5;
+      continue;
+    }
+    const num = readBraceGroup(latex, idx + 5);
+    const den = num ? readBraceGroup(latex, num.nextPos) : null;
+    if (num && den) {
+      const numOk = /^d(?:\^\d{1,2})?(?:\s{0,2}[a-zA-Z]{1,4}|\\[a-zA-Z]{1,16})?$/.test(num.content);
+      const denOk = /^d(?:\s{0,2}[a-zA-Z]{1,4}|\\[a-zA-Z]{1,16})(?:\^\d{1,2})?$/.test(den.content);
+      if (numOk && denOk) return true;
+    }
+    pos = idx + 5;
+  }
+  return false;
+}
 
 function needsLiteralComparison(given: string, expected: string): boolean {
   return (
     CALCULUS_VECTOR_RE.test(given) ||
     CALCULUS_VECTOR_RE.test(expected) ||
-    DERIVATIVE_FRACTION_RE.test(given) ||
-    DERIVATIVE_FRACTION_RE.test(expected)
+    hasDerivativeFraction(given) ||
+    hasDerivativeFraction(expected)
   );
 }
 
