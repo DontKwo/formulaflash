@@ -8,6 +8,9 @@ import {
 
 export * from './math-detector.js';
 export * from './delimited-importer.js';
+export * from './apkg-importer.js';
+export * from './sqlite-reader.js';
+export * from './zip-reader.js';
 
 export const delimitedImporter: ImporterDef = {
   id: 'delimited',

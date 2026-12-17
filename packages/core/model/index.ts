@@ -29,7 +29,7 @@ export const TermDefinitionSchema = z.object({
 export type TermDefinition = z.infer<typeof TermDefinitionSchema>;
 
 // Set glossary mapping normalized symbol key to TermDefinition
-export const SetGlossarySchema = z.record(TermDefinitionSchema);
+export const SetGlossarySchema = z.record(z.string(), TermDefinitionSchema);
 export type SetGlossary = z.infer<typeof SetGlossarySchema>;
 
 // ---------- Sets / cards ----------
@@ -41,10 +41,10 @@ export const CardSetSchema = z.object({
   folderId: z.string().optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
-  settings: z.record(z.unknown()), // per-set overrides
+  settings: z.record(z.string(), z.unknown()), // per-set overrides
   defaultCardType: z.string(),
   glossary: SetGlossarySchema.optional(),
-  extra: z.record(z.unknown()),
+  extra: z.record(z.string(), z.unknown()),
 });
 export type CardSet = z.infer<typeof CardSetSchema>;
 
@@ -56,7 +56,7 @@ export const AnswerSpecSchema = z.object({
       note: z.string().optional(),
     })
   ),
-  options: z.record(z.unknown()),
+  options: z.record(z.string(), z.unknown()),
 });
 export type AnswerSpec = z.infer<typeof AnswerSpecSchema>;
 
@@ -74,7 +74,7 @@ export const CardSchema = z.object({
   starred: z.boolean(),
   media: z.array(z.string()),
   terms: z.array(TermDefinitionSchema).optional(),
-  extra: z.record(z.unknown()),
+  extra: z.record(z.string(), z.unknown()),
   createdAt: z.number(),
   updatedAt: z.number(),
 });

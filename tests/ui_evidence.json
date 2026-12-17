@@ -2721,7 +2721,7 @@
       "test_node_id": "playwright::import::import.file_input",
       "sequence_number": 272,
       "screen_state_id": "import",
-      "source_hash": "1e4e4d3515ad9339"
+      "source_hash": "fa65cfb0f8a6b570"
     },
     {
       "control_id": "import.file_btn",
@@ -4372,6 +4372,36 @@
       "sequence_number": 437,
       "screen_state_id": "home",
       "source_hash": "17b52b1f0cc3a65f"
+    },
+    {
+      "control_id": "settings.decimal_comma_switch",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright_e2e_new_features",
+      "sequence_number": 438,
+      "screen_state_id": "settings_modal",
+      "source_hash": "481675a015d5feab"
+    },
+    {
+      "control_id": "export.share_link_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright_e2e_new_features",
+      "sequence_number": 439,
+      "screen_state_id": "export_modal",
+      "source_hash": "3a0ac5a428990f81"
+    },
+    {
+      "control_id": "export.download_flashset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "playwright_e2e_new_features",
+      "sequence_number": 440,
+      "screen_state_id": "export_modal",
+      "source_hash": "9a170834e6d1e009"
     }
   ],
   "cases": [],

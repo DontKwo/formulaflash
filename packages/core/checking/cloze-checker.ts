@@ -9,18 +9,37 @@ export interface ClozeCheckerOptions {
   ignoreDiacritics?: boolean;
 }
 
+function extractClozeTexts(expected: string): string[] {
+  const results: string[] = [];
+  let cursor = 0;
+  while (cursor < expected.length) {
+    const start = expected.indexOf('{{c', cursor);
+    if (start < 0) break;
+    let numEnd = start + 3;
+    while (numEnd < expected.length && expected[numEnd] >= '0' && expected[numEnd] <= '9') {
+      numEnd++;
+    }
+    if (numEnd === start + 3 || expected.slice(numEnd, numEnd + 2) !== '::') {
+      cursor = start + 3;
+      continue;
+    }
+    const contentStart = numEnd + 2;
+    const closeIdx = expected.indexOf('}}', contentStart);
+    if (closeIdx < 0) break;
+    const inner = expected.slice(contentStart, closeIdx);
+    const hintSep = inner.indexOf('::');
+    results.push(hintSep >= 0 ? inner.slice(0, hintSep) : inner);
+    cursor = closeIdx + 2;
+  }
+  return results;
+}
+
 export class ClozeChecker implements AnswerChecker {
   readonly id = 'cloze';
 
   check(given: string | string[], expected: string, options?: Record<string, unknown>): Verdict {
-    // Parse the expected string to extract cloze deletion texts.
     // Format: {{c1::hidden text}} or {{c1::hidden text::hint}}
-    const clozeRegex = /{{c\d+::(.*?)(?:::.*?)?}}/g;
-    const expectedTexts: string[] = [];
-    let match;
-    while ((match = clozeRegex.exec(expected)) !== null) {
-      expectedTexts.push(match[1]);
-    }
+    const expectedTexts = extractClozeTexts(expected);
 
     if (expectedTexts.length === 0) {
       // If no clozes are found in expected, fallback to normal text comparison

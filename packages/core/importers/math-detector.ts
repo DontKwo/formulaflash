@@ -140,6 +140,39 @@ export function normalizeUnicodeMath(input: string): string {
   return out.replace(/\s+/g, ' ').trim();
 }
 
+function replaceDelimitedTag(
+  input: string,
+  openDelim: string,
+  closeDelim: string,
+  transform: (inner: string) => string,
+  ignoreCase: boolean = false,
+): { text: string; replaced: boolean } {
+  let cursor = 0;
+  let out = '';
+  let replaced = false;
+  const srcSearch = ignoreCase ? input.toLowerCase() : input;
+  const openSearch = ignoreCase ? openDelim.toLowerCase() : openDelim;
+  const closeSearch = ignoreCase ? closeDelim.toLowerCase() : closeDelim;
+
+  while (cursor < input.length) {
+    const start = srcSearch.indexOf(openSearch, cursor);
+    if (start < 0) {
+      out += input.slice(cursor);
+      break;
+    }
+    const contentStart = start + openDelim.length;
+    const end = srcSearch.indexOf(closeSearch, contentStart);
+    if (end < 0) {
+      out += input.slice(cursor);
+      break;
+    }
+    replaced = true;
+    out += input.slice(cursor, start) + transform(input.slice(contentStart, end).trim());
+    cursor = end + closeDelim.length;
+  }
+  return { text: out, replaced };
+}
+
 // Strip outer math delimiters from an answer string while preserving inner LaTeX.
 export function unwrapMathDelimiters(raw: string): MathUnwrapResult {
   const trimmed = raw.trim();
@@ -153,6 +186,8 @@ export function unwrapMathDelimiters(raw: string): MathUnwrapResult {
     /^\\\[([\s\S]+)\\\]$/,
     /^\\\(([\s\S]+)\\\)$/,
     /^\[latex\]([\s\S]+)\[\/latex\]$/i,
+    /^\[\$\$\]([\s\S]+)\[\/\$\$\]$/i,
+    /^\[\$\]([\s\S]+)\[\/\$\]$/i,
   ];
 
   for (const pat of wholePatterns) {
@@ -165,19 +200,17 @@ export function unwrapMathDelimiters(raw: string): MathUnwrapResult {
     }
   }
 
-  let hadInline = false;
-  let cleaned = trimmed.replace(/\[latex\]([\s\S]+?)\[\/latex\]/gi, (_m: string, inner: string): string => {
-    hadInline = true;
-    return inner.trim();
-  });
-  cleaned = cleaned.replace(/\\\(([\s\S]+?)\\\)/g, (_m: string, inner: string): string => {
-    hadInline = true;
-    return inner.trim();
-  });
-  cleaned = cleaned.replace(/\\\[([\s\S]+?)\\\]/g, (_m: string, inner: string): string => {
-    hadInline = true;
-    return inner.trim();
-  });
+  const r1 = replaceDelimitedTag(trimmed, '[latex]', '[/latex]', (inner: string): string => inner, true);
+  let hadInline = r1.replaced;
+  const r1b = replaceDelimitedTag(r1.text, '[$$]', '[/$$]', (inner: string): string => inner, true);
+  hadInline = hadInline || r1b.replaced;
+  const r1c = replaceDelimitedTag(r1b.text, '[$]', '[/$]', (inner: string): string => inner, true);
+  hadInline = hadInline || r1c.replaced;
+  const r2 = replaceDelimitedTag(r1c.text, '\\(', '\\)', (inner: string): string => inner);
+  hadInline = hadInline || r2.replaced;
+  const r3 = replaceDelimitedTag(r2.text, '\\[', '\\]', (inner: string): string => inner);
+  hadInline = hadInline || r3.replaced;
+  const cleaned = r3.text;
 
   const normalized = normalizeUnicodeMath(cleaned);
   const changedByUnicode = normalized !== cleaned && /[\u03B1-\u03C9\u0393-\u03A9\u00B1\u00D7\u00B7\u00F7\u2264\u2265\u2260\u2248\u2192\u221E\u221A\u222B\u2211\u220F\u2202\u2207\u2070\u00B9\u00B2\u00B3\u2074-\u2079\u2080-\u2089]/u.test(trimmed);
@@ -193,18 +226,13 @@ export function normalizePromptDelimiters(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
 
-  let out = trimmed.replace(/\[latex\]([\s\S]+?)\[\/latex\]/gi, (_m: string, inner: string): string => {
-    return `$${normalizeUnicodeMath(inner.trim())}$`;
-  });
-  out = out.replace(/\\\[([\s\S]+?)\\\]/g, (_m: string, inner: string): string => {
-    return `$${normalizeUnicodeMath(inner.trim())}$`;
-  });
-  out = out.replace(/\\\(([\s\S]+?)\\\)/g, (_m: string, inner: string): string => {
-    return `$${normalizeUnicodeMath(inner.trim())}$`;
-  });
-  out = out.replace(/\$\$([\s\S]+?)\$\$/g, (_m: string, inner: string): string => {
-    return `$${normalizeUnicodeMath(inner.trim())}$`;
-  });
+  const wrapMath = (inner: string): string => `$${normalizeUnicodeMath(inner)}$`;
+  let out = replaceDelimitedTag(trimmed, '[latex]', '[/latex]', wrapMath, true).text;
+  out = replaceDelimitedTag(out, '[$$]', '[/$$]', wrapMath, true).text;
+  out = replaceDelimitedTag(out, '[$]', '[/$]', wrapMath, true).text;
+  out = replaceDelimitedTag(out, '\\[', '\\]', wrapMath).text;
+  out = replaceDelimitedTag(out, '\\(', '\\)', wrapMath).text;
+  out = replaceDelimitedTag(out, '$$', '$$', wrapMath).text;
   return out.replace(/\s+/g, ' ').trim();
 }
 
@@ -215,19 +243,51 @@ function isNumericUnitToken(unit: string): boolean {
   return parts.length > 0 && parts.every((part: string): boolean => KNOWN_NUMERIC_UNITS.has(part));
 }
 
+function extractNumericUnit(trimmed: string): { isNumeric: boolean; unit: string } {
+  if (trimmed.length > 96) return { isNumeric: false, unit: '' };
+  let idx = 0;
+  if (trimmed[idx] === '+' || trimmed[idx] === '-') idx++;
+  let intDigits = 0;
+  while (idx < trimmed.length && trimmed[idx] >= '0' && trimmed[idx] <= '9') {
+    intDigits++;
+    idx++;
+  }
+  let fracDigits = 0;
+  if (trimmed[idx] === '.') {
+    idx++;
+    while (idx < trimmed.length && trimmed[idx] >= '0' && trimmed[idx] <= '9') {
+      fracDigits++;
+      idx++;
+    }
+  }
+  if (intDigits === 0 && fracDigits === 0) return { isNumeric: false, unit: '' };
+
+  // Optional scientific notation: e[+-]?d+ or * 10^{?[+-]?d+}?
+  if (trimmed[idx] === 'e' || trimmed[idx] === 'E') {
+    const expMatch = /^[eE][+-]?\d{1,4}/.exec(trimmed.slice(idx));
+    if (!expMatch) return { isNumeric: false, unit: '' };
+    idx += expMatch[0].length;
+  } else {
+    const tenPow = /^\s{0,4}\*\s{0,4}10\^\{?[+-]?\d{1,4}\}?/.exec(trimmed.slice(idx));
+    if (tenPow) idx += tenPow[0].length;
+  }
+
+  const rest = trimmed.slice(idx);
+  if (!rest) return { isNumeric: true, unit: '' };
+  if (!/^\s{1,4}[a-zA-Z%°/^*0-9·.-]{1,16}$/.test(rest)) {
+    return { isNumeric: false, unit: '' };
+  }
+  return { isNumeric: true, unit: rest.trim() };
+}
+
 // Classify an answer string into numeric, math equation/expression, or plain text.
 export function classifyAnswerChecker(answer: string, hadMathDelimiters: boolean = false): DetectedCheckerKind {
   const trimmed = answer.trim();
   if (!trimmed) return 'text';
 
-  const numericMatch = trimmed.match(
-    /^[+-]?(?:\d+\.?\d*|\.\d+)(?:(?:e[+-]?\d+)|(?:\s*\*\s*10\^\{?[+-]?\d+\}?))?(?:\s+([a-zA-Z%°/^*0-9·.-]{1,16}))?$/i
-  );
-  if (numericMatch) {
-    const unit = (numericMatch[1] || '').trim();
-    if (!unit || isNumericUnitToken(unit)) {
-      return 'numeric';
-    }
+  const parsedNum = extractNumericUnit(trimmed);
+  if (parsedNum.isNumeric && (!parsedNum.unit || isNumericUnitToken(parsedNum.unit))) {
+    return 'numeric';
   }
 
   if (hadMathDelimiters) return 'math';

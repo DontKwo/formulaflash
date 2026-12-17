@@ -1,17 +1,22 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
+  type Card,
+  type CardSet,
   type DocumentModel,
   type ExportOptions,
   type ExportPreset,
   DEFAULT_EXPORT_OPTIONS,
   BUILTIN_PRESETS,
   ExportPresetSchema,
+  exportFlashset,
+  exportFlashsetToUrlFragment,
   layoutWithAutoFit,
   PREVIEW_BORDER,
   PREVIEW_MUTED_TEXT,
   PREVIEW_STRONG_TEXT,
 } from '@formulaflash/core';
 import type { FlashcardSet } from '../data/storage.ts';
+import { downloadTextFile } from '../data/backup.ts';
 import { safeSetItem } from '../data/safe-storage.ts';
 import { generatePdfAsync, sharePdfNative, type ExportProgress } from '../export/export-platform.ts';
 import { MathDisplay } from './MathDisplay.tsx';
@@ -79,6 +84,7 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
   const [exportSuccess, setExportSuccess] = useState<{ bytes: Uint8Array; filename: string } | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
   const cancelRef = useRef<(() => void) | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -215,6 +221,81 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
   const handleCancelExport = (): void => {
     cancelRef.current?.();
     setIsExporting(false);
+  };
+
+  const buildSelectedBundleData = (): { cardSet: CardSet; cards: Card[] } => {
+    const selectedSet = new Set(options.selectedCardIds);
+    const chosen = selectedSet.has('__none__')
+      ? []
+      : selectedSet.size === 0
+      ? allCards
+      : allCards.filter((c) => selectedSet.has(c.id));
+    const now = Date.now();
+    const cardSet: CardSet = {
+      id: activeSet.id,
+      title: activeSet.name,
+      tags: [],
+      createdAt: now,
+      updatedAt: now,
+      settings: {},
+      defaultCardType: 'formula',
+      glossary: activeSet.glossary,
+      extra: { category: activeSet.category },
+    };
+    const cards: Card[] = chosen.map((c, idx) => ({
+      id: c.id,
+      setId: activeSet.id,
+      order: idx,
+      type: c.checker || 'formula',
+      front: [{ t: 'text', v: c.prompt || c.title }],
+      back: [{ t: 'math', latex: c.latexAnswer, display: true }],
+      answer: {
+        checker: c.checker || 'math',
+        accepted: [{ content: [{ t: 'math', latex: c.latexAnswer }] }],
+        options: {},
+      },
+      hints: c.hint ? [[{ t: 'text', v: c.hint }]] : [],
+      explanation: c.explanation ? [{ t: 'text', v: c.explanation }] : undefined,
+      tags: c.tags ?? [],
+      starred: false,
+      media: [],
+      terms: c.terms,
+      extra: { title: c.title, shortPrompt: c.shortPrompt, category: c.category },
+      createdAt: now,
+      updatedAt: now,
+    }));
+    return { cardSet, cards };
+  };
+
+  const handleCopyShareLink = async (): Promise<void> => {
+    setShareStatus(null);
+    setExportError(null);
+    try {
+      const { cardSet, cards } = buildSelectedBundleData();
+      const baseUrl =
+        typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
+      const fragment = await exportFlashsetToUrlFragment(cardSet, cards, baseUrl.length);
+      const shareUrl = `${baseUrl}${fragment}`;
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareStatus('Share link copied to clipboard.');
+      } else {
+        setShareStatus(`Share link ready (${shareUrl.length} chars).`);
+      }
+    } catch (err: unknown) {
+      setShareStatus(
+        err instanceof Error
+          ? err.message
+          : 'Deck is too large for a URL link; download a .flashset file instead.'
+      );
+    }
+  };
+
+  const handleDownloadFlashset = (): void => {
+    const { cardSet, cards } = buildSelectedBundleData();
+    const json = exportFlashset(cardSet, cards);
+    const slug = activeSet.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'deck';
+    void downloadTextFile(json, `${slug}.flashset`, 'application/json');
   };
 
   const handleSavePreset = (): void => {
@@ -1435,9 +1516,14 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                 Export Complete ({exportSuccess.filename})
               </span>
             )}
+            {shareStatus && (
+              <span role="status" style={{ fontSize: 'var(--sz-13)', color: 'var(--text-secondary)' }}>
+                {shareStatus}
+              </span>
+            )}
           </div>
 
-          <div style={{ display: 'flex', gap: 'var(--sz-12)' }}>
+          <div style={{ display: 'flex', gap: 'var(--sz-12)', flexWrap: 'wrap' }}>
             {isExporting ? (
               <button
                 type="button"
@@ -1449,6 +1535,26 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
               </button>
             ) : (
               <>
+                <button
+                  type="button"
+                  data-testid="export.share_link_btn"
+                  className="btn-secondary"
+                  disabled={allCards.length === 0 || selectedCount === 0}
+                  onClick={(): void => {
+                    void handleCopyShareLink();
+                  }}
+                >
+                  Copy Share Link
+                </button>
+                <button
+                  type="button"
+                  data-testid="export.download_flashset_btn"
+                  className="btn-secondary"
+                  disabled={allCards.length === 0 || selectedCount === 0}
+                  onClick={handleDownloadFlashset}
+                >
+                  Download .flashset
+                </button>
                 <button
                   type="button"
                   data-testid="export.studio_cancel_btn"

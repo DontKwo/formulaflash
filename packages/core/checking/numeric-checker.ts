@@ -61,8 +61,8 @@ export class NumericChecker implements AnswerChecker {
   }
 
   private parseNumber(str: string): ParsedNumber {
-    // Standardize scientific notation format
-    let normalized = str.trim().replace(/\s*\*\s*10\^/g, 'e');
+    // Standardize scientific notation without unbounded whitespace backtracking
+    let normalized = str.trim().replace(/ {0,8}\* {0,8}10\^/g, 'e');
     normalized = normalized.replace(/\s+/g, ' '); // collapse whitespace
 
     // Split into value and unit

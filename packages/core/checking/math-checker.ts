@@ -1,18 +1,58 @@
 import { ComputeEngine, solve, type Expression } from '@cortex-js/compute-engine';
 import type { AnswerChecker, Verdict } from './types.js';
-import { preprocessLatex, type PreprocessOptions } from '../math/preprocess.js';
-import { splitAnswerParts, splitTopLevelEquation } from '../math/answer-parts.js';
+import { convertGroupingBrackets, preprocessLatex, type PreprocessOptions } from '../math/preprocess.js';
+import { splitAnswerParts, splitRelationChain, splitTopLevelEquation, stripConditionNote } from '../math/answer-parts.js';
 import { checkDomainCompatibility } from '../math/domain.js';
 
 const CALCULUS_VECTOR_RE = /\\(?:partial|nabla|int|oint|iint|iiint|sum|prod|lim|vec)(?![a-zA-Z])/;
-const DERIVATIVE_FRACTION_RE = /\\frac\s*\{\s*d(?:\^[0-9]+)?(?:\s+[a-zA-Z]|(?:\s*\\[a-zA-Z]+))*\s*\}\s*\{\s*d\s*[a-zA-Z\\]/;
+
+function readBraceGroup(str: string, startPos: number): { content: string; nextPos: number } | null {
+  let idx = startPos;
+  while (idx < str.length && /\s/.test(str[idx])) idx++;
+  if (str[idx] !== '{') return null;
+  let depth = 1;
+  let cursor = idx + 1;
+  while (cursor < str.length && depth > 0) {
+    if (str[cursor] === '\\') {
+      cursor += 2;
+      continue;
+    }
+    if (str[cursor] === '{') depth++;
+    else if (str[cursor] === '}') depth--;
+    cursor++;
+  }
+  if (depth !== 0) return null;
+  return { content: str.slice(idx + 1, cursor - 1).trim(), nextPos: cursor };
+}
+
+function hasDerivativeFraction(latex: string): boolean {
+  let pos = 0;
+  while (pos < latex.length) {
+    const idx = latex.indexOf('\\frac', pos);
+    if (idx < 0) break;
+    const afterCmd = latex[idx + 5];
+    if (afterCmd && /[a-zA-Z]/.test(afterCmd)) {
+      pos = idx + 5;
+      continue;
+    }
+    const num = readBraceGroup(latex, idx + 5);
+    const den = num ? readBraceGroup(latex, num.nextPos) : null;
+    if (num && den) {
+      const numOk = /^d(?:\^\d{1,2})?(?:\s{0,2}[a-zA-Z]{1,4}|\\[a-zA-Z]{1,16})?$/.test(num.content);
+      const denOk = /^d(?:\s{0,2}[a-zA-Z]{1,4}|\\[a-zA-Z]{1,16})(?:\^\d{1,2})?$/.test(den.content);
+      if (numOk && denOk) return true;
+    }
+    pos = idx + 5;
+  }
+  return false;
+}
 
 function needsLiteralComparison(given: string, expected: string): boolean {
   return (
     CALCULUS_VECTOR_RE.test(given) ||
     CALCULUS_VECTOR_RE.test(expected) ||
-    DERIVATIVE_FRACTION_RE.test(given) ||
-    DERIVATIVE_FRACTION_RE.test(expected)
+    hasDerivativeFraction(given) ||
+    hasDerivativeFraction(expected)
   );
 }
 
@@ -104,8 +144,8 @@ export class MathChecker implements AnswerChecker {
 
     this.ce.pushScope();
     try {
-      const givenParts = splitAnswerParts(given);
-      const expectedParts = splitAnswerParts(expected);
+      const givenParts = splitAnswerParts(given, opts);
+      const expectedParts = splitAnswerParts(expected, opts);
       if (givenParts.length > 1 || expectedParts.length > 1) {
         return this.checkParts(givenParts, expectedParts, opts);
       }
@@ -124,12 +164,23 @@ export class MathChecker implements AnswerChecker {
       return { correct: true, via: 'exact' };
     }
 
-    if (needsLiteralComparison(given, expected)) {
-      return this.checkLiteral(given, expected, opts);
+    const cleanGiven = stripConditionNote(given);
+    const cleanExpected = stripConditionNote(expected);
+    if (cleanGiven === cleanExpected) {
+      return { correct: true, via: 'normalized' };
     }
 
-    const preprocessedGiven = preprocessLatex(given, opts);
-    const preprocessedExpected = preprocessLatex(expected, opts);
+    const chainVerdict = this.checkRelationChain(cleanGiven, cleanExpected, opts);
+    if (chainVerdict !== null) {
+      return chainVerdict;
+    }
+
+    if (needsLiteralComparison(cleanGiven, cleanExpected)) {
+      return this.checkLiteral(cleanGiven, cleanExpected, opts);
+    }
+
+    const preprocessedGiven = preprocessLatex(cleanGiven, opts);
+    const preprocessedExpected = preprocessLatex(cleanExpected, opts);
 
     if (/=\s*=/.test(preprocessedGiven) || /=\s*=/.test(preprocessedExpected)) {
       return { correct: false, via: 'indeterminate', message: 'Invalid consecutive equals signs' };
@@ -148,8 +199,8 @@ export class MathChecker implements AnswerChecker {
     let expectedExpr: Expression;
 
     try {
-      const parsedGiven = this.ce.parse(preprocessedGiven);
-      const parsedExpected = this.ce.parse(preprocessedExpected);
+      const parsedGiven = this.ce.parse(convertGroupingBrackets(preprocessedGiven));
+      const parsedExpected = this.ce.parse(convertGroupingBrackets(preprocessedExpected));
       givenExpr = parsedGiven.canonical;
       expectedExpr = parsedExpected.canonical;
       if (hasErrorNode(parsedGiven) || hasErrorNode(parsedExpected) || hasErrorNode(givenExpr) || hasErrorNode(expectedExpr)) {
@@ -564,6 +615,101 @@ export class MathChecker implements AnswerChecker {
       return { correct: false, via: 'indeterminate', message: 'Partial answer: missing remaining required parts' };
     }
     return { correct: false, via: 'structural', message: 'Not all parts match expected answer' };
+  }
+
+  private checkRelationChain(given: string, expected: string, opts: MathCheckerOptions): Verdict | null {
+    const expChain = splitRelationChain(expected);
+    if (!expChain || expChain.parts.length < 3) {
+      return null;
+    }
+
+    const givChain = splitRelationChain(given);
+    const isPureEqualityChain = expChain.ops.every((op) => op === '=');
+    if (isPureEqualityChain) {
+      if (!givChain || !givChain.ops.every((op) => op === '=')) {
+        return { correct: false, via: 'structural', message: 'Expected an equality matching the chain' };
+      }
+      if (givChain.parts.length === 2) {
+        const gLhs = givChain.parts[0];
+        const gRhs = givChain.parts[1];
+        for (let i = 0; i < expChain.parts.length; i++) {
+          if (!this.checkSingle(gLhs, expChain.parts[i], opts).correct) continue;
+          for (let j = 0; j < expChain.parts.length; j++) {
+            if (i === j) continue;
+            if (this.checkSingle(gRhs, expChain.parts[j], opts).correct) {
+              return { correct: true, via: 'structural' };
+            }
+          }
+        }
+        return { correct: false, via: 'structural', message: 'Sides do not match distinct members of equality chain' };
+      }
+      if (givChain.parts.length !== expChain.parts.length) {
+        return { correct: false, via: 'structural', message: 'Chained equality length mismatch' };
+      }
+      const used = new Array<boolean>(expChain.parts.length).fill(false);
+      const count = this.maxPartMatches(givChain.parts, expChain.parts, 0, used, opts);
+      if (count === expChain.parts.length) {
+        return { correct: true, via: 'structural' };
+      }
+      return { correct: false, via: 'structural', message: 'Not all segments match expected equality chain' };
+    }
+
+    // Mixed relation chains (e.g. A = B < C or A = B <= C) support direct match and side-swap around '='
+    if (!givChain) {
+      return null;
+    }
+    const expEq = splitTopLevelEquation(expected);
+    const givEq = splitTopLevelEquation(given);
+    if (expEq && givEq) {
+      const directLhs = this.checkSingle(givEq[0], expEq[0], opts).correct;
+      const directRhs = this.compareInequalityClause(givEq[1], expEq[1], opts);
+      if (directLhs && directRhs) {
+        return { correct: true, via: 'structural' };
+      }
+      if (opts.allowSideSwap) {
+        const swapLhs = this.checkSingle(givEq[0], expEq[1], opts).correct;
+        const swapRhs = this.checkSingle(givEq[1], expEq[0], opts).correct;
+        if (swapLhs && swapRhs) {
+          return { correct: true, via: 'structural' };
+        }
+        const swapLeftIneq = this.compareInequalityClause(givEq[0], expEq[1], opts);
+        const swapRightEq = this.checkSingle(givEq[1], expEq[0], opts).correct;
+        if (swapLeftIneq && swapRightEq) {
+          return { correct: true, via: 'structural' };
+        }
+      }
+    }
+
+    return { correct: false, via: 'structural', message: 'Mixed relation expression does not match' };
+  }
+
+  private compareInequalityClause(given: string, expected: string, opts: MathCheckerOptions): boolean {
+    const gChain = splitRelationChain(given);
+    const eChain = splitRelationChain(expected);
+    if (!gChain || !eChain || gChain.ops.length !== 1 || eChain.ops.length !== 1) {
+      return this.checkSingle(given, expected, opts).correct;
+    }
+    if (gChain.ops[0] === eChain.ops[0]) {
+      return (
+        this.checkSingle(gChain.parts[0], eChain.parts[0], opts).correct &&
+        this.checkSingle(gChain.parts[1], eChain.parts[1], opts).correct
+      );
+    }
+    const flipOp: Record<string, string> = {
+      '<': '>',
+      '>': '<',
+      '\\leq': '\\geq',
+      '\\geq': '\\leq',
+      '\\ll': '\\gg',
+      '\\gg': '\\ll',
+    };
+    if (flipOp[eChain.ops[0]] === gChain.ops[0]) {
+      return (
+        this.checkSingle(gChain.parts[0], eChain.parts[1], opts).correct &&
+        this.checkSingle(gChain.parts[1], eChain.parts[0], opts).correct
+      );
+    }
+    return false;
   }
 
   private maxPartMatches(

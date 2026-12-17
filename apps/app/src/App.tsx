@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef, Suspense } from 'react';
-import { registry, type Verdict, type TermDefinition } from '@formulaflash/core';
+import { importFlashsetFromUrlFragment, registry, type Verdict, type TermDefinition } from '@formulaflash/core';
 import { AppShell, type ShellMode } from './components/AppShell.tsx';
 import { HomeLibraryView } from './components/HomeLibraryView.tsx';
 import { SetPageView } from './components/SetPageView.tsx';
@@ -48,7 +48,7 @@ import {
 
 import { buildBackup, downloadTextFile, STORAGE_KEY_CORRUPT_BACKUP, STORAGE_KEY_PRE_RESTORE, undoRestore } from './data/backup.ts';
 import { safeSetItem, STORAGE_ERROR_EVENT, type StorageFailure } from './data/safe-storage.ts';
-import { buildStudyOrder, createShuffleSeed } from './data/deck-order.ts';
+import { buildDuePriorityOrder, createShuffleSeed } from './data/deck-order.ts';
 import type { FlashcardItem } from './data/sample-deck.ts';
 
 const AnalyticsView = React.lazy(() =>
@@ -118,6 +118,10 @@ export const App: React.FC = () => {
   } | null>(null);
 
   const [progressMap, setProgressMap] = useState<Record<string, CardLearnRecord>>(() => {
+    const saved = localStorage.getItem('formulaflash_active_set');
+    return saved ? loadProgressMap(saved) : {};
+  });
+  const [orderProgressSnapshot, setOrderProgressSnapshot] = useState<Record<string, CardLearnRecord>>(() => {
     const saved = localStorage.getItem('formulaflash_active_set');
     return saved ? loadProgressMap(saved) : {};
   });
@@ -198,8 +202,9 @@ export const App: React.FC = () => {
   }, [fullDeck, categoryFilter, starredOnly, mode, starredIds]);
 
   const deck = useMemo(
-    (): FlashcardItem[] => buildStudyOrder(filteredDeck, settings.shuffleCards, shuffleSeed),
-    [filteredDeck, settings.shuffleCards, shuffleSeed]
+    (): FlashcardItem[] =>
+      buildDuePriorityOrder(filteredDeck, orderProgressSnapshot, settings.shuffleCards, shuffleSeed),
+    [filteredDeck, orderProgressSnapshot, settings.shuffleCards, shuffleSeed]
   );
 
   const safeIndex = deck.length > 0 ? Math.min(currentIndex, deck.length - 1) : 0;
@@ -302,6 +307,18 @@ export const App: React.FC = () => {
       if (detail) setStorageError(detail);
     };
     window.addEventListener(STORAGE_ERROR_EVENT, handleStorageErr);
+    if (window.location.hash.startsWith('#deck=')) {
+      const fragment = window.location.hash;
+      void importFlashsetFromUrlFragment(fragment)
+        .then((bundle): void => {
+          setImportInitialText(JSON.stringify(bundle, null, 2));
+          setShowImportModal(true);
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        })
+        .catch((err: unknown): void => {
+          showToastNotification(err instanceof Error ? err.message : 'Unable to open shared deck link.');
+        });
+    }
     if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('formulaflash_just_restored') === '1') {
       sessionStorage.removeItem('formulaflash_just_restored');
       if (localStorage.getItem(STORAGE_KEY_PRE_RESTORE)) {
@@ -355,7 +372,9 @@ export const App: React.FC = () => {
       setStarredOnly(false);
       setCurrentIndex(0);
       setShuffleSeed(createShuffleSeed());
-      setProgressMap(loadProgressMap(id));
+      const loadedProgress = loadProgressMap(id);
+      setProgressMap(loadedProgress);
+      setOrderProgressSnapshot(loadedProgress);
       setStarredIds(loadStarredIds(id));
       resetCardSessionUi();
     },
@@ -382,6 +401,7 @@ export const App: React.FC = () => {
     setSettings(nextSettings);
     saveSettings(nextSettings);
     setCurrentIndex(0);
+    setOrderProgressSnapshot(progressMap);
     if (nextShuffle) {
       setShuffleSeed(createShuffleSeed());
     }
@@ -390,6 +410,7 @@ export const App: React.FC = () => {
   };
 
   const handleReshuffleDeck = (): void => {
+    setOrderProgressSnapshot(progressMap);
     setShuffleSeed((prev): number => (prev + 1) >>> 0);
     setCurrentIndex(0);
     resetCardSessionUi();
@@ -452,6 +473,7 @@ export const App: React.FC = () => {
       accentsMatter: settings.accentsMatter,
       greekVariantsEqual: settings.greekVariantsEqual,
       allowSideSwap: settings.allowSideSwap,
+      decimalComma: settings.decimalComma,
     };
     let result = checker.check(userAnswer.trim(), currentCard.latexAnswer, checkerOpts);
     if (!result.correct && currentCard.alternates && currentCard.alternates.length > 0) {
@@ -664,6 +686,7 @@ export const App: React.FC = () => {
             setShowSetSelector(true);
             return;
           }
+          setOrderProgressSnapshot(progressMap);
           setMode(next);
           if (next === 'learn') {
             resetCardSessionUi();
@@ -807,13 +830,18 @@ export const App: React.FC = () => {
               starredIds={starredIds}
               canDeleteSet={sets.length > 1}
               onBack={(): void => setMode('home')}
-              onStartFlashcards={(): void => setMode('study')}
+              onStartFlashcards={(): void => {
+                setOrderProgressSnapshot(progressMap);
+                setMode('study');
+              }}
               onStartLearn={(): void => {
+                setOrderProgressSnapshot(progressMap);
                 setPreferredStage('auto');
                 resetCardSessionUi('auto');
                 setMode('learn');
               }}
               onStartWrite={(): void => {
+                setOrderProgressSnapshot(progressMap);
                 setPreferredStage('write');
                 resetCardSessionUi('write');
                 setMode('learn');

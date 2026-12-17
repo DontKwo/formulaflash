@@ -25,6 +25,13 @@ export interface PreprocessOptions {
    * Default: false.
    */
   keepTimes?: boolean;
+
+  /**
+   * Treat a comma between two ASCII digits (e.g. `1,5`) as a decimal point
+   * unless inside a function argument list such as `f(1,5)`.
+   * Default: false.
+   */
+  decimalComma?: boolean;
 }
 
 const DEFAULT_PRESERVED_UNITS = new Set([
@@ -183,6 +190,11 @@ export function preprocessLatex(input: string, options: PreprocessOptions = {}):
   // Strip sizing commands like \bigl, \bigr, \Big, \bigg, etc.
   s = s.replace(/\\(?:big|Big|bigg|Bigg)[lrm]?\s*([()[\]|]|\\[{}|])/g, '$1');
 
+  // Normalize decimal commas (e.g. 1,5 -> 1.5) outside function calls such as f(1,5)
+  if (options.decimalComma) {
+    s = replaceDecimalCommas(s);
+  }
+
   // 4. Normalize inequalities
   s = s.replace(/\\le(?![a-zA-Z])/g, '\\leq');
   s = s.replace(/\\ge(?![a-zA-Z])/g, '\\geq');
@@ -225,6 +237,12 @@ export function preprocessLatex(input: string, options: PreprocessOptions = {}):
       return `${cleanInner}__${suffix}`;
     });
   }
+
+  // 6b. Rewrite star superscripts (T^*, p^*, \beta^*, p_0^*, \Omega^{(2,2)*}) to valid identifiers
+  s = rewriteStarSuperscripts(s);
+
+  // 6c. Guard scalar \Gamma variables (e.g. circulation, diffusivity) when not used as \Gamma(...)
+  s = s.replace(/\\Gamma(?![a-zA-Z]|\s*\()/g, 'Gamma__sym');
 
   // 7. Strip \mathrm and \text wrappers around variables while preserving them for upright unit strings
   s = s.replace(/\\(mathrm|text|operatorname|mathbf|mathit)\s*\{([^{}]+)\}/g, (_match, cmd, content) => {
@@ -276,4 +294,116 @@ function isUnitString(str: string, preservedUnits: Set<string>): boolean {
   }
 
   return false;
+}
+
+function rewriteStarSuperscripts(input: string): string {
+  let out = input.replace(
+    /(\\[a-zA-Z]+|[a-zA-Z][a-zA-Z0-9_]*)\s*(_\s*(?:\{[^{}]+\}|[a-zA-Z0-9]))\s*\^\s*(?:\{\s*(?:\*|\\ast)\s*\}|\*|\\ast)(?![a-zA-Z0-9])/g,
+    (_m, base: string, sub: string) => {
+      const cleanBase = base.startsWith('\\') ? base.slice(1) : base;
+      return `${cleanBase}__star${sub}`;
+    }
+  );
+  out = out.replace(
+    /(\\[a-zA-Z]+|[a-zA-Z][a-zA-Z0-9_]*)\s*\^\s*(?:\{\s*(?:\*|\\ast)\s*\}|\*|\\ast)(?![a-zA-Z0-9])/g,
+    (_m, base: string) => {
+      const cleanBase = base.startsWith('\\') ? base.slice(1) : base;
+      return `${cleanBase}__star`;
+    }
+  );
+  out = out.replace(
+    /(\\[a-zA-Z]+|[a-zA-Z][a-zA-Z0-9_]*)\s*\^\s*\{\s*\(([^{}()*]+)\)\s*(?:\*|\\ast)\s*\}/g,
+    (_m, base: string, group: string) => {
+      const cleanBase = base.startsWith('\\') ? base.slice(1) : base;
+      const tag = group.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      return `${cleanBase}__${tag}__star`;
+    }
+  );
+  return out;
+}
+
+function isCallParenAt(str: string, parenIdx: number): boolean {
+  const before = str.slice(0, parenIdx).trimEnd();
+  if (!before) return false;
+  if (/\\operatorname\s*\{[^{}]+\}$/.test(before)) return true;
+  if (/(?:\\[a-zA-Z]+|[a-zA-Z])(?:\s*(?:_|\^)\s*(?:\{[^{}]*\}|[a-zA-Z0-9]))*$/.test(before)) {
+    return true;
+  }
+  return false;
+}
+
+export function convertGroupingBrackets(input: string): string {
+  const out = input.split('');
+  const stack: Array<{ openIdx: number; hasComma: boolean; isSqrtRoot: boolean }> = [];
+  let braceDepth = 0;
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '\\') {
+      i += 1;
+      continue;
+    }
+    if (ch === '{') {
+      braceDepth += 1;
+    } else if (ch === '}') {
+      braceDepth = Math.max(0, braceDepth - 1);
+    } else if (ch === '[') {
+      const before = input.slice(0, i).trimEnd();
+      const isSqrtRoot = /\\sqrt$/.test(before);
+      stack.push({ openIdx: i, hasComma: false, isSqrtRoot });
+    } else if (ch === ',' && stack.length > 0 && braceDepth === 0) {
+      stack[stack.length - 1].hasComma = true;
+    } else if (ch === ']' && stack.length > 0) {
+      const top = stack.pop();
+      if (top && !top.hasComma && !top.isSqrtRoot && i > top.openIdx + 1) {
+        out[top.openIdx] = '(';
+        out[i] = ')';
+      }
+    }
+  }
+
+  return out.join('');
+}
+
+function replaceDecimalCommas(input: string): string {
+  const stack: Array<{ ch: '{' | '(' | '['; isCallParen: boolean; isSubscriptBrace: boolean }> = [];
+  let out = '';
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '\\') {
+      out += input.slice(i, i + 2);
+      i += 1;
+      continue;
+    }
+
+    if (ch === '{') {
+      const before = input.slice(0, i).trimEnd();
+      stack.push({ ch: '{', isCallParen: false, isSubscriptBrace: before.endsWith('_') });
+    } else if (ch === '(') {
+      stack.push({ ch: '(', isCallParen: isCallParenAt(input, i), isSubscriptBrace: false });
+    } else if (ch === '[') {
+      stack.push({ ch: '[', isCallParen: false, isSubscriptBrace: false });
+    } else if (ch === '}' || ch === ')' || ch === ']') {
+      const open = ch === '}' ? '{' : ch === ')' ? '(' : '[';
+      for (let k = stack.length - 1; k >= 0; k--) {
+        if (stack[k].ch === open) {
+          stack.splice(k);
+          break;
+        }
+      }
+    } else if (ch === ',' && /\d/.test(input[i - 1] ?? '') && /\d/.test(input[i + 1] ?? '')) {
+      const top = stack[stack.length - 1];
+      const inCall = stack.some((entry) => entry.ch === '(' && entry.isCallParen);
+      const inSubscript = Boolean(top && top.isSubscriptBrace);
+      if (!inCall && !inSubscript) {
+        out += '.';
+        continue;
+      }
+    }
+
+    out += ch;
+  }
+
+  return out;
 }

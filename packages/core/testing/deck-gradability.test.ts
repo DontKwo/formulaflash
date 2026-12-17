@@ -6,33 +6,7 @@ import { textChecker } from '../checking/text-checker.js';
 import { numericChecker } from '../checking/numeric-checker.js';
 import { splitAnswerParts, splitTopLevelEquation } from '../math/answer-parts.js';
 
-const KNOWN_SWAP_REJECTS = new Set<string>([
-  // Mixed relations / parenthetical conditions or superscript '*' (tracked for follow-up #28)
-  'cfd-found-001',
-  'cfd-found-036',
-  'cfd-found-037',
-  'cfd-found-119',
-  'cfd-gov-102',
-  'cfd-thermo-023',
-  'cfd-thermo-024',
-  'cfd-thermo-025',
-  'cfd-dim-026',
-  'cfd-sol-012',
-  'cfd-sol-017',
-  'cfd-sol-019',
-  'cfd-turb-010',
-  'cfd-num-001',
-  'cfd-num-002',
-  'cfd-num-003',
-  'cfd-num-004',
-  'cfd-num-005',
-  'cfd-comp-005',
-  'cfd-comp-006',
-  'cfd-basic-001',
-  'cfd-basic-014',
-  'cfd-basic-023',
-  'cfd-basic-052',
-]);
+const KNOWN_SWAP_REJECTS = new Set<string>([]);
 
 describe('Shipped and optional starter deck gradability audit', () => {
   it('accepts swapped sides on single-equality math cards outside KNOWN_SWAP_REJECTS', () => {

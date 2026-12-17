@@ -6,8 +6,10 @@ export function normalizeSymbolKey(symbol: string): string {
   if (!symbol) return '';
   let s = symbol.trim();
 
-  // Strip leading/trailing delimiters if any
-  s = s.replace(/^[$]+|[$]+$/g, '').trim();
+  // Strip leading/trailing $ delimiters without backtracking regex
+  while (s.startsWith('$')) s = s.slice(1);
+  while (s.endsWith('$')) s = s.slice(0, -1);
+  s = s.trim();
 
   // Remove unnecessary spaces around braces, underscores, carets
   s = s.replace(/\s*([_^{}()])\s*/g, '$1');
@@ -31,5 +33,21 @@ export function normalizeSymbolKey(symbol: string): string {
  */
 export function sanitizePlainText(text?: string): string | undefined {
   if (text === undefined || text === null) return undefined;
-  return text.replace(/<[^>]*>/g, '').trim();
+  let cleaned = '';
+  let insideTag = false;
+  for (let idx = 0; idx < text.length; idx++) {
+    const ch = text[idx];
+    if (ch === '<') {
+      insideTag = true;
+      continue;
+    }
+    if (ch === '>') {
+      insideTag = false;
+      continue;
+    }
+    if (!insideTag) {
+      cleaned += ch;
+    }
+  }
+  return cleaned.trim();
 }

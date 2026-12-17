@@ -1,3 +1,4 @@
+import { defaultSpacedScheduler, type SpacedCardRecord } from '@formulaflash/core';
 import { safeSetItem } from './safe-storage.ts';
 import type { FlashcardItem } from './sample-deck.ts';
 
@@ -7,6 +8,7 @@ export interface CardLearnRecord {
   seen: number;
   right: number;
   wrong: number;
+  fsrs?: SpacedCardRecord;
 }
 
 export type MasteryBucket = 'new' | 'learning' | 'almost' | 'mastered';
@@ -50,11 +52,86 @@ export function getCardMasteryBucket(record?: CardLearnRecord): MasteryBucket {
   return 'new';
 }
 
-// Load per-card mastery progress for a deck from localStorage.
-export function loadProgressMap(setId: string): Record<string, CardLearnRecord> {
+const MS_PER_DAY = 86_400_000;
+
+export function getEndOfLocalDayMs(now: Date = new Date()): number {
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+  return end.getTime();
+}
+
+export function migrateCardLearnRecord(
+  cardId: string,
+  record: CardLearnRecord,
+  now: number = Date.now()
+): CardLearnRecord {
+  if (record.fsrs && typeof record.fsrs.due === 'number') {
+    return record;
+  }
+  const base = defaultSpacedScheduler.createInitialCard(cardId, now);
+  if (record.seen > 0) {
+    if (record.level === 3) {
+      base.state = 'review';
+      base.stability = 10;
+      base.reps = record.right;
+      base.due = now + 7 * MS_PER_DAY;
+    } else if (record.level === 2) {
+      base.state = 'review';
+      base.stability = 3;
+      base.reps = record.right;
+      base.due = now;
+    } else if (record.level === 1) {
+      base.state = 'learning';
+      base.stability = 1;
+      base.reps = record.right;
+      base.due = now;
+    } else {
+      base.state = record.wrong > 0 ? 'relearning' : 'new';
+      base.lapses = record.wrong;
+      base.due = now;
+    }
+  }
+  return { ...record, fsrs: base };
+}
+
+export function isCardDueToday(record: CardLearnRecord | undefined, now: number = Date.now()): boolean {
+  if (!record || record.seen === 0) return true;
+  const due = record.fsrs?.due;
+  if (typeof due !== 'number') return true;
+  return due <= getEndOfLocalDayMs(new Date(now));
+}
+
+export function countDueCards(
+  cards: readonly FlashcardItem[],
+  progress: Record<string, CardLearnRecord>,
+  now: number = Date.now()
+): number {
+  let due = 0;
+  for (const card of cards) {
+    if (isCardDueToday(progress[card.id], now)) {
+      due++;
+    }
+  }
+  return due;
+}
+
+// Load per-card mastery progress for a deck from localStorage and migrate missing FSRS state.
+export function loadProgressMap(setId: string, now: number = Date.now()): Record<string, CardLearnRecord> {
   try {
     const raw = localStorage.getItem(`${PROGRESS_KEY_PREFIX}${setId}`);
-    if (raw) return JSON.parse(raw) as Record<string, CardLearnRecord>;
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, CardLearnRecord>;
+      const migrated: Record<string, CardLearnRecord> = {};
+      let changed = false;
+      for (const [cardId, rec] of Object.entries(parsed)) {
+        const nextRec = migrateCardLearnRecord(cardId, rec, now);
+        if (nextRec !== rec) changed = true;
+        migrated[cardId] = nextRec;
+      }
+      if (changed) {
+        saveProgressMap(setId, migrated);
+      }
+      return migrated;
+    }
   } catch {
     // Ignore storage read failures.
   }
@@ -70,11 +147,15 @@ export function saveProgressMap(setId: string, map: Record<string, CardLearnReco
 export function recordCardOutcome(
   prev: Record<string, CardLearnRecord>,
   cardId: string,
-  correct: boolean
+  correct: boolean,
+  now: number = Date.now()
 ): Record<string, CardLearnRecord> {
-  const cur = prev[cardId] || { level: 0 as const, streak: 0, seen: 0, right: 0, wrong: 0 };
+  const existing = prev[cardId] || { level: 0 as const, streak: 0, seen: 0, right: 0, wrong: 0 };
+  const cur = migrateCardLearnRecord(cardId, existing, now);
   const delta = correct ? 1 : -1;
   const nextLevel = Math.max(0, Math.min(3, cur.level + delta)) as 0 | 1 | 2 | 3;
+  const baseFsrs = cur.fsrs ?? defaultSpacedScheduler.createInitialCard(cardId, now);
+  const nextFsrs = defaultSpacedScheduler.schedule(baseFsrs, correct ? 3 : 1, now);
 
   return {
     ...prev,
@@ -84,6 +165,7 @@ export function recordCardOutcome(
       seen: cur.seen + 1,
       right: cur.right + (correct ? 1 : 0),
       wrong: cur.wrong + (correct ? 0 : 1),
+      fsrs: nextFsrs,
     },
   };
 }

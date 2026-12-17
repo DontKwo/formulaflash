@@ -3050,5 +3050,32 @@
     "preconditions": "Screen home",
     "inputs": [],
     "expectedEffect": "Interacts with home.starter_add_btn on home"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.decimal_comma_switch",
+    "role": "checkbox",
+    "label": "Decimal Comma (1,5)",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Toggles decimal comma math parsing"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.share_link_btn",
+    "role": "button",
+    "label": "Copy Share Link",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Copies compressed deck share link to clipboard"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.download_flashset_btn",
+    "role": "button",
+    "label": "Download .flashset",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Downloads deck as .flashset JSON file"
   }
 ]

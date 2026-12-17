@@ -4,6 +4,7 @@ import { calcPercent } from '../data/percent.ts';
 import type { FlashcardSet } from '../data/storage.ts';
 import {
   computeMasteryStats,
+  countDueCards,
   loadProgressMap,
   type DayActivityItem,
 } from '../data/progress-storage.ts';
@@ -95,6 +96,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
     ? computeMasteryStats(heroSet.cards, heroProgress)
     : { mastered: 0, proficient: 0, familiar: 0, unseen: 0 };
   const heroTotal = heroSet?.cards.length || 0;
+  const heroDueCount = heroSet ? countDueCards(heroSet.cards, heroProgress) : 0;
   const heroPct = calcPercent(heroStats.mastered + heroStats.proficient, heroTotal);
 
   return (
@@ -244,7 +246,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
               <span className="overview-kicker">Continue Studying</span>
               <h2 className="overview-heading">{heroSet.name}</h2>
               <p className="overview-meta">
-                {heroTotal} terms · {heroStats.mastered + heroStats.proficient} mastered · {heroPct}% ready
+                {heroTotal} terms · {heroDueCount} due today · {heroStats.mastered + heroStats.proficient} mastered · {heroPct}% ready
               </p>
             </div>
 
@@ -359,6 +361,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
               const setProgress = loadProgressMap(set.id);
               const stats = computeMasteryStats(set.cards, setProgress);
               const total = set.cards.length;
+              const dueCount = countDueCards(set.cards, setProgress);
               const pctMastered = calcPercent(stats.mastered + stats.proficient, total);
               const glossaryCount = Object.keys(set.glossary || {}).length;
 
@@ -367,6 +370,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                   <div className="home-set-card-top">
                     <span className="deck-tag">{set.category}</span>
                     <div className="home-set-badges">
+                      <span className="home-stat-pill">{dueCount} due today</span>
                       <span className="home-stat-pill">{total} terms</span>
                       <span className="home-stat-pill">{glossaryCount} symbols</span>
                     </div>
