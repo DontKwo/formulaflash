@@ -4331,7 +4331,7 @@
       "test_node_id": "playwright::study::study.set_overview_btn",
       "sequence_number": 433,
       "screen_state_id": "study",
-      "source_hash": "1548b98d861dc708"
+      "source_hash": "b755ac865e822985"
     },
     {
       "control_id": "session.terms_mode_toggle",
@@ -4341,7 +4341,7 @@
       "test_node_id": "playwright::study::session.terms_mode_toggle",
       "sequence_number": 434,
       "screen_state_id": "study",
-      "source_hash": "023e42713bd843c1"
+      "source_hash": "f70c32a074543f93"
     },
     {
       "control_id": "home.add_starter_btn",
@@ -4378,9 +4378,9 @@
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
-      "test_node_id": "playwright::settings::settings.decimal_comma_switch",
+      "test_node_id": "playwright_e2e_new_features",
       "sequence_number": 438,
-      "screen_state_id": "settings",
+      "screen_state_id": "settings_modal",
       "source_hash": "481675a015d5feab"
     },
     {
@@ -4388,9 +4388,9 @@
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
-      "test_node_id": "playwright::exportstudio::export.share_link_btn",
+      "test_node_id": "playwright_e2e_new_features",
       "sequence_number": 439,
-      "screen_state_id": "exportstudio",
+      "screen_state_id": "export_modal",
       "source_hash": "3a0ac5a428990f81"
     },
     {
@@ -4398,9 +4398,9 @@
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
-      "test_node_id": "playwright::exportstudio::export.download_flashset_btn",
+      "test_node_id": "playwright_e2e_new_features",
       "sequence_number": 440,
-      "screen_state_id": "exportstudio",
+      "screen_state_id": "export_modal",
       "source_hash": "9a170834e6d1e009"
     }
   ],
