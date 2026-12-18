@@ -336,13 +336,13 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
 
   return (
     <div
-      className="export-studio-overlay"
+      className="export-studio-overlay ui-focus-scrim"
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-studio-title"
       data-testid="export.studio_modal"
     >
-      <div className="export-studio-container">
+      <div className="export-studio-container ui-mask-reveal">
         <header className="export-studio-header">
           <div className="export-studio-title-group">
             <h2 id="export-studio-title" className="modal-title">Export PDF Cheat Sheet</h2>
@@ -892,9 +892,11 @@ export const ExportStudioModal: React.FC<ExportStudioModalProps> = ({
                   </div>
 
                   <div
+                    className="ui-rubber-scroll"
+                    data-overscroll="contain"
                     style={{
-                      maxHeight: 'var(--sz-380)',
                       overflowY: 'auto',
+                      maxHeight: 'var(--sz-380)',
                       border: 'var(--sz-1) solid var(--border)',
                       borderRadius: 'var(--sz-8)',
                       background: 'var(--bg-card-secondary)',

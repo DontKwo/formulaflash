@@ -585,24 +585,24 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
 
               return (
                 <article key={card.id} className="set-card-row">
-                  <div className="set-card-main">
-                    <div className="set-card-meta">
+                  <div className="set-item-main">
+                    <div className="set-item-meta">
                       <MasteryRingIcon bucket={bucket} size={15} />
-                      <h3 className="set-card-title">
+                      <h3 className="set-item-title">
                         <MathText text={card.title} />
                       </h3>
                       <span className="home-stat-pill">{card.category}</span>
                     </div>
-                    <p className="set-card-prompt">
+                    <p className="set-item-prompt">
                       <MathText text={card.prompt} />
                     </p>
                   </div>
 
-                  <div className="set-card-divider" aria-hidden="true" />
+                  <div className="set-item-divider" aria-hidden="true" />
 
-                  <div className="set-card-answer">
+                  <div className="set-item-answer">
                     {isTextLike ? (
-                      <div className="set-card-answer-text">
+                      <div className="set-item-answer-text">
                         <MathText text={card.latexAnswer} />
                       </div>
                     ) : (
@@ -610,11 +610,11 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
                     )}
                   </div>
 
-                  <div className="set-card-controls">
+                  <div className="set-item-controls">
                     <button
                       type="button"
                       data-testid="set.detail_star_card" data-key={String(idx)}
-                      className={`card-action-icon ${cardStarred ? 'starred' : ''}`}
+                      className={`study-action-btn ${cardStarred ? 'starred' : ''}`}
                       aria-label={cardStarred ? `Unstar ${card.title}` : `Star ${card.title}`}
                       title={cardStarred ? 'Unstar' : 'Star'}
                       onClick={(): void => onToggleStarCard(card.id)}
@@ -624,7 +624,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
                     <button
                       type="button"
                       data-testid="set.detail_edit_card" data-key={String(idx)}
-                      className="card-action-icon"
+                      className="study-action-btn"
                       aria-label={`Edit ${card.title}`}
                       title="Edit card"
                       onClick={(): void => onEditCard(card)}
@@ -659,7 +659,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
                       <button
                         type="button"
                         data-testid="set.detail_delete_card" data-key={String(idx)}
-                        className="card-action-icon danger"
+                        className="study-action-btn danger"
                         aria-label={`Delete ${card.title}`}
                         title="Delete card"
                         onClick={(): void => setConfirmDeleteCardId(card.id)}

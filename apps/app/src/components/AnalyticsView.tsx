@@ -41,12 +41,12 @@ export const AnalyticsView: React.FC<AnalyticsProps> = ({
   return (
     <div className="analytics-container">
       <div className="analytics-stat-grid">
-        <div className="analytics-stat-card">
+        <div className="analytics-stat-tile">
           <div className="analytics-stat-label">Mastery Readiness</div>
           <div className="analytics-stat-value">{pctReady}%</div>
         </div>
 
-        <div className="analytics-stat-card">
+        <div className="analytics-stat-tile">
           <div className="analytics-stat-label">Study Streak</div>
           <div className="analytics-stat-value" style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)' }}>
             <FlameIcon size={24} />
@@ -56,7 +56,7 @@ export const AnalyticsView: React.FC<AnalyticsProps> = ({
           </div>
         </div>
 
-        <div className="analytics-stat-card">
+        <div className="analytics-stat-tile">
           <div className="analytics-stat-label">Total Reviews</div>
           <div className="analytics-stat-value">{Math.max(totalReviewed, totalSessions)}</div>
         </div>

@@ -33,6 +33,7 @@
   gap: var(--sz-16);
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .ff-sidebar-brand-row {

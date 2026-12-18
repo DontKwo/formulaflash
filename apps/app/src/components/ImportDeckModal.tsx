@@ -196,7 +196,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
 
   return (
     <div
-      className="modal-overlay"
+      className="modal-overlay ui-focus-scrim"
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-deck-dialog-title"
@@ -205,7 +205,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-content import-modal-content">
+      <div className="modal-content import-modal-content ui-mask-reveal">
         <div className="modal-header">
           <div>
             <h2 id="import-deck-dialog-title" className="modal-title">
@@ -426,7 +426,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
           <button
             type="button"
             data-testid="import.submit_btn"
-            className="btn-primary"
+            className="btn-primary ui-pulse-confirm"
             disabled={!canSubmit}
             onClick={handleSubmit}
           >

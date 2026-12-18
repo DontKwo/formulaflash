@@ -143,7 +143,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
 
       {showStarterModal && (
         <div
-          className="modal-overlay"
+          className="modal-overlay ui-focus-scrim"
           role="dialog"
           aria-modal="true"
           aria-label="Add a starter deck"
@@ -154,7 +154,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
             }
           }}
         >
-          <div ref={starterDialogRef} className="modal-content">
+          <div ref={starterDialogRef} className="modal-content ui-mask-reveal">
             <div className="modal-header">
               <h2 className="modal-title">Add a starter deck</h2>
               <button type="button" data-testid="home.starter_close_btn" className="modal-close-btn" aria-label="Close starter library dialog" onClick={(): void => { setShowStarterModal(false); starterOpenerRef.current?.focus(); }}>
@@ -191,7 +191,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
       )}
 
       {showCreateCard && (
-        <div className="home-create-card" role="region" aria-label="Create New Study Set">
+        <div className="home-create-panel" role="region" aria-label="Create New Study Set">
           <div className="home-create-fields">
             <div className="input-group">
               <label htmlFor="home.create_name_input">Set Title *</label>
@@ -241,7 +241,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
 
       <div className="home-overview-grid">
         {heroSet ? (
-          <article className="overview-card">
+          <article className="overview-panel">
             <div>
               <span className="overview-kicker">Continue Studying</span>
               <h2 className="overview-heading">{heroSet.name}</h2>
@@ -276,7 +276,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
             </div>
           </article>
         ) : (
-          <article className="overview-card">
+          <article className="overview-panel">
             <div>
               <span className="overview-kicker">Get Started</span>
               <h2 className="overview-heading">Choose a Study Set</h2>
@@ -307,7 +307,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
           </article>
         )}
 
-        <article className="overview-card">
+        <article className="overview-panel">
           <div className="streak-card-header">
             <div>
               <span className="overview-kicker">Weekly Goal</span>

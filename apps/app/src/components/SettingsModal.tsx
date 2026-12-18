@@ -172,7 +172,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
 
   return (
     <div
-      className="modal-overlay"
+      className="modal-overlay ui-focus-scrim"
       role="dialog"
       data-testid="settings.dialog"
       aria-modal="true"
@@ -181,7 +181,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-content">
+      <div className="modal-content ui-mask-reveal">
         <div className="modal-header">
           <h2 id="settings-dialog-title" className="modal-title">
             Settings
@@ -555,10 +555,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
                 </summary>
                 <pre
                   aria-label="Third-Party Notices"
+                  className="ui-rubber-scroll"
+                  data-overscroll="contain"
                   style={{
+                    overflowY: 'auto',
                     marginTop: 'var(--sz-8)',
                     maxHeight: 'var(--sz-140)',
-                    overflowY: 'auto',
                     whiteSpace: 'pre-wrap',
                     fontSize: 'var(--sz-12)',
                     padding: 'var(--sz-8)',
@@ -577,7 +579,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ currentSettings, o
           <button
             type="button"
             data-testid="settings.done_btn"
-            className="btn-primary"
+            className="btn-primary ui-pulse-confirm"
             onClick={onClose}
           >
             Done
