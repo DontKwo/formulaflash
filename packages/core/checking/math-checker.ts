@@ -106,12 +106,25 @@ function toPrimitiveNumber(expr: Expression): number | null {
   }
 }
 
+let sharedEngine: ComputeEngine | null = null;
+const VERDICT_CACHE_MAX = 1024;
+const verdictCache = new Map<string, Verdict>();
+
+function getSharedEngine(): ComputeEngine {
+  if (!sharedEngine) {
+    sharedEngine = new ComputeEngine();
+  }
+  return sharedEngine;
+}
+
 export class MathChecker implements AnswerChecker {
   readonly id = 'math';
   private ce: ComputeEngine;
+  private usingSharedEngine: boolean;
 
   constructor(ce?: ComputeEngine) {
-    this.ce = ce ?? new ComputeEngine();
+    this.usingSharedEngine = ce === undefined;
+    this.ce = ce ?? getSharedEngine();
   }
 
   check(given: string, expected: string, options?: Record<string, unknown>): Verdict {
@@ -142,17 +155,37 @@ export class MathChecker implements AnswerChecker {
       return { correct: true, via: 'exact' };
     }
 
+    const cacheKey = this.usingSharedEngine
+      ? `${given}\0${expected}\0${options === undefined ? 'DEF' : JSON.stringify(opts)}`
+      : '';
+    if (this.usingSharedEngine) {
+      const cached = verdictCache.get(cacheKey);
+      if (cached !== undefined) {
+        return { ...cached };
+      }
+    }
+
     this.ce.pushScope();
+    let result: Verdict;
     try {
       const givenParts = splitAnswerParts(given, opts);
       const expectedParts = splitAnswerParts(expected, opts);
       if (givenParts.length > 1 || expectedParts.length > 1) {
-        return this.checkParts(givenParts, expectedParts, opts);
+        result = this.checkParts(givenParts, expectedParts, opts);
+      } else {
+        result = this.checkSingle(given, expected, opts);
       }
-      return this.checkSingle(given, expected, opts);
     } finally {
       this.ce.popScope();
     }
+    if (this.usingSharedEngine) {
+      if (verdictCache.size >= VERDICT_CACHE_MAX) {
+        const oldestKey = verdictCache.keys().next().value;
+        if (oldestKey !== undefined) verdictCache.delete(oldestKey);
+      }
+      verdictCache.set(cacheKey, { ...result });
+    }
+    return result;
   }
 
   private checkSingle(given: string, expected: string, opts: MathCheckerOptions): Verdict {
