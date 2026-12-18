@@ -41,7 +41,7 @@ function buildZipBuffer(files) {
   for (const file of files) {
     const nameBytes = Buffer.from(file.name, "utf8");
     const raw = file.data;
-    const compressed = zlib.deflateRawSync(raw, { level: 6 });
+    const compressed = zlib.deflateRawSync(raw, { level: 9 });
     const checksum = crc32(raw);
 
     const localHeader = Buffer.alloc(30);

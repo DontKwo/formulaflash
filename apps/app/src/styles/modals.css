@@ -682,8 +682,8 @@
   .bucket-pill,
   .modal-close-btn,
   .segmented-btn {
-    min-height: var(--sz-44);
-    min-width: var(--sz-44);
+    min-height: var(--sz-46);
+    min-width: var(--sz-46);
     height: auto;
     width: auto;
   }
