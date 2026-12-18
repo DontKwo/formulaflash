@@ -1009,7 +1009,7 @@ export const App: React.FC = () => {
       </AppShell>
 
       {toast && (
-        <aside className="toast-container" role="status" aria-live="polite">
+        <aside className="toast-container ui-pulse-confirm" role="status" aria-live="polite">
           <span>{toast.message}</span>
           {toast.onUndo && (
             <button type="button" data-testid="toast.undo_btn" className="toast-btn" onClick={(): void => { toast.onUndo?.(); setToast(null); }}>

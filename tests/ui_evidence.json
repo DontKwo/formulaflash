@@ -81,7 +81,7 @@
       "test_node_id": "playwright::import::import.deck_modal",
       "sequence_number": 8,
       "screen_state_id": "import",
-      "source_hash": "52b3a21b5b735149"
+      "source_hash": "847c53b80b6d7041"
     },
     {
       "control_id": "topbar.search_input",
@@ -541,7 +541,7 @@
       "test_node_id": "playwright::set::flashcard.back_star_btn",
       "sequence_number": 54,
       "screen_state_id": "set",
-      "source_hash": "c1d062c8a9142588"
+      "source_hash": "9e8a0d1464f9ce6c"
     },
     {
       "control_id": "set.preview_prev_btn",
@@ -581,7 +581,7 @@
       "test_node_id": "playwright::study::study.set_overview_btn",
       "sequence_number": 58,
       "screen_state_id": "study",
-      "source_hash": "1548b98d861dc708"
+      "source_hash": "b755ac865e822985"
     },
     {
       "control_id": "set.bucket_new",
@@ -691,7 +691,7 @@
       "test_node_id": "playwright::set::set.detail_star_card",
       "sequence_number": 69,
       "screen_state_id": "set",
-      "source_hash": "bbf46ae6cfe9d394"
+      "source_hash": "143dc23cff3fe6dd"
     },
     {
       "control_id": "set.detail_edit_card",
@@ -701,7 +701,7 @@
       "test_node_id": "playwright::set::set.detail_edit_card",
       "sequence_number": 70,
       "screen_state_id": "set",
-      "source_hash": "96be322cad966628"
+      "source_hash": "3d03b7fc50686a90"
     },
     {
       "control_id": "creator.close_btn",
@@ -721,7 +721,7 @@
       "test_node_id": "playwright::set::set.detail_delete_card",
       "sequence_number": 72,
       "screen_state_id": "set",
-      "source_hash": "76f21e47724440a4"
+      "source_hash": "d56d53334b344659"
     },
     {
       "control_id": "set.detail_delete_card_cancel",
@@ -1011,7 +1011,7 @@
       "test_node_id": "playwright::study::study.set_overview_btn",
       "sequence_number": 101,
       "screen_state_id": "study",
-      "source_hash": "1548b98d861dc708"
+      "source_hash": "b755ac865e822985"
     },
     {
       "control_id": "set.detail_learn_btn",
@@ -1031,7 +1031,7 @@
       "test_node_id": "playwright::learn::study.set_overview_btn",
       "sequence_number": 103,
       "screen_state_id": "learn",
-      "source_hash": "1548b98d861dc708"
+      "source_hash": "b755ac865e822985"
     },
     {
       "control_id": "set.detail_write_btn",
@@ -1051,7 +1051,7 @@
       "test_node_id": "playwright::learn::study.set_overview_btn",
       "sequence_number": 105,
       "screen_state_id": "learn",
-      "source_hash": "1548b98d861dc708"
+      "source_hash": "b755ac865e822985"
     },
     {
       "control_id": "set.detail_flashcards_btn",
@@ -1071,7 +1071,7 @@
       "test_node_id": "playwright::study::flashcard.hint_btn",
       "sequence_number": 107,
       "screen_state_id": "study",
-      "source_hash": "31535d4422cc8ebb"
+      "source_hash": "d7b65e943cf9f474"
     },
     {
       "control_id": "flashcard.star_btn",
@@ -1081,7 +1081,7 @@
       "test_node_id": "playwright::study::flashcard.star_btn",
       "sequence_number": 108,
       "screen_state_id": "study",
-      "source_hash": "e221318b20143d80"
+      "source_hash": "f6528a5c9ff955b0"
     },
     {
       "control_id": "flashcard.card_inner",
@@ -1211,7 +1211,7 @@
       "test_node_id": "playwright::study::session.terms_mode_toggle",
       "sequence_number": 121,
       "screen_state_id": "study",
-      "source_hash": "023e42713bd843c1"
+      "source_hash": "f70c32a074543f93"
     },
     {
       "control_id": "session.order_toggle",
@@ -1291,7 +1291,7 @@
       "test_node_id": "playwright::glossary::glossary.dialog",
       "sequence_number": 129,
       "screen_state_id": "glossary",
-      "source_hash": "99a51dc227187206"
+      "source_hash": "1ea7a49b718fcc15"
     },
     {
       "control_id": "study.edit_btn",
@@ -1301,7 +1301,7 @@
       "test_node_id": "playwright::study::study.edit_btn",
       "sequence_number": 130,
       "screen_state_id": "study",
-      "source_hash": "f3486701b55dea83"
+      "source_hash": "235b12c69c44f509"
     },
     {
       "control_id": "creator.close_btn",
@@ -1321,7 +1321,7 @@
       "test_node_id": "playwright::study::study.delete_btn",
       "sequence_number": 132,
       "screen_state_id": "study",
-      "source_hash": "3e9eafa03f6998db"
+      "source_hash": "bccb4654887f92b3"
     },
     {
       "control_id": "study.delete_cancel_btn",
@@ -1331,7 +1331,7 @@
       "test_node_id": "playwright::study::study.delete_cancel_btn",
       "sequence_number": 133,
       "screen_state_id": "study",
-      "source_hash": "27cd10c69a23fe44"
+      "source_hash": "314f6c0bafef0d9e"
     },
     {
       "control_id": "study.delete_btn",
@@ -1341,7 +1341,7 @@
       "test_node_id": "playwright::study::study.delete_btn",
       "sequence_number": 134,
       "screen_state_id": "study",
-      "source_hash": "3e9eafa03f6998db"
+      "source_hash": "bccb4654887f92b3"
     },
     {
       "control_id": "study.delete_confirm_btn",
@@ -1351,7 +1351,7 @@
       "test_node_id": "playwright::study::study.delete_confirm_btn",
       "sequence_number": 135,
       "screen_state_id": "study",
-      "source_hash": "583081fe18683045"
+      "source_hash": "c9b1f9c23c906453"
     },
     {
       "control_id": "toast.undo_btn",
@@ -1851,7 +1851,7 @@
       "test_node_id": "playwright::creator::creator.bulk_submit_btn",
       "sequence_number": 185,
       "screen_state_id": "creator",
-      "source_hash": "146b3eee850fad34"
+      "source_hash": "cd7a082af487700b"
     },
     {
       "control_id": "topbar.add_card_btn",
@@ -1911,7 +1911,7 @@
       "test_node_id": "playwright::creator::creator.dialog",
       "sequence_number": 191,
       "screen_state_id": "creator",
-      "source_hash": "c0ae30c5189b2691"
+      "source_hash": "357f32b12b1cec76"
     },
     {
       "control_id": "sidebar.mode_tab",
@@ -1941,7 +1941,7 @@
       "test_node_id": "playwright::set::set.detail_delete_card",
       "sequence_number": 194,
       "screen_state_id": "set",
-      "source_hash": "76f21e47724440a4"
+      "source_hash": "d56d53334b344659"
     },
     {
       "control_id": "set.detail_delete_card_confirm",
@@ -2231,7 +2231,7 @@
       "test_node_id": "playwright::settings::settings.done_btn",
       "sequence_number": 223,
       "screen_state_id": "settings",
-      "source_hash": "d06a9ea8137ed0b3"
+      "source_hash": "ab41808c5b03fbc7"
     },
     {
       "control_id": "sidebar.mode_tab",
@@ -2391,7 +2391,7 @@
       "test_node_id": "playwright::settings::settings.dialog",
       "sequence_number": 239,
       "screen_state_id": "settings",
-      "source_hash": "0825edd53b9fc725"
+      "source_hash": "31688fc1f09786e9"
     },
     {
       "control_id": "sidebar.set_item",
@@ -2831,7 +2831,7 @@
       "test_node_id": "playwright::import::import.submit_btn",
       "sequence_number": 283,
       "screen_state_id": "import",
-      "source_hash": "98258b14f55cf2c5"
+      "source_hash": "a984f5ca79b68e97"
     },
     {
       "control_id": "sidebar.decks_btn",
@@ -2871,7 +2871,7 @@
       "test_node_id": "playwright::selector::selector.dialog",
       "sequence_number": 287,
       "screen_state_id": "selector",
-      "source_hash": "9faa85d5d290c5c6"
+      "source_hash": "1956f4022026ab8b"
     },
     {
       "control_id": "sidebar.decks_btn",
@@ -3791,7 +3791,7 @@
       "test_node_id": "playwright::settings::settings.done_btn",
       "sequence_number": 379,
       "screen_state_id": "settings",
-      "source_hash": "d06a9ea8137ed0b3"
+      "source_hash": "ab41808c5b03fbc7"
     },
     {
       "control_id": "home.set_learn",
@@ -3861,7 +3861,7 @@
       "test_node_id": "playwright::settings::settings.done_btn",
       "sequence_number": 386,
       "screen_state_id": "settings",
-      "source_hash": "d06a9ea8137ed0b3"
+      "source_hash": "ab41808c5b03fbc7"
     },
     {
       "control_id": "sidebar.mode_tab",

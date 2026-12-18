@@ -46,7 +46,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
 
   return (
     <div
-      className="modal-overlay"
+      className="modal-overlay ui-focus-scrim"
       role="dialog"
       data-testid="selector.dialog"
       aria-modal="true"
@@ -55,7 +55,7 @@ export const SetSelectorModal: React.FC<SetSelectorModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-content" style={{ maxWidth: 'var(--sz-640)' }}>
+      <div className="modal-content ui-mask-reveal" style={{ maxWidth: 'var(--sz-640)' }}>
         <div className="modal-header">
           <div>
             <h2 id="set-selector-dialog-title" className="modal-title">

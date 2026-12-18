@@ -228,6 +228,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
             data-testid="study.set_overview_btn"
             className="study-set-link"
             onClick={onOpenSetPage}
+            title="Open Set Page"
           >
             <LayersIcon size={15} />
             <span>{setName}</span>
@@ -279,6 +280,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
             data-testid="session.terms_mode_toggle"
             className="study-tool-btn"
             onClick={onCycleTermsMode}
+            title="Cycle variable definition display mode"
           >
             <span>{termsModeLabel}</span>
           </button>
@@ -350,9 +352,9 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
       </section>
 
       {cardsCount === 0 || !currentCard ? (
-        <section className="overview-card" style={{ alignItems: 'center', textAlign: 'center', padding: 'var(--sz-44) var(--sz-20)' }}>
-          <h2 className="card-title">This study set has no cards yet</h2>
-          <p className="card-prompt">Add equations or terms to start practicing in Learn mode.</p>
+        <section className="overview-panel" style={{ alignItems: 'center', textAlign: 'center', padding: 'var(--sz-44) var(--sz-20)' }}>
+          <h2 className="study-empty-title">This study set has no cards yet</h2>
+          <p className="study-empty-prompt">Add equations or terms to start practicing in Learn mode.</p>
           <button
             type="button"
             data-testid="empty.add_card_btn"
@@ -385,8 +387,8 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
             </div>
           </div>
 
-          <section className="learn-card" aria-label="Learn Interactive Card">
-            <div className="learn-card-header">
+          <section className="learn-stage" aria-label="Learn Interactive Card">
+            <div className="learn-stage-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)', flexWrap: 'wrap' }}>
                 <span className={`stage-pill ${bucket}`}>
                   <MasteryRingIcon bucket={bucket} size={15} />
@@ -548,7 +550,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
 
                 <VirtualMathToolbar onInsert={onInsertSnippet} />
 
-                <div className="preview-card" aria-label="Equation preview">
+                <div className="preview-formula-box" aria-label="Equation preview">
                   {userAnswer.trim() ? (
                     <MathDisplay latex={userAnswer} display={false} />
                   ) : (
@@ -561,7 +563,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
             {verdict && (
               <div
                 ref={verdictCardRef}
-                className={`verdict-card ${
+                className={`verdict-panel ${
                   pendingSelfGrade
                     ? 'pending'
                     : selfGradeResult === 'right' || (selfGradeResult === null && verdict.correct)
@@ -599,11 +601,11 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                   <div className="verdict-compare-box">
                     <strong>Your Answer:</strong>
                     {isTextLike ? (
-                      <div className="card-text-answer">
+                      <div className="flashcard-text-answer">
                         <MathText text={userAnswer} />
                       </div>
                     ) : (
-                      <div className="card-math-hero">
+                      <div className="flashcard-math-hero">
                         <MathDisplay latex={userAnswer} display={false} />
                       </div>
                     )}
@@ -613,7 +615,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                 <div className="verdict-compare-box">
                   <strong>{isTextLike ? 'Expected Answer:' : 'Target Equation:'}</strong>
                   {isTextLike ? (
-                    <div className="card-text-answer">
+                    <div className="flashcard-text-answer">
                       <MathText text={currentCard.latexAnswer} />
                     </div>
                   ) : effectiveTermsMode !== 'off' ? (
@@ -625,7 +627,7 @@ export const LearnStudyView: React.FC<LearnStudyViewProps> = ({
                       onEditCardTerms={(): void => onEditCard(currentCard)}
                     />
                   ) : (
-                    <div className="card-math-hero">
+                    <div className="flashcard-math-hero">
                       <MathDisplay latex={currentCard.latexAnswer} display={false} />
                     </div>
                   )}

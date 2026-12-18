@@ -1,5 +1,8 @@
 :root {
   color-scheme: light;
+  --motion-frequent: 85ms;
+  --motion-occasional: 170ms;
+  --motion-rare: 260ms;
   /* Light Theme (Default: Quizlet #F6F7FB + Knowt #FFFFFF) */
   --bg-canvas: #f6f7fb;
   --bg-chrome: #ffffff;
@@ -167,6 +170,7 @@ body {
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+  overscroll-behavior: contain;
   padding: 4px 2px;
 }
 
@@ -188,6 +192,7 @@ body {
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+  overscroll-behavior: contain;
 }
 
 .math-input {
@@ -338,4 +343,64 @@ math-field.math-input {
   display: inline;
   min-height: 0;
   min-width: 0;
+}
+
+@keyframes ffPulseConfirm {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ffMaskReveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 12% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.ui-pulse-confirm,
+[data-pulse='true'] {
+  animation: ffPulseConfirm 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-rubber-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ui-mask-reveal {
+  animation: ffMaskReveal var(--motion-occasional) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-focus-scrim {
+  background: var(--bg-modal-overlay);
+  backdrop-filter: blur(4px);
+}
+
+.ui-icon-morph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--motion-frequent) ease, filter var(--motion-frequent) ease, transform var(--motion-frequent) ease;
+}
+
+.ui-expand-morph {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--motion-occasional) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-pulse-confirm,
+  [data-pulse='true'],
+  .ui-mask-reveal,
+  .ui-icon-morph,
+  .ui-expand-morph {
+    animation: none !important;
+    transition-duration: 0ms !important;
+  }
 }

@@ -293,7 +293,9 @@ export const AppShell: React.FC<AppShellProps> = ({
             aria-label={resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             title={resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
-            {resolvedTheme === 'dark' ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+            <span className="ui-icon-morph" key={resolvedTheme}>
+              {resolvedTheme === 'dark' ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+            </span>
             {!collapsed && (
               <span className="ff-nav-text">
                 {resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}

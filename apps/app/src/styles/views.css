@@ -57,7 +57,7 @@
   gap: var(--sz-16);
 }
 
-.overview-card {
+.overview-panel {
   background: var(--bg-surface);
   border: var(--sz-1) solid var(--border);
   border-radius: var(--sz-16);
@@ -146,7 +146,7 @@
   color: var(--warning);
 }
 
-.home-create-card {
+.home-create-panel {
   background: var(--bg-surface);
   border: var(--sz-1) solid var(--border);
   border-radius: var(--sz-16);
@@ -691,28 +691,28 @@
   align-items: center;
 }
 
-.set-card-divider {
+.set-item-divider {
   width: var(--sz-1);
   height: 100%;
   min-height: var(--sz-44);
   background: var(--border-subtle);
 }
 
-.set-card-main {
+.set-item-main {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--sz-6);
 }
 
-.set-card-meta {
+.set-item-meta {
   display: flex;
   align-items: center;
   gap: var(--sz-8);
   flex-wrap: wrap;
 }
 
-.set-card-title {
+.set-item-title {
   font-size: var(--sz-15);
   font-weight: 700;
   color: var(--text-primary);
@@ -720,28 +720,30 @@
   max-width: 100%;
 }
 
-.set-card-prompt {
+.set-item-prompt {
   font-size: var(--sz-14);
   color: var(--text-secondary);
   line-height: 1.45;
   overflow-wrap: anywhere;
   max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior: contain;
 }
 
-.set-card-answer {
+.set-item-answer {
   min-width: 0;
   overflow-x: auto;
+  overscroll-behavior: contain;
   padding: var(--sz-4) 0;
   color: var(--text-primary);
 }
 
-.set-card-answer-text {
+.set-item-answer-text {
   font-size: var(--sz-15);
   font-weight: 600;
 }
 
-.set-card-controls {
+.set-item-controls {
   display: flex;
   align-items: center;
   gap: var(--sz-6);
@@ -749,7 +751,7 @@
   justify-content: flex-end;
 }
 
-.card-action-icon {
+.study-action-btn {
   width: var(--sz-40);
   height: var(--sz-40);
   min-width: var(--sz-40);
@@ -763,16 +765,16 @@
   cursor: pointer;
 }
 
-.card-action-icon:hover {
+.study-action-btn:hover {
   background: var(--bg-subtle);
   color: var(--text-primary);
 }
 
-.card-action-icon.starred {
+.study-action-btn.starred {
   color: var(--warning-solid);
 }
 
-.card-action-icon.danger {
+.study-action-btn.danger {
   color: var(--error);
 }
 
@@ -833,6 +835,7 @@
   min-width: var(--sz-220);
   max-height: var(--sz-300);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--bg-surface);
   border: var(--sz-1) solid var(--border);
   border-radius: var(--sz-12);
@@ -919,7 +922,7 @@
   white-space: nowrap;
 }
 
-.card-hint-pill {
+.study-hint-pill {
   min-height: var(--sz-32);
   padding: 0 var(--sz-10);
   font-size: var(--sz-12);
@@ -1043,10 +1046,12 @@
 @keyframes card-face-reveal {
   from {
     opacity: 0.72;
+    clip-path: inset(0 0 8% 0);
     transform: rotateX(10deg);
   }
   to {
     opacity: 1;
+    clip-path: inset(0 0 0 0);
     transform: rotateX(0deg);
   }
 }
@@ -1082,7 +1087,7 @@
   flex-shrink: 0;
 }
 
-.card-center-stage {
+.flashcard-center-stage {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1094,21 +1099,23 @@
   min-width: 0;
 }
 
-.card-title {
+.card-title,
+.study-empty-title {
   font-size: var(--sz-22);
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1.3;
 }
 
-.card-prompt {
+.card-prompt,
+.study-empty-prompt {
   font-size: var(--sz-17);
   color: var(--text-secondary);
   max-width: var(--sz-640);
   line-height: 1.5;
 }
 
-.card-math-hero {
+.flashcard-math-hero {
   width: 100%;
   padding: var(--sz-14) var(--sz-12);
   border-radius: var(--sz-12);
@@ -1116,16 +1123,17 @@
   color: var(--text-primary);
   font-size: var(--sz-20);
   overflow-x: auto;
+  overscroll-behavior: contain;
 }
 
-.card-text-answer {
+.flashcard-text-answer {
   font-size: var(--sz-20);
   font-weight: 700;
   color: var(--text-primary);
   padding: var(--sz-12) var(--sz-16);
 }
 
-.card-explanation {
+.flashcard-explanation {
   font-size: var(--sz-13);
   color: var(--text-secondary);
   background: var(--bg-subtle);
@@ -1135,7 +1143,7 @@
   text-align: left;
 }
 
-.card-flip-footer {
+.flashcard-flip-footer {
   text-align: center;
   font-size: var(--sz-12);
   font-weight: 600;
@@ -1209,8 +1217,8 @@
   color: var(--text-muted);
 }
 
-/* Learn Mode Unified Question Card (Knowt + Quizlet) */
-.learn-card {
+/* Learn Mode Unified Question Stage (Knowt + Quizlet) */
+.learn-stage {
   background: var(--bg-surface);
   border: var(--sz-1) solid var(--border);
   border-radius: var(--sz-18);
@@ -1221,7 +1229,7 @@
   gap: var(--sz-20);
 }
 
-.learn-card-header {
+.learn-stage-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1368,6 +1376,7 @@
   flex: 1;
   min-width: 0;
   overflow-x: auto;
+  overscroll-behavior: contain;
   font-size: var(--sz-15);
   font-weight: 600;
 }
@@ -1378,7 +1387,7 @@
   gap: var(--sz-10);
 }
 
-.preview-card {
+.preview-formula-box {
   background: var(--bg-subtle);
   border: var(--sz-1) solid var(--border);
   border-radius: var(--sz-12);
@@ -1388,6 +1397,7 @@
   align-items: center;
   justify-content: center;
   overflow-x: auto;
+  overscroll-behavior: contain;
 }
 
 .preview-placeholder {
@@ -1395,7 +1405,7 @@
   color: var(--text-muted);
 }
 
-.verdict-card {
+.verdict-panel {
   border-radius: var(--sz-14);
   padding: var(--sz-16) var(--sz-18);
   border: var(--sz-1) solid var(--border);
@@ -1404,17 +1414,17 @@
   gap: var(--sz-12);
 }
 
-.verdict-card.correct {
+.verdict-panel.correct {
   background: var(--success-bg);
   border-color: var(--success-solid);
 }
 
-.verdict-card.incorrect {
+.verdict-panel.incorrect {
   background: var(--error-bg);
   border-color: var(--error-solid);
 }
 
-.verdict-card.pending {
+.verdict-panel.pending {
   background: var(--bg-surface);
   border: var(--sz-2) solid var(--accent);
 }
@@ -1427,15 +1437,15 @@
   font-weight: 800;
 }
 
-.verdict-card.correct .verdict-header {
+.verdict-panel.correct .verdict-header {
   color: var(--success);
 }
 
-.verdict-card.incorrect .verdict-header {
+.verdict-panel.incorrect .verdict-header {
   color: var(--error);
 }
 
-.verdict-card.pending .verdict-header {
+.verdict-panel.pending .verdict-header {
   color: var(--accent-text);
 }
 
@@ -1473,16 +1483,15 @@
 
 .analytics-stat-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(var(--sz-200), 1fr));
   gap: var(--sz-14);
 }
 
-.analytics-stat-card {
-  background: var(--bg-surface);
-  border: var(--sz-1) solid var(--border);
-  border-radius: var(--sz-16);
+.analytics-stat-tile {
+  background: var(--bg-subtle);
+  border-top: var(--sz-2) solid var(--border-strong);
+  border-radius: var(--sz-12);
   padding: var(--sz-18) var(--sz-20);
-  box-shadow: var(--shadow-card);
 }
 
 .analytics-stat-label {
@@ -1627,7 +1636,7 @@
     padding: var(--sz-14);
   }
 
-  .set-card-divider {
+  .set-item-divider {
     width: 100%;
     height: var(--sz-1);
     min-height: var(--sz-1);
@@ -1716,7 +1725,7 @@
     display: none;
   }
 
-  .learn-card {
+  .learn-stage {
     padding: var(--sz-18) var(--sz-16);
   }
 }
@@ -1757,6 +1766,7 @@
   .learn-question-body {
     max-height: min(38vh, var(--sz-175));
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .learn-question-body .card-title {
@@ -1772,7 +1782,7 @@
     gap: var(--sz-10);
   }
 
-  .learn-card {
+  .learn-stage {
     padding: var(--sz-12);
     gap: var(--sz-8);
   }

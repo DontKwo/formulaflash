@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  AITOOLS_REF: ec16ecaabe532d93129e2e6332d7e21089b81e34
+  AITOOLS_REF: 5605573b3e279441ed69ba5f254563c19167073b
 
 jobs:
   lint-and-test:

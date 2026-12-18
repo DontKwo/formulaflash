@@ -6,3 +6,4 @@ ui_evidence = "tests/ui_evidence.json"
 
 [ui]
 frameworks = ["web"]
+evidence_path = "tests/ui_evidence.json"

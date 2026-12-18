@@ -56,7 +56,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
 
   if (resolvedTerms.length === 0) {
     return (
-      <div className="card-math-hero">
+      <div className="flashcard-math-hero">
         <MathDisplay latex={latex} display={true} />
       </div>
     );
@@ -66,7 +66,7 @@ export const InteractiveEquation: React.FC<InteractiveEquationProps> = ({
     <div className="interactive-equation-container">
       {symbolsRevealed ? (
         <div className="interactive-equation-inner">
-          <div className="card-math-hero">
+          <div className="flashcard-math-hero">
             <MathDisplay latex={latex} display={true} />
           </div>
 

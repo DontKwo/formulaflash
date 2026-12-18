@@ -204,7 +204,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
       </section>
 
       {cardsCount === 0 || !currentCard ? (
-        <section className="overview-card" style={{ alignItems: 'center', textAlign: 'center', padding: 'var(--sz-44) var(--sz-20)' }}>
+        <section className="overview-panel" style={{ alignItems: 'center', textAlign: 'center', padding: 'var(--sz-44) var(--sz-20)' }}>
           <h2 className="card-title">
             {starredOnly ? 'No starred cards yet' : 'No cards match this filter'}
           </h2>

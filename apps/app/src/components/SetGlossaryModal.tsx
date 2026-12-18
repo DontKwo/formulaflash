@@ -107,7 +107,7 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
 
   return (
     <div
-      className="modal-overlay"
+      className="modal-overlay ui-focus-scrim"
       role="dialog"
       data-testid="glossary.dialog"
       aria-modal="true"
@@ -116,7 +116,7 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-content" style={{ maxWidth: 'var(--sz-860)', width: '95vw', maxHeight: '90vh' }}>
+      <div className="modal-content ui-mask-reveal" style={{ maxWidth: 'var(--sz-860)', width: '95vw', maxHeight: '90vh' }}>
         <div className="modal-header">
           <div>
             <h2 id="set-glossary-dialog-title" className="modal-title">
@@ -157,7 +157,7 @@ export const SetGlossaryModal: React.FC<SetGlossaryModalProps> = ({
           </label>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: selectedSymbol ? '1fr 1fr' : '1fr', gap: 'var(--sz-16)', overflowY: 'auto', maxHeight: '55vh' }}>
+        <div className="ui-rubber-scroll" data-overscroll="contain" style={{ overflowY: 'auto', display: 'grid', gridTemplateColumns: selectedSymbol ? '1fr 1fr' : '1fr', gap: 'var(--sz-16)', maxHeight: '55vh' }}>
           <div className="set-list" role="listbox" aria-label="Deck Symbols" style={{ maxHeight: 'none', overflowY: 'visible' }}>
             {filteredSymbols.length === 0 ? (
               <div style={{ padding: 'var(--sz-24)', textAlign: 'center', color: 'var(--text-secondary)' }}>

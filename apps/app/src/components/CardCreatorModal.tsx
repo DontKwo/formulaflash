@@ -352,7 +352,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
 
   return (
     <div
-      className="modal-overlay"
+      className="modal-overlay ui-focus-scrim"
       role="dialog"
       data-testid="creator.dialog"
       aria-modal="true"
@@ -361,7 +361,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-content" style={{ maxWidth: 'var(--sz-760)', width: '95vw', maxHeight: '92vh', overflowY: 'auto' }}>
+      <div className="modal-content ui-rubber-scroll ui-mask-reveal" data-overscroll="contain" style={{ overflowY: 'auto', maxWidth: 'var(--sz-760)', width: '95vw', maxHeight: '92vh' }}>
         <div className="modal-header">
           <div>
             <h2 id="card-creator-dialog-title" className="modal-title">
@@ -466,7 +466,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 <span className="input-helper">Live preview updates as you type</span>
               </div>
 
-              <div style={{ display: 'flex', gap: 'var(--sz-4)', marginBottom: 'var(--sz-4)', overflowX: 'auto' }}>
+              <div className="ui-rubber-scroll" data-overscroll="contain" style={{ overflowX: 'auto', display: 'flex', gap: 'var(--sz-4)', marginBottom: 'var(--sz-4)' }}>
                 {TOOLBAR_CATEGORIES.map((cat, idx) => (
                   <button
                     key={cat.name}
@@ -605,7 +605,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 </div>
               )}
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-8)', maxHeight: '35vh', overflowY: 'auto' }}>
+              <div className="ui-rubber-scroll" data-overscroll="contain" style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--sz-8)', maxHeight: '35vh' }}>
                 {terms.map((term, idx) => {
                   const isDefined = !!term.definition?.trim();
                   const suggestions = getSuggestionsForSymbol(term.symbol);
@@ -890,7 +890,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 <button
                   type="button"
                   data-testid="creator.bulk_submit_btn"
-                  className="btn-primary"
+                  className="btn-primary ui-pulse-confirm"
                   onClick={handleBulkImport}
                   disabled={!bulkText.trim()}
                 >
