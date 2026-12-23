@@ -345,6 +345,11 @@ test.describe('UI Matrix Layer', () => {
     test(`@matrix Learn check with formula variant #${idx}: ${formula}`, async ({ page }) => {
       await page.goto('/');
       await page.click(modeTabSel('learn'));
+      const selectorItem = page.locator('[data-testid="set.selector_item"][data-key="0"]');
+      if (await selectorItem.isVisible().catch(() => false)) {
+        await selectorItem.click();
+        await page.click(modeTabSel('learn'));
+      }
       const switchBtn = page.locator('[data-testid="learn.switch_write_btn"]');
       if (await switchBtn.isVisible()) {
         const label = await switchBtn.innerText();
@@ -460,7 +465,7 @@ test.describe('Data Safety & Backup E2E', () => {
     await page.click('[data-testid="storage_error.close_btn"]');
 
     // Create a custom set
-    await page.click('[data-testid="home.hero_create_btn"]');
+    await page.click('[data-testid="home.create_set_btn"]');
     await page.fill('[data-testid="home.create_name_input"]', 'Backup Test Deck');
     await page.click('[data-testid="home.create_submit_btn"]');
     await expect(page.locator('body')).toContainText('Backup Test Deck');

@@ -285,7 +285,8 @@
   width: 100%;
   max-width: var(--sz-1080);
   margin: 0 auto;
-  padding: var(--sz-28) var(--sz-28) var(--sz-48);
+  padding: var(--sz-28);
+  padding-bottom: var(--sz-88);
   flex: 1;
   min-width: 0;
   display: flex;
@@ -391,6 +392,7 @@
 
 @media (max-width: 767px) {
   .ff-content {
-    padding: var(--sz-16) var(--sz-14) var(--sz-88);
+    padding: var(--sz-16) var(--sz-14);
+    padding-bottom: var(--sz-88);
   }
 }

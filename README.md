@@ -108,7 +108,7 @@ Checked against each project's own documentation on 2026-12-09.
 
 ## Acknowledgement
 
-Free and open source. If you use this code in a project, or build on a modified version, a credit to [DontKwo on GitHub](https://github.com/DontKwo) is much appreciated.
+Free and open source. FormulaFlash supersedes the earlier archived [math-flashcards](https://github.com/DontKwo/math-flashcards) prototype. If you use this code in a project, or build on a modified version, a credit to [DontKwo on GitHub](https://github.com/DontKwo) is much appreciated.
 
 ---
 

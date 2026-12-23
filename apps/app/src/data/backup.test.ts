@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { applyBackup, buildBackup, parseBackup, STORAGE_KEY_PRE_RESTORE, undoRestore } from './backup.ts';
 import { STORAGE_ERROR_EVENT, type StorageFailure } from './safe-storage.ts';
 import { CFD_DEFAULT_SET_ID, createSetWithCards, loadSets } from './storage.ts';
@@ -39,6 +39,21 @@ describe('Backup and Restore', () => {
     }
     return size;
   };
+
+  const origGlobals: Array<[string, unknown]> = [
+    ['window', (globalThis as Record<string, unknown>).window],
+    ['DOMException', (globalThis as Record<string, unknown>).DOMException],
+    ['CustomEvent', (globalThis as Record<string, unknown>).CustomEvent],
+    ['localStorage', (globalThis as Record<string, unknown>).localStorage],
+  ];
+
+  afterAll((): void => {
+    const g = globalThis as Record<string, unknown>;
+    for (const [key, val] of origGlobals) {
+      if (val === undefined) Reflect.deleteProperty(g, key);
+      else g[key] = val;
+    }
+  });
 
   beforeEach((): void => {
     store = new Map<string, string>();

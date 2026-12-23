@@ -5,29 +5,20 @@ import type { FlashcardItem } from '../data/sample-deck.ts';
 import {
   getCardMasteryBucket,
   type CardLearnRecord,
-  type MasteryBucket,
   type MasteryStats,
 } from '../data/progress-storage.ts';
 import { FlashcardViewer } from './FlashcardViewer.tsx';
-import { MathDisplay, MathText } from './MathDisplay.tsx';
 import {
-  ArrowLeftIcon,
-  BookOpenIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  EditIcon,
   ExpandIcon,
-  FilePdfIcon,
   FlashcardsIcon,
   LearnIcon,
-  MasteryRingIcon,
-  PlusIcon,
   ProgressIcon,
-  StarIcon,
-  TrashIcon,
-  UploadIcon,
   WriteIcon,
 } from './Icons.tsx';
+import { SetDetailHeader } from './sets/SetDetailHeader.tsx';
+import { SetCardsTable, type BucketFilter } from './sets/SetCardsTable.tsx';
 
 export interface SetPageViewProps {
   activeSet: FlashcardSet;
@@ -51,11 +42,9 @@ export interface SetPageViewProps {
   onDeleteSet: () => void;
 }
 
-type BucketFilter = 'all' | MasteryBucket | 'starred';
-
 const CARDS_PER_PAGE = 50;
 
-// Render Quizlet/Knowt Set Overview page: 4-tile mode grid, embedded flip card preview, Knowt bucket filters, and 2-col terms table.
+// Render Set Overview page: 4-tile mode grid, embedded flip card preview, bucket filters, and 2-col terms table.
 export const SetPageView: React.FC<SetPageViewProps> = ({
   activeSet,
   stats,
@@ -140,9 +129,7 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
   const filteredCards = useMemo((): FlashcardItem[] => {
     const q = searchQuery.trim().toLowerCase();
     return activeSet.cards.filter((card): boolean => {
-      if (categoryFilter !== 'all' && card.category !== categoryFilter) {
-        return false;
-      }
+      if (categoryFilter !== 'all' && card.category !== categoryFilter) return false;
       if (bucketFilter === 'starred') {
         if (!starredSet.has(card.id)) return false;
       } else if (bucketFilter !== 'all') {
@@ -179,211 +166,59 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
 
   return (
     <section className="set-detail-page" aria-label={`Study set ${activeSet.name}`}>
-      <header className="set-detail-header">
-        <div>
-          <button
-            type="button"
-            data-testid="set.detail_back_btn"
-            className="set-back-link"
-            onClick={onBack}
-          >
-            <ArrowLeftIcon size={15} />
-            <span>Back to Library</span>
-          </button>
-        </div>
+      <SetDetailHeader
+        setName={activeSet.name}
+        setCategory={activeSet.category}
+        totalCards={totalCards}
+        pctMastered={pctMastered}
+        glossaryCount={glossaryCount}
+        canDeleteSet={canDeleteSet}
+        isEditingMeta={isEditingMeta}
+        metaName={metaName}
+        metaCategory={metaCategory}
+        confirmDeleteSet={confirmDeleteSet}
+        setIsEditingMeta={setIsEditingMeta}
+        setMetaName={setMetaName}
+        setMetaCategory={setMetaCategory}
+        setConfirmDeleteSet={setConfirmDeleteSet}
+        onStartEditMeta={(): void => {
+          setMetaName(activeSet.name);
+          setMetaCategory(activeSet.category);
+          setIsEditingMeta(true);
+        }}
+        onSaveMeta={handleSaveMeta}
+        onConfirmDeleteSet={handleConfirmDeleteSet}
+        onBack={onBack}
+        onAddCard={onAddCard}
+        onOpenGlossary={onOpenGlossary}
+        onOpenExportPdf={onOpenExportPdf}
+        onOpenImport={onOpenImport}
+      />
 
-        {!isEditingMeta ? (
-          <div className="set-title-row">
-            <div>
-              <h1 className="set-detail-title">{activeSet.name}</h1>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)', flexWrap: 'wrap', marginTop: 'var(--sz-8)' }}>
-                <span className="deck-tag">{activeSet.category}</span>
-                <span className="home-stat-pill">{totalCards} terms</span>
-                <span className="home-stat-pill">{pctMastered}% ready</span>
-              </div>
-            </div>
-
-            <div className="set-utility-bar">
-              <button type="button" data-testid="set.detail_edit_meta_btn" className="set-tool-pill" onClick={(): void => { setMetaName(activeSet.name); setMetaCategory(activeSet.category); setIsEditingMeta(true); }}>
-                <EditIcon size={15} />
-                <span>Edit Info</span>
-              </button>
-              <button
-                type="button"
-                data-testid="set.detail_add_card_btn"
-                className="set-tool-pill"
-                onClick={onAddCard}
-              >
-                <PlusIcon size={15} />
-                <span>Add Card</span>
-              </button>
-              <button
-                type="button"
-                data-testid="set.detail_glossary_btn"
-                className="set-tool-pill"
-                onClick={onOpenGlossary}
-              >
-                <BookOpenIcon size={15} />
-                <span>Glossary ({glossaryCount})</span>
-              </button>
-              <button
-                type="button"
-                data-testid="set.detail_export_pdf_btn"
-                className="set-tool-pill"
-                onClick={onOpenExportPdf}
-              >
-                <FilePdfIcon size={15} />
-                <span>Export PDF</span>
-              </button>
-              <button
-                type="button"
-                data-testid="set.detail_import_btn"
-                className="set-tool-pill"
-                onClick={onOpenImport}
-              >
-                <UploadIcon size={15} />
-                <span>Import</span>
-              </button>
-              {canDeleteSet && (
-                <button
-                  type="button"
-                  data-testid="set.detail_delete_btn"
-                  className="set-tool-pill danger"
-                  onClick={(): void => setConfirmDeleteSet(true)}
-                >
-                  <TrashIcon size={15} />
-                  <span>Delete</span>
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="set-meta-edit-box" role="region" aria-label="Edit Set Metadata">
-            <div className="home-create-fields">
-              <div className="input-group">
-                <label htmlFor="set.detail_meta_name_input">Set Title *</label>
-                <input
-                  id="set.detail_meta_name_input"
-                  data-testid="set.detail_meta_name_input"
-                  type="text"
-                  value={metaName}
-                  onChange={(e): void => setMetaName(e.target.value)}
-                  placeholder="Enter set title"
-                  autoFocus
-                />
-              </div>
-              <div className="input-group">
-                <label htmlFor="set.detail_meta_category_input">Subject / Category</label>
-                <input
-                  id="set.detail_meta_category_input"
-                  data-testid="set.detail_meta_category_input"
-                  type="text"
-                  value={metaCategory}
-                  onChange={(e): void => setMetaCategory(e.target.value)}
-                  placeholder="e.g. Fluid Dynamics"
-                />
-              </div>
-            </div>
-            <div className="home-create-actions">
-              <button
-                type="button"
-                data-testid="set.detail_meta_cancel_btn"
-                className="btn-secondary"
-                onClick={(): void => setIsEditingMeta(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                data-testid="set.detail_meta_save_btn"
-                className="btn-primary"
-                disabled={!metaName.trim()}
-                onClick={handleSaveMeta}
-              >
-                Save Changes
-              </button>
-            </div>
-          </div>
-        )}
-
-        {confirmDeleteSet && canDeleteSet && (
-          <div className="set-delete-confirm" role="alertdialog" aria-label="Confirm set deletion">
-            <span className="set-delete-confirm-text">
-              Delete &ldquo;{activeSet.name}&rdquo; ({totalCards} cards)?
-            </span>
-            <div className="set-delete-confirm-actions">
-              <button
-                type="button"
-                data-testid="set.detail_delete_cancel_btn"
-                className="btn-secondary"
-                onClick={(): void => setConfirmDeleteSet(false)}
-              >
-                Cancel
-              </button>
-              <button type="button" data-testid="set.detail_delete_confirm_btn" className="btn-danger" onClick={handleConfirmDeleteSet}>
-                Confirm Delete
-              </button>
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* Quizlet-style 4-Tile Study Mode Switcher */}
       <div className="set-mode-grid" role="group" aria-label="Study Modes">
-        <button
-          type="button"
-          data-testid="set.detail_flashcards_btn"
-          className="set-mode-tile"
-          onClick={onStartFlashcards}
-        >
-          <span className="set-mode-icon blue">
-            <FlashcardsIcon size={20} />
-          </span>
+        <button type="button" data-testid="set.detail_flashcards_btn" className="set-mode-tile" onClick={onStartFlashcards}>
+          <span className="set-mode-icon blue"><FlashcardsIcon size={20} /></span>
           <span className="set-mode-copy">
             <span className="set-mode-label">Flashcards</span>
             <span className="set-mode-sub">Flip &amp; sort terms</span>
           </span>
         </button>
-
-        <button
-          type="button"
-          data-testid="set.detail_learn_btn"
-          className="set-mode-tile"
-          onClick={onStartLearn}
-        >
-          <span className="set-mode-icon teal">
-            <LearnIcon size={20} />
-          </span>
+        <button type="button" data-testid="set.detail_learn_btn" className="set-mode-tile" onClick={onStartLearn}>
+          <span className="set-mode-icon teal"><LearnIcon size={20} /></span>
           <span className="set-mode-copy">
             <span className="set-mode-label">Learn</span>
             <span className="set-mode-sub">Adaptive recall rounds</span>
           </span>
         </button>
-
-        <button
-          type="button"
-          data-testid="set.detail_write_btn"
-          className="set-mode-tile"
-          onClick={onStartWrite}
-        >
-          <span className="set-mode-icon purple">
-            <WriteIcon size={20} />
-          </span>
+        <button type="button" data-testid="set.detail_write_btn" className="set-mode-tile" onClick={onStartWrite}>
+          <span className="set-mode-icon purple"><WriteIcon size={20} /></span>
           <span className="set-mode-copy">
             <span className="set-mode-label">Write Recall</span>
             <span className="set-mode-sub">Type full equations</span>
           </span>
         </button>
-
-        <button
-          type="button"
-          data-testid="set.detail_progress_btn"
-          className="set-mode-tile"
-          onClick={onOpenProgress}
-        >
-          <span className="set-mode-icon green">
-            <ProgressIcon size={20} />
-          </span>
+        <button type="button" data-testid="set.detail_progress_btn" className="set-mode-tile" onClick={onOpenProgress}>
+          <span className="set-mode-icon green"><ProgressIcon size={20} /></span>
           <span className="set-mode-copy">
             <span className="set-mode-label">Progress</span>
             <span className="set-mode-sub">Mastery breakdown</span>
@@ -391,7 +226,6 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
         </button>
       </div>
 
-      {/* Embedded Quizlet Flashcard Preview Carousel right on the Set Page */}
       {previewCard && (
         <div className="set-preview-section" aria-label="Embedded flashcard preview">
           <FlashcardViewer
@@ -415,13 +249,29 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
             </button>
 
             <div className="set-preview-center-nav">
-              <button type="button" data-testid="set.preview_prev_btn" className="circle-nav-btn" aria-label="Previous preview card" onClick={(): void => { setPreviewFlipped(false); setPreviewIdx((prev): number => (prev - 1 + totalCards) % totalCards); }}>
+              <button
+                type="button"
+                data-testid="set.preview_prev_btn"
+                className="circle-nav-btn"
+                aria-label="Previous preview card"
+                onClick={(): void => {
+                  setPreviewFlipped(false);
+                  setPreviewIdx((prev): number => (prev - 1 + totalCards) % totalCards);
+                }}
+              >
                 <ChevronLeftIcon size={18} />
               </button>
-              <span className="set-preview-counter">
-                {safePreviewIdx + 1} / {totalCards}
-              </span>
-              <button type="button" data-testid="set.preview_next_btn" className="circle-nav-btn" aria-label="Next preview card" onClick={(): void => { setPreviewFlipped(false); setPreviewIdx((prev): number => (prev + 1) % totalCards); }}>
+              <span className="set-preview-counter">{safePreviewIdx + 1} / {totalCards}</span>
+              <button
+                type="button"
+                data-testid="set.preview_next_btn"
+                className="circle-nav-btn"
+                aria-label="Next preview card"
+                onClick={(): void => {
+                  setPreviewFlipped(false);
+                  setPreviewIdx((prev): number => (prev + 1) % totalCards);
+                }}
+              >
                 <ChevronRightIcon size={18} />
               </button>
             </div>
@@ -440,266 +290,39 @@ export const SetPageView: React.FC<SetPageViewProps> = ({
         </div>
       )}
 
-      {/* Knowt-style Mastery Bucket Filter Bar + Quizlet Terms Table */}
-      <div className="set-cards-panel">
-        <div className="set-cards-header">
-          <h2 className="home-section-title">
-            Terms in this Set ({filteredCards.length}
-            {filteredCards.length !== totalCards ? ` of ${totalCards}` : ''})
-          </h2>
-
-          <div className="set-cards-filters">
-            <input
-              type="search"
-              data-testid="set.detail_card_search"
-              className="home-search-input"
-              value={searchQuery}
-              onChange={(e): void => {
-                setSearchQuery(e.target.value);
-                setPage(0);
-              }}
-              placeholder="Search cards or symbols..."
-              aria-label="Search cards in set"
-            />
-            {categories.length > 1 && (
-              <select
-                data-testid="set.detail_category_filter"
-                className="deck-category-select"
-                aria-label="Filter cards by topic"
-                value={categoryFilter}
-                onChange={(e): void => {
-                  setCategoryFilter(e.target.value);
-                  setPage(0);
-                }}
-              >
-                <option value="all">All Topics ({totalCards})</option>
-                {categories.map((cat): React.ReactElement => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-        </div>
-
-        <div className="set-bucket-bar" role="group" aria-label="Filter terms by mastery status">
-          <button
-            type="button"
-            data-testid="set.bucket_all"
-            className={`bucket-pill ${bucketFilter === 'all' ? 'active' : ''}`}
-            onClick={(): void => {
-              setBucketFilter('all');
-              setPage(0);
-            }}
-          >
-            <span>All ({totalCards})</span>
-          </button>
-          <button
-            type="button"
-            data-testid="set.bucket_new"
-            className={`bucket-pill ${bucketFilter === 'new' ? 'active' : ''}`}
-            onClick={(): void => {
-              setBucketFilter('new');
-              setPage(0);
-            }}
-          >
-            <MasteryRingIcon bucket="new" size={15} />
-            <span>New ({bucketCounts.newCount})</span>
-          </button>
-          <button
-            type="button"
-            data-testid="set.bucket_learning"
-            className={`bucket-pill ${bucketFilter === 'learning' ? 'active' : ''}`}
-            onClick={(): void => {
-              setBucketFilter('learning');
-              setPage(0);
-            }}
-          >
-            <MasteryRingIcon bucket="learning" size={15} />
-            <span>Still learning ({bucketCounts.learningCount})</span>
-          </button>
-          <button
-            type="button"
-            data-testid="set.bucket_almost"
-            className={`bucket-pill ${bucketFilter === 'almost' ? 'active' : ''}`}
-            onClick={(): void => {
-              setBucketFilter('almost');
-              setPage(0);
-            }}
-          >
-            <MasteryRingIcon bucket="almost" size={15} />
-            <span>Almost done ({bucketCounts.almostCount})</span>
-          </button>
-          <button
-            type="button"
-            data-testid="set.bucket_mastered"
-            className={`bucket-pill ${bucketFilter === 'mastered' ? 'active' : ''}`}
-            onClick={(): void => {
-              setBucketFilter('mastered');
-              setPage(0);
-            }}
-          >
-            <MasteryRingIcon bucket="mastered" size={15} />
-            <span>Mastered ({bucketCounts.masteredCount})</span>
-          </button>
-          <button
-            type="button"
-            data-testid="set.bucket_starred"
-            className={`bucket-pill ${bucketFilter === 'starred' ? 'active' : ''}`}
-            onClick={(): void => {
-              setBucketFilter('starred');
-              setPage(0);
-            }}
-          >
-            <StarIcon size={14} filled={bucketFilter === 'starred'} />
-            <span>Starred ({bucketCounts.starredCount})</span>
-          </button>
-        </div>
-
-        {visibleCards.length === 0 ? (
-          <div className="home-empty-state">
-            {totalCards === 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-12)', alignItems: 'center' }}>
-                <span>This set has no cards yet. Add your first formula or import cards to begin studying.</span>
-                <button
-                  type="button"
-                  data-testid="set.detail_empty_add_btn"
-                  className="btn-primary"
-                  onClick={onAddCard}
-                >
-                  + Add First Card
-                </button>
-              </div>
-            ) : (
-              <span>No cards match the active filters. Clear the search or stage filter.</span>
-            )}
-          </div>
-        ) : (
-          <div className="set-card-list">
-            {visibleCards.map((card, idx): React.ReactElement => {
-              const isTextLike =
-                (card.checker || 'math') === 'text' || (card.checker || 'math') === 'numeric';
-              const cardStarred = starredSet.has(card.id);
-              const bucket = getCardMasteryBucket(progressMap[card.id]);
-
-              return (
-                <article key={card.id} className="set-card-row">
-                  <div className="set-item-main">
-                    <div className="set-item-meta">
-                      <MasteryRingIcon bucket={bucket} size={15} />
-                      <h3 className="set-item-title">
-                        <MathText text={card.title} />
-                      </h3>
-                      <span className="home-stat-pill">{card.category}</span>
-                    </div>
-                    <p className="set-item-prompt">
-                      <MathText text={card.prompt} />
-                    </p>
-                  </div>
-
-                  <div className="set-item-divider" aria-hidden="true" />
-
-                  <div className="set-item-answer">
-                    {isTextLike ? (
-                      <div className="set-item-answer-text">
-                        <MathText text={card.latexAnswer} />
-                      </div>
-                    ) : (
-                      <MathDisplay latex={card.latexAnswer} display={false} />
-                    )}
-                  </div>
-
-                  <div className="set-item-controls">
-                    <button
-                      type="button"
-                      data-testid="set.detail_star_card" data-key={String(idx)}
-                      className={`study-action-btn ${cardStarred ? 'starred' : ''}`}
-                      aria-label={cardStarred ? `Unstar ${card.title}` : `Star ${card.title}`}
-                      title={cardStarred ? 'Unstar' : 'Star'}
-                      onClick={(): void => onToggleStarCard(card.id)}
-                    >
-                      <StarIcon size={16} filled={cardStarred} />
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="set.detail_edit_card" data-key={String(idx)}
-                      className="study-action-btn"
-                      aria-label={`Edit ${card.title}`}
-                      title="Edit card"
-                      onClick={(): void => onEditCard(card)}
-                    >
-                      <EditIcon size={16} />
-                    </button>
-                    {confirmDeleteCardId === card.id ? (
-                      <>
-                        <button
-                          type="button"
-                          data-testid="set.detail_delete_card_cancel" data-key={String(idx)}
-                          className="study-tool-btn"
-                          style={{ minHeight: 'var(--sz-34)', padding: '0 var(--sz-8)', fontSize: 'var(--sz-12)' }}
-                          onClick={(): void => setConfirmDeleteCardId(null)}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          data-testid="set.detail_delete_card_confirm" data-key={String(idx)}
-                          className="study-tool-btn danger"
-                          style={{ minHeight: 'var(--sz-34)', padding: '0 var(--sz-8)', fontSize: 'var(--sz-12)' }}
-                          onClick={(): void => {
-                            setConfirmDeleteCardId(null);
-                            onDeleteCard(card.id);
-                          }}
-                        >
-                          Confirm
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        data-testid="set.detail_delete_card" data-key={String(idx)}
-                        className="study-action-btn danger"
-                        aria-label={`Delete ${card.title}`}
-                        title="Delete card"
-                        onClick={(): void => setConfirmDeleteCardId(card.id)}
-                      >
-                        <TrashIcon size={16} />
-                      </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-
-        {totalPages > 1 && (
-          <div className="set-pagination" role="navigation" aria-label="Cards pagination">
-            <button
-              type="button"
-              data-testid="set.detail_page_prev"
-              className="btn-secondary"
-              disabled={safePage === 0}
-              onClick={(): void => setPage((p): number => Math.max(0, p - 1))}
-            >
-              Previous Page
-            </button>
-            <span className="set-pagination-status">
-              Page {safePage + 1} of {totalPages}
-            </span>
-            <button
-              type="button"
-              data-testid="set.detail_page_next"
-              className="btn-secondary"
-              disabled={safePage >= totalPages - 1}
-              onClick={(): void => setPage((p): number => Math.min(totalPages - 1, p + 1))}
-            >
-              Next Page
-            </button>
-          </div>
-        )}
-      </div>
+      <SetCardsTable
+        totalCards={totalCards}
+        filteredCount={filteredCards.length}
+        visibleCards={visibleCards}
+        categories={categories}
+        searchQuery={searchQuery}
+        categoryFilter={categoryFilter}
+        bucketFilter={bucketFilter}
+        bucketCounts={bucketCounts}
+        safePage={safePage}
+        totalPages={totalPages}
+        progressMap={progressMap}
+        starredSet={starredSet}
+        confirmDeleteCardId={confirmDeleteCardId}
+        onSearchChange={(q): void => {
+          setSearchQuery(q);
+          setPage(0);
+        }}
+        onCategoryChange={(cat): void => {
+          setCategoryFilter(cat);
+          setPage(0);
+        }}
+        onBucketChange={(bucket): void => {
+          setBucketFilter(bucket);
+          setPage(0);
+        }}
+        onPageChange={setPage}
+        onAddCard={onAddCard}
+        onToggleStarCard={onToggleStarCard}
+        onEditCard={onEditCard}
+        onRequestDeleteCard={setConfirmDeleteCardId}
+        onDeleteCard={onDeleteCard}
+      />
     </section>
   );
 };

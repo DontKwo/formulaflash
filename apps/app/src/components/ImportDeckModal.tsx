@@ -369,7 +369,7 @@ export const ImportDeckModal: React.FC<ImportDeckModalProps> = ({
                 Live Preview ({resolvedRows.length} cards)
               </span>
               <span className="settings-desc" data-testid="import.preview_summary">
-                {countsByChecker.math} Math · {countsByChecker.text} Text · {countsByChecker.numeric} Numeric
+                {countsByChecker.math} Math, {countsByChecker.text} Text, {countsByChecker.numeric} Numeric
               </span>
             </div>
 

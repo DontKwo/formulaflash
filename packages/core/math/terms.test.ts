@@ -116,6 +116,16 @@ describe('detectFormulaTerms', () => {
     expect(normalizeSymbolKey("\\overline{u'_i u'_i}")).toBe("\\overline{u'_{i} u'_{i}}");
   });
 
+  it('does not leak scalar symbols from decorated vectors or subscript tails (Helmholtz regression)', () => {
+    const helmholtz = '\\vec{u} = \\nabla \\Phi + \\nabla \\times \\vec{A}';
+    const terms = detectFormulaTerms(helmholtz);
+    const normalized = terms.map(normalizeSymbolKey);
+
+    expect(normalized).toEqual(['\\vec{u}', '\\vec{A}', '\\Phi']);
+    expect(normalized).not.toContain('u');
+    expect(normalized).not.toContain('A');
+  });
+
   it('extracts nested-brace styled macros without truncating mid-expression', () => {
     const formula = "u_f = \\overline{u}_f - d_f \\left( \\left.\\frac{\\partial p}{\\partial x}\\right|_f - \\overline{\\left.\\frac{\\partial p}{\\partial x}\\right|}_f \\right)";
     const terms = detectFormulaTerms(formula);

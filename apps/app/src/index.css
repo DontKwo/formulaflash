@@ -1,4 +1,10 @@
 @import './styles/theme.css';
 @import './styles/shell.css';
-@import './styles/views.css';
-@import './styles/modals.css';
+@import './styles/views-home.css';
+@import './styles/views-set.css';
+@import './styles/views-flashcards.css';
+@import './styles/views-learn.css';
+@import './styles/views-analytics.css';
+@import './styles/views-responsive.css';
+@import './styles/controls.css';
+@import './styles/export-studio.css';

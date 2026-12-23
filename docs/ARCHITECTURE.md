@@ -5,7 +5,7 @@ FormulaFlash is a local-first STEM flashcard and active-recall learning applicat
 ## Monorepo Layering
 
 - **`packages/core`**: Pure TypeScript domain logic containing Zod data models, `.flashset` serialization, 4-tier math and text checking, Learn mode state machine, FSRS scheduler wrapper, layered settings provenance resolution, and the plugin registry. Enforces zero DOM, React, or Capacitor imports via `dependency-cruiser`.
-- **`apps/app`**: React 19, Tailwind CSS, Zustand, MathLive, KaTeX, and jsPDF user interface packaged for Windows (`csc.exe` WebView loopback host), macOS/Linux (`scripts/unix_host.py` PyInstaller bundle), and Android (Capacitor).
+- **`apps/app`**: React 19, StyleX + `@dontkwo/astryx-ui`, MathLive, KaTeX, and jsPDF user interface packaged for desktop (`src-tauri` Tauri v2 + `adt-tauri-host`), GitHub Pages PWA, and Android (Capacitor).
 
 ## Data Model & Storage Contract
 

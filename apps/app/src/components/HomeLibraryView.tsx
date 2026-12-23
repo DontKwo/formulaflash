@@ -1,5 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { OPTIONAL_DECKS, type StarterDeck } from '@formulaflash/core';
+import React, { useRef, useState } from 'react';
+import * as stylex from '@stylexjs/stylex';
+import type { StarterDeck } from '@formulaflash/core';
+import { ExpandMorph } from '@dontkwo/astryx-ui';
+import { astryxTokens } from '@dontkwo/astryx-ui/tokens.stylex';
 import { calcPercent } from '../data/percent.ts';
 import type { FlashcardSet } from '../data/storage.ts';
 import {
@@ -8,7 +11,18 @@ import {
   loadProgressMap,
   type DayActivityItem,
 } from '../data/progress-storage.ts';
-import { CloseIcon, FilePdfIcon, FlashcardsIcon, FlameIcon, LearnIcon, PlusIcon, UploadIcon } from './Icons.tsx';
+import { StarterLibraryModal } from './StarterLibraryModal.tsx';
+import { FilePdfIcon, FlashcardsIcon, FlameIcon, LearnIcon, PlusIcon, UploadIcon } from './Icons.tsx';
+
+const homeSx = stylex.create({
+  streakMetaRow: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: astryxTokens.sp3,
+  },
+});
 
 export interface HomeLibraryViewProps {
   sets: readonly FlashcardSet[];
@@ -33,7 +47,9 @@ export interface HomeLibraryViewProps {
   onOpenExportPdf?: (setId: string) => void;
 }
 
-// Render Quizlet + Knowt library home with Continue Studying hero, streak card, and deck grid.
+/**
+ * Render the study library dashboard with top actions, resume/streak strip, and deck cards.
+ */
 export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
   sets,
   filteredSets,
@@ -58,38 +74,7 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
 }) => {
   const [showStarterModal, setShowStarterModal] = useState(false);
   const starterOpenerRef = useRef<HTMLButtonElement>(null);
-  const starterDialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect((): (() => void) => {
-    if (!showStarterModal) return () => {};
-    const firstBtn = starterDialogRef.current?.querySelector<HTMLElement>('button:not(:disabled)');
-    firstBtn?.focus();
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setShowStarterModal(false);
-        starterOpenerRef.current?.focus();
-        return;
-      }
-      if (e.key === 'Tab' && starterDialogRef.current) {
-        const focusables = Array.from(
-          starterDialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input:not(:disabled)')
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return (): void => document.removeEventListener('keydown', handleKeyDown);
-  }, [showStarterModal]);
   const heroSet = activeSet;
   const heroProgress = heroSet ? loadProgressMap(heroSet.id) : {};
   const heroStats = heroSet
@@ -98,6 +83,8 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
   const heroTotal = heroSet?.cards.length || 0;
   const heroDueCount = heroSet ? countDueCards(heroSet.cards, heroProgress) : 0;
   const heroPct = calcPercent(heroStats.mastered + heroStats.proficient, heroTotal);
+  const isEmptyLibrary = sets.length === 0;
+  const hasTwoCards = Boolean(heroSet) || isEmptyLibrary;
 
   return (
     <section className="home-dashboard" aria-label="Study Library Home">
@@ -141,119 +128,72 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
         </div>
       </div>
 
-      {showStarterModal && (
-        <div
-          className="modal-overlay ui-focus-scrim"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Add a starter deck"
-          onMouseDown={(e): void => {
-            if (e.target === e.currentTarget) {
-              setShowStarterModal(false);
-              starterOpenerRef.current?.focus();
-            }
-          }}
-        >
-          <div ref={starterDialogRef} className="modal-content ui-mask-reveal">
-            <div className="modal-header">
-              <h2 className="modal-title">Add a starter deck</h2>
-              <button type="button" data-testid="home.starter_close_btn" className="modal-close-btn" aria-label="Close starter library dialog" onClick={(): void => { setShowStarterModal(false); starterOpenerRef.current?.focus(); }}>
-                <CloseIcon size={18} />
+      <StarterLibraryModal
+        open={showStarterModal}
+        sets={sets}
+        openerRef={starterOpenerRef}
+        onAddStarterDeck={onAddStarterDeck}
+        onClose={(): void => setShowStarterModal(false)}
+      />
+
+      <ExpandMorph open={showCreateCard}>
+        {showCreateCard && (
+          <div className="home-create-panel" role="region" aria-label="Create New Study Set">
+            <div className="home-create-fields">
+              <div className="input-group">
+                <label htmlFor="home.create_name_input">Set Title *</label>
+                <input
+                  id="home.create_name_input"
+                  data-testid="home.create_name_input"
+                  type="text"
+                  value={newSetName}
+                  onChange={(e): void => onChangeNewSetName(e.target.value)}
+                  placeholder="e.g. Compressible Flow Exam 2"
+                  autoFocus
+                />
+              </div>
+              <div className="input-group">
+                <label htmlFor="home.create_category_input">Subject / Category</label>
+                <input
+                  id="home.create_category_input"
+                  data-testid="home.create_category_input"
+                  type="text"
+                  value={newSetCategory}
+                  onChange={(e): void => onChangeNewSetCategory(e.target.value)}
+                  placeholder="e.g. Aerospace Engineering"
+                />
+              </div>
+            </div>
+            <div className="home-create-actions">
+              <button type="button" data-testid="home.create_cancel_btn" className="btn-secondary" onClick={onCancelCreateSet}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                data-testid="home.create_submit_btn"
+                className="btn-primary"
+                disabled={!newSetName.trim()}
+                onClick={onCreateSetSubmit}
+              >
+                Create Set
               </button>
             </div>
-            <div className="starter-library-list">
-              {Object.values(OPTIONAL_DECKS).map((deck, idx): React.ReactElement => {
-                const alreadyAdded = sets.some((s): boolean => s.id === deck.id);
-                return (
-                  <div key={deck.id} className="starter-library-row">
-                    <div>
-                      <div className="home-set-title">{deck.title}</div>
-                      <div className="home-set-meta">
-                        {deck.category} · {deck.cards.length} cards
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      data-testid="home.starter_add_btn"
-                      data-key={String(idx)}
-                      className="btn-secondary"
-                      disabled={alreadyAdded}
-                      onClick={(): void => onAddStarterDeck(deck)}
-                    >
-                      {alreadyAdded ? 'Added' : 'Add'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </ExpandMorph>
 
-      {showCreateCard && (
-        <div className="home-create-panel" role="region" aria-label="Create New Study Set">
-          <div className="home-create-fields">
-            <div className="input-group">
-              <label htmlFor="home.create_name_input">Set Title *</label>
-              <input
-                id="home.create_name_input"
-                data-testid="home.create_name_input"
-                type="text"
-                value={newSetName}
-                onChange={(e): void => onChangeNewSetName(e.target.value)}
-                placeholder="e.g. Compressible Flow Exam 2"
-                autoFocus
-              />
-            </div>
-            <div className="input-group">
-              <label htmlFor="home.create_category_input">Subject / Category</label>
-              <input
-                id="home.create_category_input"
-                data-testid="home.create_category_input"
-                type="text"
-                value={newSetCategory}
-                onChange={(e): void => onChangeNewSetCategory(e.target.value)}
-                placeholder="e.g. Aerospace Engineering"
-              />
-            </div>
-          </div>
-          <div className="home-create-actions">
-            <button
-              type="button"
-              data-testid="home.create_cancel_btn"
-              className="btn-secondary"
-              onClick={onCancelCreateSet}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              data-testid="home.create_submit_btn"
-              className="btn-primary"
-              disabled={!newSetName.trim()}
-              onClick={onCreateSetSubmit}
-            >
-              Create Set
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="home-overview-grid">
+      <div className={`home-overview-grid ${hasTwoCards ? '' : 'single'}`}>
         {heroSet ? (
           <article className="overview-panel">
             <div>
-              <span className="overview-kicker">Continue Studying</span>
-              <h2 className="overview-heading">{heroSet.name}</h2>
+              <h2 className="overview-heading">Continue: {heroSet.name}</h2>
               <p className="overview-meta">
-                {heroTotal} terms · {heroDueCount} due today · {heroStats.mastered + heroStats.proficient} mastered · {heroPct}% ready
+                {heroTotal} terms | {heroDueCount} due today | {heroStats.mastered + heroStats.proficient} mastered ({heroPct}% ready)
               </p>
             </div>
-
             <div className="home-progress-track">
               <div className="home-progress-fill" style={{ width: `${heroPct}%` }} />
             </div>
-
             <div className="overview-actions">
               <button
                 type="button"
@@ -275,64 +215,49 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
               </button>
             </div>
           </article>
-        ) : (
+        ) : isEmptyLibrary ? (
           <article className="overview-panel">
             <div>
-              <span className="overview-kicker">Get Started</span>
-              <h2 className="overview-heading">Choose a Study Set</h2>
+              <h2 className="overview-heading">No Study Sets Yet</h2>
               <p className="overview-meta">
-                Select any study set below to review flashcards, test recall in Learn mode, or export printable formula cheat sheets.
+                Create your first deck or import equations from CSV, TSV, or Anki to begin reviewing.
               </p>
             </div>
             <div className="overview-actions">
-              <button
-                type="button"
-                data-testid="home.hero_create_btn"
-                className="btn-primary"
-                onClick={onToggleCreateCard}
-              >
+              <button type="button" data-testid="home.hero_create_btn" className="btn-primary" onClick={onToggleCreateCard}>
                 <PlusIcon size={16} />
                 <span>Create New Set</span>
               </button>
-              <button
-                type="button"
-                data-testid="home.hero_import_btn"
-                className="btn-secondary"
-                onClick={onOpenImport}
-              >
+              <button type="button" data-testid="home.hero_import_btn" className="btn-secondary" onClick={onOpenImport}>
                 <UploadIcon size={16} />
                 <span>Import Deck</span>
               </button>
             </div>
           </article>
-        )}
+        ) : null}
 
-        <article className="overview-panel">
-          <div className="streak-card-header">
-            <div>
-              <span className="overview-kicker">Weekly Goal</span>
-              <h2 className="overview-heading">
-                {streakDays > 0 ? `${streakDays}-day streak` : 'Start your streak'}
-              </h2>
-              <p className="overview-meta">{totalReviewed} total formula reviews recorded</p>
-            </div>
-            <span className="streak-pill">
-              <FlameIcon size={15} />
-              <span>{streakDays}d</span>
-            </span>
-          </div>
-
-          <div className="streak-days-strip" aria-label="7-day study activity">
-            {recentDays.map((day): React.ReactElement => (
-              <div key={day.iso} className="streak-day-cell">
-                <span
-                  className={`streak-day-circle ${day.active ? 'active' : ''}`}
-                  title={day.iso}
-                >
-                  {day.label}
-                </span>
+        <article className={`overview-panel ${hasTwoCards ? '' : 'overview-panel-compact'}`}>
+          <div {...stylex.props(homeSx.streakMetaRow)}>
+            <div className="streak-card-header">
+              <div>
+                <h2 className="overview-heading">{streakDays > 0 ? `${streakDays}-day study streak` : 'Start your streak'}</h2>
+                <p className="overview-meta">{totalReviewed} formula reviews recorded</p>
               </div>
-            ))}
+              <span className="streak-pill">
+                <FlameIcon size={15} />
+                <span>{streakDays}d</span>
+              </span>
+            </div>
+
+            <div className="streak-days-strip" aria-label="7-day study activity">
+              {recentDays.map((day): React.ReactElement => (
+                <div key={day.iso} className="streak-day-cell">
+                  <span className={`streak-day-circle ${day.active ? 'active' : ''}`} title={day.iso}>
+                    {day.label}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </article>
       </div>
@@ -379,7 +304,8 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                   <button
                     type="button"
                     className="home-set-title-btn"
-                    data-testid="home.set_card_title" data-key={String(idx)}
+                    data-testid="home.set_card_title"
+                    data-key={String(idx)}
                     onClick={(): void => onOpenSetInMode(set.id, 'set')}
                   >
                     <h3 className="home-set-title">{set.name}</h3>
@@ -390,14 +316,15 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                       <div className="home-progress-fill" style={{ width: `${pctMastered}%` }} />
                     </div>
                     <span className="home-progress-label">
-                      {stats.mastered + stats.proficient} mastered · {stats.unseen} unseen
+                      {stats.mastered + stats.proficient} mastered | {stats.unseen} unseen
                     </span>
                   </div>
 
                   <div className="home-set-actions">
                     <button
                       type="button"
-                      data-testid="home.set_open" data-key={String(idx)}
+                      data-testid="home.set_open"
+                      data-key={String(idx)}
                       className="home-action-primary"
                       onClick={(): void => onOpenSetInMode(set.id, 'set')}
                     >
@@ -405,7 +332,8 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-testid="home.set_study" data-key={String(idx)}
+                      data-testid="home.set_study"
+                      data-key={String(idx)}
                       className="home-action-btn"
                       onClick={(): void => onOpenSetInMode(set.id, 'study')}
                     >
@@ -413,7 +341,8 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-testid="home.set_learn" data-key={String(idx)}
+                      data-testid="home.set_learn"
+                      data-key={String(idx)}
                       className="home-action-btn"
                       onClick={(): void => onOpenSetInMode(set.id, 'learn')}
                     >
@@ -421,7 +350,8 @@ export const HomeLibraryView: React.FC<HomeLibraryViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-testid="home.set_export" data-key={String(idx)}
+                      data-testid="home.set_export"
+                      data-key={String(idx)}
                       className="home-action-btn"
                       onClick={(): void => {
                         if (onOpenExportPdf) onOpenExportPdf(set.id);

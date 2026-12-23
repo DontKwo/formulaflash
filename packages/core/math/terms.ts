@@ -36,6 +36,7 @@ const NAMED_QUANTITIES = new Set([
 
 const STYLED_CMD_START_REGEX = /\\(mathbf|boldsymbol|vec|hat|bar|dot|ddot|tilde|widecheck|widehat|widetilde|overline)\s*\{/g;
 const SUBSCRIPT_TAIL_REGEX = /^(?:_\{|_([a-zA-Z0-9+\-*]+))/;
+const SINGLE_SYMBOL_BODY_REGEX = /^\s*(?:[a-zA-Z]|\\[a-zA-Z]+)(?:_[a-zA-Z0-9]|_\{[^{}]+\})?\s*$/;
 
 function findClosingBrace(input: string, openIdx: number): number {
   let depth = 0;
@@ -69,15 +70,30 @@ function readSubscriptsEnd(input: string, startIdx: number): number {
   return pos;
 }
 
+function markRange(mask: Uint8Array, start: number, end: number): void {
+  const hi = Math.min(mask.length, end);
+  for (let idx = Math.max(0, start); idx < hi; idx++) {
+    mask[idx] = 1;
+  }
+}
+
+function hasConsumedRange(mask: Uint8Array, start: number, end: number): boolean {
+  const hi = Math.min(mask.length, end);
+  for (let idx = Math.max(0, start); idx < hi; idx++) {
+    if (mask[idx] === 1) return true;
+  }
+  return false;
+}
+
 /**
- * Extracts distinct terms from a mathematical LaTeX formula.
- * Deterministic, never throws on invalid/hostile input, completes in milliseconds.
+ * Extracts distinct non-overlapping symbol tokens from a mathematical LaTeX formula.
+ * Masks decorated wrappers and subscripts so inner letters (e.g. `u` inside `\vec{u}`) never collide.
  */
 export function detectFormulaTerms(latex: string): string[] {
   if (!latex || typeof latex !== 'string') return [];
 
   const input = latex.length > 10000 ? latex.slice(0, 10000) : latex;
-
+  const consumed = new Uint8Array(input.length);
   const detected: string[] = [];
   const seenNormalized = new Set<string>();
 
@@ -97,48 +113,70 @@ export function detectFormulaTerms(latex: string): string[] {
     const name = match[1] || match[2];
     if (NAMED_QUANTITIES.has(name)) {
       addTerm(name);
+      markRange(consumed, match.index, match.index + match[0].length);
     }
   }
 
   // 2. Tokenize styled / decorated constructs with balanced braces (e.g. \vec{u}_b, \overline{...}_f)
   STYLED_CMD_START_REGEX.lastIndex = 0;
   while ((match = STYLED_CMD_START_REGEX.exec(input)) !== null) {
-    const openBraceIdx = match.index + match[0].length - 1;
+    const startIdx = match.index;
+    const openBraceIdx = startIdx + match[0].length - 1;
     const closeBraceIdx = findClosingBrace(input, openBraceIdx);
     if (closeBraceIdx === -1) continue;
     const endIdx = readSubscriptsEnd(input, closeBraceIdx + 1);
-    addTerm(input.slice(match.index, endIdx));
+    if (!hasConsumedRange(consumed, startIdx, endIdx)) {
+      addTerm(input.slice(startIdx, endIdx));
+      const innerBody = input.slice(openBraceIdx + 1, closeBraceIdx);
+      if (SINGLE_SYMBOL_BODY_REGEX.test(innerBody)) {
+        markRange(consumed, startIdx, endIdx);
+      } else {
+        // Mask decorator macro prefix, closing brace, and subscript tail while preserving compound sub-terms.
+        markRange(consumed, startIdx, openBraceIdx + 1);
+        markRange(consumed, closeBraceIdx, endIdx);
+      }
+    }
     STYLED_CMD_START_REGEX.lastIndex = endIdx;
   }
 
   // 3. Difference delta quantities: \Delta G, \Delta H, \Delta S
   const deltaRegex = /\\Delta\s*([a-zA-Z])/g;
   while ((match = deltaRegex.exec(input)) !== null) {
-    addTerm(`\\Delta ${match[1]}`);
-  }
-
-  // 4. Greek letters with optional subscripts:
-  // e.g. \nu_t, \nu_{t}, \rho
-  const greekRegex = /\\([a-zA-Z]+)(?:_\{[^{}]+\}|_[a-zA-Z0-9+\-*]+)*(?![a-zA-Z])/g;
-  while ((match = greekRegex.exec(input)) !== null) {
-    const cmd = match[1];
-    if (GREEK_COMMANDS.has(cmd)) {
-      addTerm(match[0]);
+    const startIdx = match.index;
+    const endIdx = startIdx + match[0].length;
+    if (!hasConsumedRange(consumed, startIdx, endIdx)) {
+      addTerm(`\\Delta ${match[1]}`);
+      markRange(consumed, startIdx, endIdx);
     }
   }
 
-  // 5. Latin letter variables with optional subscripts:
-  // e.g. p, u, x, T, c_p, y^+ (ignoring powers ^2)
+  // 4. Greek letters with optional subscripts: \nu_t, \nu_{t}, \rho, \Phi
+  const greekRegex = /\\([a-zA-Z]+)(?:_\{[^{}]+\}|_[a-zA-Z0-9+\-*]+)*(?![a-zA-Z])/g;
+  while ((match = greekRegex.exec(input)) !== null) {
+    const cmd = match[1];
+    const startIdx = match.index;
+    const endIdx = startIdx + match[0].length;
+    if (GREEK_COMMANDS.has(cmd) && !hasConsumedRange(consumed, startIdx, endIdx)) {
+      addTerm(match[0]);
+      markRange(consumed, startIdx, endIdx);
+    }
+  }
+
+  // 5. Standalone unconsumed Latin letter variables with optional subscripts
   const latinVarRegex = /(?<!\\|[a-zA-Z])([a-zA-Z])(?:_\{[^{}]+\}|_[a-zA-Z0-9+\-*]+)*(?![a-zA-Z])/g;
   while ((match = latinVarRegex.exec(input)) !== null) {
+    const startIdx = match.index;
+    const endIdx = startIdx + match[0].length;
+    if (hasConsumedRange(consumed, startIdx, endIdx)) {
+      continue;
+    }
     const full = match[0].trim();
     const base = match[1];
     if (full.length > 0 && !EXCLUDED_COMMANDS.has(base)) {
-      // Check if preceded by \Delta
-      const idx = match.index;
-      const preceding = input.slice(Math.max(0, idx - 8), idx);
+      const preceding = input.slice(Math.max(0, startIdx - 8), startIdx);
       if (!/\\Delta\s*$/.test(preceding)) {
         addTerm(full);
+        markRange(consumed, startIdx, endIdx);
       }
     }
   }
