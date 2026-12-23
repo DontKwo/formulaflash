@@ -19,7 +19,9 @@
     /* Paths */
     "baseUrl": ".",
     "paths": {
-      "@formulaflash/core": ["../../packages/core/index.ts"]
+      "@formulaflash/core": ["../../packages/core/index.ts"],
+      "@dontkwo/astryx-ui": ["../../packages/astryx-ui/src/index.ts"],
+      "@dontkwo/astryx-ui/tokens.stylex": ["../../packages/astryx-ui/src/tokens.stylex.ts"]
     },
 
     /* Linting */
@@ -28,5 +30,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src", "../../packages/astryx-ui/src"]
 }

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { STORAGE_ERROR_EVENT, safeSetItem, type StorageFailure } from './safe-storage.ts';
 import { saveCard, saveSet } from './storage.ts';
 import { saveProgressMap } from './progress-storage.ts';
@@ -7,6 +7,20 @@ describe('safeSetItem and guarded storage writes', () => {
   let backingStore = new Map<string, string>();
   let throwError: Error | null = null;
   const listeners: Array<(event: Event) => void> = [];
+  const origGlobals: Array<[string, unknown]> = [
+    ['window', (globalThis as Record<string, unknown>).window],
+    ['DOMException', (globalThis as Record<string, unknown>).DOMException],
+    ['CustomEvent', (globalThis as Record<string, unknown>).CustomEvent],
+    ['localStorage', (globalThis as Record<string, unknown>).localStorage],
+  ];
+
+  afterAll((): void => {
+    const g = globalThis as Record<string, unknown>;
+    for (const [key, val] of origGlobals) {
+      if (val === undefined) Reflect.deleteProperty(g, key);
+      else g[key] = val;
+    }
+  });
 
   beforeEach((): void => {
     backingStore = new Map<string, string>();

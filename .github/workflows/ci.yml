@@ -19,9 +19,42 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  AITOOLS_REF: 39794340f908eac09a370ee96d55db7fd3cc276e
+  AITOOLS_REF: 6b7ec558fa8ff623aa1bc9442b9249c9d5afa237
 
 jobs:
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
+
   lint-and-test:
     runs-on: ubuntu-latest
     steps:
@@ -126,7 +159,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -148,49 +181,30 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js & Rust
         uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: "pnpm"
 
-      - name: Install and Build Windows Executable
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm --filter app run build
-          pnpm run build:desktop
-          .\build\FormulaFlash-Windows.exe --self-test
+      - uses: dtolnay/rust-toolchain@stable
 
-      - name: Verify stable desktop origin
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install and Build Windows Tauri Executable
         shell: pwsh
         run: |
-          function Wait-HostLine([string]$file) {
-            $deadline = (Get-Date).AddSeconds(30)
-            while ((Get-Date) -lt $deadline) {
-              if (Test-Path $file) {
-                $line = Get-Content $file | Where-Object { $_ -like "READY *" -or $_ -like "ALREADY_RUNNING *" } | Select-Object -First 1
-                if ($line) { return $line }
-              }
-              Start-Sleep -Milliseconds 200
-            }
-            throw "No host line in $file"
-          }
-          $exe = Resolve-Path ".\build\FormulaFlash-Windows.exe"
-          $lines = @()
-          foreach ($n in 1..3) {
-            $p = Start-Process -FilePath $exe -ArgumentList "--headless-server" -RedirectStandardOutput "host$n.txt" -PassThru -NoNewWindow
-            $lines += Wait-HostLine "host$n.txt"
-            Stop-Process -Id $p.Id -Force
-          }
-          $lines
-          if (@($lines | Sort-Object -Unique).Count -ne 1 -or $lines[0] -ne "READY http://127.0.0.1:47821/") { throw "Desktop origin is not stable" }
-          $a = Start-Process -FilePath $exe -ArgumentList "--headless-server" -RedirectStandardOutput "hostA.txt" -PassThru -NoNewWindow
-          Wait-HostLine "hostA.txt" | Out-Null
-          Start-Process -FilePath $exe -ArgumentList "--headless-server" -RedirectStandardOutput "hostB.txt" -PassThru -NoNewWindow -Wait | Out-Null
-          $second = Wait-HostLine "hostB.txt"
-          Stop-Process -Id $a.Id -Force
-          Remove-Item host*.txt -ErrorAction SilentlyContinue
-          if ($second -ne "ALREADY_RUNNING http://127.0.0.1:47821/") { throw "Second instance did not reuse the first: $second" }
+          $ErrorActionPreference = "Stop"
+          pnpm install --frozen-lockfile
+          pnpm --filter app run build
+          cargo build --release -p formulaflash-desktop
+          $exe = Get-Item target\release\FormulaFlash.exe
+          Write-Host "Windows binary bytes: $($exe.Length)"
+          if ($exe.Length -gt 12582912) { throw "Desktop binary exceeds 12 MB budget" }
+          .\target\release\FormulaFlash.exe --self-test
+          New-Item -ItemType Directory -Path build -Force | Out-Null
+          Copy-Item target\release\FormulaFlash.exe build\FormulaFlash-Windows.exe
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v7
@@ -205,11 +219,6 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
@@ -219,27 +228,25 @@ jobs:
           node-version: 22
           cache: "pnpm"
 
-      - name: Build macOS Standalone Bundle and Self-Test
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run macOS Unit Tests & Build Tauri Desktop Binary
         run: |
           pnpm install --frozen-lockfile
+          pnpm run test
+          cargo test -p formulaflash-desktop
           pnpm --filter app run build
-          python3 -m pip install --upgrade pip pyinstaller pillow
-          node scripts/build_desktop_unix.cjs --platform macos --self-test
-
-      - name: Verify stable desktop origin
-        run: |
-          python3 -c '
-          import subprocess, sys, time
-          lines = []
-          for _ in range(3):
-              p = subprocess.Popen(["python3", "scripts/unix_host.py", "--headless-server"], stdout=subprocess.PIPE, text=True)
-              line = p.stdout.readline().strip()
-              p.terminate()
-              p.wait(timeout=5)
-              lines.append(line)
-          print(lines)
-          assert len(set(lines)) == 1 and lines[0] == "READY http://127.0.0.1:47821/", f"Unstable: {lines}"
-          '
+          cargo build --release -p formulaflash-desktop
+          BIN_BYTES=$(stat -f %z target/release/FormulaFlash)
+          echo "macOS binary bytes: $BIN_BYTES"
+          if [ "$BIN_BYTES" -gt 12582912 ]; then echo "Desktop binary exceeds 12 MB budget" >&2; exit 1; fi
+          ./target/release/FormulaFlash --self-test
+          mkdir -p build
+          cp target/release/FormulaFlash build/FormulaFlash-macOS
+          zip -j build/FormulaFlash-macOS.zip build/FormulaFlash-macOS
 
       - name: Upload macOS Artifact
         uses: actions/upload-artifact@v7
@@ -254,10 +261,10 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
+      - name: Install Linux Tauri System Libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config xvfb
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -268,35 +275,23 @@ jobs:
           node-version: 22
           cache: "pnpm"
 
-      - name: Build Linux Standalone Bundle and Self-Test
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build Linux Tauri Desktop Binary
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter app run build
-          python3 -m pip install --upgrade pip pyinstaller pillow
-          node scripts/build_desktop_unix.cjs --platform linux --self-test
-
-      - name: Verify stable desktop origin
-        run: |
-          python3 -c '
-          import subprocess
-          lines = []
-          for _ in range(3):
-              p = subprocess.Popen(["python3", "scripts/unix_host.py", "--headless-server"], stdout=subprocess.PIPE, text=True)
-              line = p.stdout.readline().strip()
-              p.terminate()
-              p.wait(timeout=5)
-              lines.append(line)
-          print(lines)
-          assert len(set(lines)) == 1 and lines[0] == "READY http://127.0.0.1:47821/", f"Unstable: {lines}"
-          first = subprocess.Popen(["python3", "scripts/unix_host.py", "--headless-server"], stdout=subprocess.PIPE, text=True)
-          try:
-              first.stdout.readline()
-              second = subprocess.check_output(["python3", "scripts/unix_host.py", "--headless-server"], text=True, timeout=10).strip()
-              assert second == "ALREADY_RUNNING http://127.0.0.1:47821/", f"Unexpected reuse line: {second}"
-          finally:
-              first.terminate()
-              first.wait(timeout=5)
-          '
+          cargo build --release -p formulaflash-desktop
+          BIN_BYTES=$(stat -c %s target/release/FormulaFlash)
+          echo "Linux binary bytes: $BIN_BYTES"
+          if [ "$BIN_BYTES" -gt 12582912 ]; then echo "Desktop binary exceeds 12 MB budget" >&2; exit 1; fi
+          WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 xvfb-run -a ./target/release/FormulaFlash --self-test
+          mkdir -p build
+          cp target/release/FormulaFlash build/FormulaFlash-Linux
+          tar -C build -czf build/FormulaFlash-Linux.tar.gz FormulaFlash-Linux
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v7

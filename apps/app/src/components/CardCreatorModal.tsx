@@ -1,11 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import katex from 'katex';
-import { MathDisplay } from './MathDisplay.tsx';
-import type { FlashcardCheckerKind, FlashcardItem } from '../data/sample-deck.ts';
-import { safeSetItem } from '../data/safe-storage.ts';
-import type { TermDefinition } from '@formulaflash/core';
-import { CloseIcon } from './Icons.tsx';
 import {
+  type TermDefinition,
   detectFormulaTerms,
   diffTerms,
   getSuggestionsForSymbol,
@@ -13,6 +9,13 @@ import {
   parseImportInput,
   resolveCardTerm,
 } from '@formulaflash/core';
+import type { FlashcardCheckerKind, FlashcardItem } from '../data/sample-deck.ts';
+import { safeSetItem } from '../data/safe-storage.ts';
+import { MathDisplay } from './MathDisplay.tsx';
+import { CloseIcon } from './Icons.tsx';
+import { TOOLBAR_CATEGORIES } from './creator/mathToolbarCatalog.ts';
+import { CardTermsEditor } from './creator/CardTermsEditor.tsx';
+import { CardBulkPasteForm } from './creator/CardBulkPasteForm.tsx';
 
 export interface CardCreatorModalProps {
   onSave: (card: FlashcardItem) => void;
@@ -26,75 +29,6 @@ export interface CardCreatorModalProps {
   setGlossary?: Record<string, TermDefinition>;
   deckName?: string;
 }
-
-interface MathToolbarCategory {
-  name: string;
-  items: Array<{ label: string; snippet: string; title: string }>;
-}
-
-const TOOLBAR_CATEGORIES: MathToolbarCategory[] = [
-  {
-    name: 'Basics',
-    items: [
-      { label: 'a/b', snippet: '\\frac{a}{b}', title: 'Fraction' },
-      { label: 'x^n', snippet: '^{n}', title: 'Exponent' },
-      { label: 'x_n', snippet: '_{n}', title: 'Subscript' },
-      { label: 'sqrt', snippet: '\\sqrt{x}', title: 'Square Root' },
-      { label: '*', snippet: ' \\cdot ', title: 'Multiply' },
-      { label: 'x', snippet: ' \\times ', title: 'Cross / Multiply' },
-      { label: '+/-', snippet: '\\pm ', title: 'Plus-Minus' },
-      { label: '~=', snippet: '\\approx ', title: 'Approximately' },
-      { label: '<=', snippet: '\\leq ', title: 'Less Than or Equal' },
-      { label: '>=', snippet: '\\geq ', title: 'Greater Than or Equal' },
-      { label: '( )', snippet: '()', title: 'Parentheses' },
-    ],
-  },
-  {
-    name: 'Calculus & Vectors',
-    items: [
-      { label: 'int', snippet: '\\int ', title: 'Integral' },
-      { label: 'sum', snippet: '\\sum ', title: 'Summation' },
-      { label: 'd/dx', snippet: '\\partial ', title: 'Partial Derivative' },
-      { label: 'del', snippet: '\\nabla ', title: 'Nabla / Del' },
-      { label: 'x-hat', snippet: '\\hat{x}', title: 'Hat / Unit Vector' },
-      { label: 'x-bar', snippet: '\\bar{x}', title: 'Bar / Mean' },
-      { label: 'vec', snippet: '\\vec{v}', title: 'Vector Arrow' },
-      { label: 'x-dot', snippet: '\\dot{x}', title: 'Time Derivative (dot)' },
-      { label: 'Delta', snippet: '\\Delta ', title: 'Delta / Change' },
-    ],
-  },
-  {
-    name: 'Greek & Symbols',
-    items: [
-      { label: 'pi', snippet: '\\pi ', title: 'Pi' },
-      { label: 'theta', snippet: '\\theta ', title: 'Theta' },
-      { label: 'rho', snippet: '\\rho ', title: 'Rho' },
-      { label: 'alpha', snippet: '\\alpha ', title: 'Alpha' },
-      { label: 'beta', snippet: '\\beta ', title: 'Beta' },
-      { label: 'gamma', snippet: '\\gamma ', title: 'Gamma' },
-      { label: 'lambda', snippet: '\\lambda ', title: 'Lambda' },
-      { label: 'mu', snippet: '\\mu ', title: 'Mu' },
-      { label: 'sigma', snippet: '\\sigma ', title: 'Sigma' },
-      { label: 'omega', snippet: '\\omega ', title: 'Omega' },
-      { label: 'inf', snippet: '\\infty ', title: 'Infinity' },
-    ],
-  },
-  {
-    name: 'Matrices',
-    items: [
-      {
-        label: '2x2',
-        snippet: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}',
-        title: '2x2 Matrix',
-      },
-      {
-        label: 'Vec',
-        snippet: '\\begin{pmatrix} x \\\\ y \\end{pmatrix}',
-        title: 'Column Vector',
-      },
-    ],
-  },
-];
 
 const DRAFT_KEY = 'formulaflash_card_creator_draft';
 
@@ -128,26 +62,25 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const mathInputRef = useRef<HTMLTextAreaElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!initialCard) {
-      const draft = localStorage.getItem(DRAFT_KEY);
-      if (draft) {
-        try {
-          const parsed = JSON.parse(draft);
-          if (parsed.title) setTitle(parsed.title);
-          if (parsed.category) setCategory(parsed.category);
-          if (parsed.prompt) setPrompt(parsed.prompt);
-          if (parsed.shortPrompt) setShortPrompt(parsed.shortPrompt);
-          if (parsed.latexAnswer) setLatexAnswer(parsed.latexAnswer);
-          if (parsed.hint) setHint(parsed.hint);
-          if (parsed.cheatSheetNote) setCheatSheetNote(parsed.cheatSheetNote);
-          if (parsed.explanation) setExplanation(parsed.explanation);
-          if (parsed.terms) setTerms(parsed.terms);
-        } catch {
-          // Ignore draft parse errors
-        }
-      }
+    if (initialCard) return;
+    const draft = localStorage.getItem(DRAFT_KEY);
+    if (!draft) return;
+    try {
+      const parsed = JSON.parse(draft);
+      if (parsed.title) setTitle(parsed.title);
+      if (parsed.category) setCategory(parsed.category);
+      if (parsed.prompt) setPrompt(parsed.prompt);
+      if (parsed.shortPrompt) setShortPrompt(parsed.shortPrompt);
+      if (parsed.latexAnswer) setLatexAnswer(parsed.latexAnswer);
+      if (parsed.hint) setHint(parsed.hint);
+      if (parsed.cheatSheetNote) setCheatSheetNote(parsed.cheatSheetNote);
+      if (parsed.explanation) setExplanation(parsed.explanation);
+      if (parsed.terms) setTerms(parsed.terms);
+    } catch {
+      // Ignore draft parse errors
     }
   }, [initialCard]);
 
@@ -155,17 +88,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
     if (!initialCard && (title || prompt || latexAnswer)) {
       safeSetItem(
         DRAFT_KEY,
-        JSON.stringify({
-          title,
-          category,
-          prompt,
-          shortPrompt,
-          latexAnswer,
-          hint,
-          cheatSheetNote,
-          explanation,
-          terms,
-        })
+        JSON.stringify({ title, category, prompt, shortPrompt, latexAnswer, hint, cheatSheetNote, explanation, terms })
       );
     }
   }, [title, category, prompt, shortPrompt, latexAnswer, hint, cheatSheetNote, explanation, terms, initialCard]);
@@ -198,13 +121,9 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
       setLatexAnswer((prev) => prev + snippet);
       return;
     }
-
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
-    const before = latexAnswer.substring(0, start);
-    const after = latexAnswer.substring(end);
-    setLatexAnswer(before + snippet + after);
-
+    setLatexAnswer(latexAnswer.substring(0, start) + snippet + latexAnswer.substring(end));
     setTimeout(() => {
       textarea.focus();
       const newPos = start + snippet.length;
@@ -218,11 +137,9 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
   const handleDetectTerms = (): void => {
     const detected = detectFormulaTerms(latexAnswer);
     const nextTerms: TermDefinition[] = [...terms];
-
     for (const sym of detected) {
       const k = normalizeSymbolKey(sym);
       if (!nextTerms.some((t) => normalizeSymbolKey(t.symbol) === k)) {
-        // Resolve from active deck's isolated glossary first, then general physical suggestions
         const deckEntry = resolveCardTerm(sym, undefined, setGlossary);
         const best = deckEntry || getSuggestionsForSymbol(sym)[0];
         nextTerms.push({
@@ -259,9 +176,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
     }
   };
 
-  const handleRemoveTerm = (index: number): void => {
-    setTerms(terms.filter((_, i) => i !== index));
-  };
+  const handleRemoveTerm = (index: number): void => setTerms(terms.filter((_, i) => i !== index));
 
   const handleUpdateTerm = (index: number, updated: TermDefinition): void => {
     const next = [...terms];
@@ -278,16 +193,15 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
     const newIdx = direction === 'up' ? index - 1 : index + 1;
     if (newIdx < 0 || newIdx >= terms.length) return;
     const next = [...terms];
-    const swappedTerm = next[index];
+    const swapped = next[index];
     next[index] = next[newIdx];
-    next[newIdx] = swappedTerm;
+    next[newIdx] = swapped;
     setTerms(next);
   };
 
   const handleSave = (addAnother: boolean = false): void => {
     if (!title.trim() || !prompt.trim() || !latexAnswer.trim()) return;
-
-    const newCard: FlashcardItem = {
+    onSave({
       id: initialCard?.id || crypto.randomUUID(),
       title: title.trim(),
       category: category.trim() || 'General',
@@ -302,9 +216,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
       tags: initialCard?.tags,
       alternates: initialCard?.alternates,
       discipline: initialCard?.discipline,
-    };
-
-    onSave(newCard);
+    });
     localStorage.removeItem(DRAFT_KEY);
 
     if (addAnother) {
@@ -316,8 +228,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
       setCheatSheetNote('');
       setExplanation('');
       setTerms([]);
-      const titleInput = document.getElementById('card-title');
-      if (titleInput) titleInput.focus();
+      titleInputRef.current?.focus();
     } else {
       onClose();
     }
@@ -329,7 +240,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
       delimiter: bulkDelimiter,
       defaultCategory: category.trim() || 'General',
     });
-    const created: FlashcardItem[] = parsed.cards.map((c): FlashcardItem => ({
+    const created: FlashcardItem[] = parsed.cards.map((c) => ({
       id: crypto.randomUUID(),
       title: c.title,
       prompt: c.prompt,
@@ -343,7 +254,6 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
       terms: c.terms,
       checker: c.checker,
     }));
-
     if (created.length > 0) {
       onBulkAdd(created);
       onClose();
@@ -361,15 +271,17 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-content ui-rubber-scroll ui-mask-reveal" data-overscroll="contain" style={{ overflowY: 'auto', maxWidth: 'var(--sz-760)', width: '95vw', maxHeight: '92vh' }}>
+      <div
+        className="modal-content ui-rubber-scroll ui-mask-reveal"
+        data-overscroll="contain"
+        style={{ overflowY: 'auto', maxWidth: 'var(--sz-760)', width: '95vw', maxHeight: '92vh' }}
+      >
         <div className="modal-header">
           <div>
             <h2 id="card-creator-dialog-title" className="modal-title">
               {initialCard ? 'Edit Flashcard' : 'Add Flashcards'}
             </h2>
-            {deckName && (
-              <span className="settings-desc">Deck: {deckName}</span>
-            )}
+            {deckName && <span className="settings-desc">Deck: {deckName}</span>}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-8)' }}>
@@ -411,6 +323,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 <label htmlFor="creator.title_input">Card Title *</label>
                 <input
                   id="creator.title_input"
+                  ref={titleInputRef}
                   data-testid="creator.title_input"
                   type="text"
                   value={title}
@@ -459,7 +372,6 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               />
             </div>
 
-            {/* Equation Editor */}
             <div className="input-group">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <label htmlFor="creator.answer_input">Equation Answer (LaTeX / Math) *</label>
@@ -471,7 +383,8 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                   <button
                     key={cat.name}
                     type="button"
-                    data-testid="creator.toolbar_cat" data-key={String(idx)}
+                    data-testid="creator.toolbar_cat"
+                    data-key={String(idx)}
                     className={`segmented-btn ${activeCategory === cat.name ? 'active' : ''}`}
                     style={{ fontSize: 'var(--sz-12)', padding: 'var(--sz-4) var(--sz-8)', minHeight: 'var(--sz-32)' }}
                     onClick={() => setActiveCategory(cat.name)}
@@ -486,7 +399,8 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                   <button
                     key={item.label}
                     type="button"
-                    data-testid="creator.toolbar_item" data-key={String(idx)}
+                    data-testid="creator.toolbar_item"
+                    data-key={String(idx)}
                     className="toolbar-btn"
                     title={item.title}
                     onClick={() => insertSnippet(item.snippet)}
@@ -504,12 +418,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 onChange={(e) => setLatexAnswer(e.target.value)}
                 placeholder="e.g. PV = nRT or \frac{1}{2}mv^2"
                 rows={3}
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 'var(--sz-16)',
-                  lineHeight: '1.4',
-                  resize: 'vertical',
-                }}
+                style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--sz-16)', lineHeight: '1.4', resize: 'vertical' }}
               />
 
               {validationError && (
@@ -532,7 +441,6 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </div>
             </div>
 
-            {/* Compact PDF Cheat Sheet Section */}
             <div className="settings-section" style={{ border: 'var(--sz-1) solid var(--border)', borderRadius: 'var(--sz-12)', padding: 'var(--sz-12)', background: 'var(--bg-card-secondary)' }}>
               <span className="settings-section-title" style={{ marginBottom: 'var(--sz-2)' }}>
                 Cheat Sheet Summary Fields (Optional Short PDF Text)
@@ -566,217 +474,22 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
               </div>
             </div>
 
-            {/* Terms Section */}
-            <div className="settings-section" style={{ border: 'var(--sz-1) solid var(--border)', borderRadius: 'var(--sz-12)', padding: 'var(--sz-12)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sz-8)' }}>
-                <div>
-                  <span className="settings-section-title" style={{ fontSize: 'var(--sz-14)' }}>Term Definitions</span>
-                  <div style={{ fontSize: 'var(--sz-12)', color: 'var(--text-secondary)' }}>
-                    {terms.length > 0 ? `${definedCount} of ${terms.length} terms defined` : 'Define variables and parameters in this formula'}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  data-testid="creator.detect_terms_btn"
-                  className="btn-secondary"
-                  style={{ minHeight: 'var(--sz-34)', height: 'var(--sz-34)', fontSize: 'var(--sz-13)', padding: '0 var(--sz-12)', flex: 'none' }}
-                  onClick={handleDetectTerms}
-                  disabled={!latexAnswer.trim()}
-                >
-                  Detect Terms
-                </button>
-              </div>
-
-              {diff.stale.length > 0 && (
-                <div style={{ backgroundColor: 'var(--error-bg)', border: 'var(--sz-1) solid var(--error)', padding: 'var(--sz-8) var(--sz-12)', borderRadius: 'var(--sz-8)', marginBottom: 'var(--sz-10)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: 'var(--sz-12)', color: 'var(--error)' }}>
-                    Notice: {diff.stale.length} term(s) absent from current formula: {diff.stale.map((s) => s.symbol).join(', ')}
-                  </span>
-                  <button
-                    type="button"
-                    data-testid="creator.remove_stale_btn"
-                    className="btn-secondary"
-                    style={{ minHeight: 'var(--sz-28)', height: 'var(--sz-28)', fontSize: 'var(--sz-11)', padding: '0 var(--sz-8)', flex: 'none' }}
-                    onClick={handleRemoveStaleTerms}
-                  >
-                    Remove Stale
-                  </button>
-                </div>
-              )}
-
-              <div className="ui-rubber-scroll" data-overscroll="contain" style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--sz-8)', maxHeight: '35vh' }}>
-                {terms.map((term, idx) => {
-                  const isDefined = !!term.definition?.trim();
-                  const suggestions = getSuggestionsForSymbol(term.symbol);
-
-                  return (
-                    <div
-                      key={idx}
-                      data-testid="creator.term_row" data-key={String(idx)}
-                      style={{
-                        padding: 'var(--sz-10)',
-                        borderRadius: 'var(--sz-8)',
-                        backgroundColor: 'var(--bg-card-secondary)',
-                        border: isDefined ? 'var(--sz-1) solid var(--border)' : 'var(--sz-1) solid var(--error)',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sz-6)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sz-10)' }}>
-                          <span style={{ fontSize: 'var(--sz-18)', fontWeight: 600, minWidth: 'var(--sz-36)' }}>
-                            <MathDisplay latex={term.symbol} display={false} />
-                          </span>
-                          {!isDefined && (
-                            <span className="deck-tag" style={{ backgroundColor: 'var(--error-bg)', color: 'var(--error)', fontSize: 'var(--sz-11)' }}>
-                              Undefined
-                            </span>
-                          )}
-                        </div>
-
-                        <div style={{ display: 'flex', gap: 'var(--sz-4)', alignItems: 'center' }}>
-                          <button
-                            type="button"
-                            data-testid="creator.term_up" data-key={String(idx)}
-                            className="toolbar-btn"
-                            style={{ minHeight: 'var(--sz-32)', height: 'var(--sz-32)', minWidth: 'var(--sz-38)', fontSize: 'var(--sz-12)' }}
-                            disabled={idx === 0}
-                            onClick={() => handleMoveTerm(idx, 'up')}
-                            title="Move up"
-                          >
-                            Up
-                          </button>
-                          <button
-                            type="button"
-                            data-testid="creator.term_down" data-key={String(idx)}
-                            className="toolbar-btn"
-                            style={{ minHeight: 'var(--sz-32)', height: 'var(--sz-32)', minWidth: 'var(--sz-42)', fontSize: 'var(--sz-12)' }}
-                            disabled={idx === terms.length - 1}
-                            onClick={() => handleMoveTerm(idx, 'down')}
-                            title="Move down"
-                          >
-                            Down
-                          </button>
-                          {onApplyTermToSetGlossary && (
-                            <button
-                              type="button"
-                              data-testid="creator.term_apply_glossary" data-key={String(idx)}
-                              className="toolbar-btn"
-                              style={{ fontSize: 'var(--sz-11)', padding: '0 var(--sz-8)', minHeight: 'var(--sz-32)', height: 'var(--sz-32)' }}
-                              title={`Save definition to ${deckName || 'this deck'} glossary`}
-                              onClick={() => onApplyTermToSetGlossary(term)}
-                            >
-                              Save to Deck Glossary
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            data-testid="creator.term_delete" data-key={String(idx)}
-                            className="toolbar-btn"
-                            style={{ color: 'var(--error)', minHeight: 'var(--sz-32)', height: 'var(--sz-32)', minWidth: 'var(--sz-32)' }}
-                            onClick={() => handleRemoveTerm(idx)}
-                            title="Remove term"
-                          >
-                            x
-                          </button>
-                        </div>
-                      </div>
-
-                      {suggestions.length > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sz-4)', marginBottom: 'var(--sz-6)' }}>
-                          <span style={{ fontSize: 'var(--sz-11)', color: 'var(--text-secondary)' }}>Suggestions:</span>
-                          {suggestions.map((sugg, sIdx) => (
-                            <button
-                              key={sIdx}
-                              type="button"
-                              data-testid="creator.term_suggestion" data-key={String(idx)} data-key2={String(sIdx)}
-                              className="toolbar-btn"
-                              style={{ fontSize: 'var(--sz-11)', padding: 'var(--sz-2) var(--sz-6)', height: 'auto', minHeight: 'var(--sz-26)' }}
-                              onClick={() =>
-                                handleUpdateTerm(idx, {
-                                  ...term,
-                                  name: sugg.name,
-                                  definition: sugg.definition,
-                                  units: sugg.units,
-                                })
-                              }
-                            >
-                              {sugg.name}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-
-                      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 'var(--sz-8)', marginBottom: 'var(--sz-6)' }}>
-                        <input
-                          type="text"
-                          data-testid="creator.term_name" data-key={String(idx)}
-                          value={term.name || ''}
-                          onChange={(e) => handleUpdateTerm(idx, { ...term, name: e.target.value })}
-                          placeholder="Full name (e.g. Kinematic viscosity)"
-                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
-                        />
-                        <input
-                          type="text"
-                          data-testid="creator.term_shortname" data-key={String(idx)}
-                          value={term.shortName || ''}
-                          onChange={(e) => handleUpdateTerm(idx, { ...term, shortName: e.target.value })}
-                          placeholder="Short cheat label"
-                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
-                        />
-                        <input
-                          type="text"
-                          data-testid="creator.term_units" data-key={String(idx)}
-                          value={term.units || ''}
-                          onChange={(e) => handleUpdateTerm(idx, { ...term, units: e.target.value })}
-                          placeholder="Units (e.g. m^2/s)"
-                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
-                        />
-                      </div>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sz-8)' }}>
-                        <textarea
-                          data-testid="creator.term_definition" data-key={String(idx)}
-                          value={term.definition || ''}
-                          onChange={(e) => handleUpdateTerm(idx, { ...term, definition: e.target.value })}
-                          placeholder="Full definition of this quantity..."
-                          rows={2}
-                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
-                        />
-                        <textarea
-                          data-testid="creator.term_shortdef" data-key={String(idx)}
-                          value={term.shortDefinition || ''}
-                          onChange={(e) => handleUpdateTerm(idx, { ...term, shortDefinition: e.target.value })}
-                          placeholder="Short cheat sheet definition (optional)..."
-                          rows={2}
-                          style={{ fontSize: 'var(--sz-13)', padding: 'var(--sz-6) var(--sz-8)' }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div style={{ display: 'flex', gap: 'var(--sz-8)', marginTop: 'var(--sz-10)' }}>
-                <input
-                  type="text"
-                  data-testid="creator.manual_symbol_input"
-                  value={manualSymbolInput}
-                  onChange={(e) => setManualSymbolInput(e.target.value)}
-                  placeholder="Add manual symbol (e.g. \nabla or \partial)"
-                  style={{ flex: 1, fontSize: 'var(--sz-13)' }}
-                />
-                <button
-                  type="button"
-                  data-testid="creator.add_manual_term_btn"
-                  className="btn-secondary"
-                  style={{ minHeight: 'var(--sz-34)', height: 'var(--sz-34)', fontSize: 'var(--sz-13)', padding: '0 var(--sz-12)', flex: 'none' }}
-                  onClick={handleAddManualTerm}
-                  disabled={!manualSymbolInput.trim()}
-                >
-                  + Add Term
-                </button>
-              </div>
-            </div>
+            <CardTermsEditor
+              latexAnswer={latexAnswer}
+              terms={terms}
+              staleTerms={diff.stale}
+              definedCount={definedCount}
+              manualSymbolInput={manualSymbolInput}
+              setManualSymbolInput={setManualSymbolInput}
+              onDetectTerms={handleDetectTerms}
+              onRemoveStaleTerms={handleRemoveStaleTerms}
+              onUpdateTerm={handleUpdateTerm}
+              onMoveTerm={handleMoveTerm}
+              onRemoveTerm={handleRemoveTerm}
+              onAddManualTerm={handleAddManualTerm}
+              onApplyTermToSetGlossary={onApplyTermToSetGlossary}
+              deckName={deckName}
+            />
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--sz-12)' }}>
               <div className="input-group">
@@ -805,12 +518,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
             </div>
 
             <div className="modal-actions" style={{ justifyContent: 'space-between', marginTop: 'var(--sz-8)' }}>
-              <button
-                type="button"
-                data-testid="creator.cancel_btn"
-                className="btn-secondary"
-                onClick={onClose}
-              >
+              <button type="button" data-testid="creator.cancel_btn" className="btn-secondary" onClick={onClose}>
                 Cancel
               </button>
 
@@ -819,7 +527,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                   <button
                     type="button"
                     data-testid="creator.save_another_btn"
-                    className="btn-secondary"
+                    className="btn-secondary ui-pulse-confirm"
                     onClick={() => handleSave(true)}
                     disabled={!title.trim() || !prompt.trim() || !latexAnswer.trim()}
                   >
@@ -829,7 +537,7 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 <button
                   type="button"
                   data-testid="creator.save_btn"
-                  className="btn-primary"
+                  className="btn-primary ui-pulse-confirm"
                   onClick={() => handleSave(false)}
                   disabled={!title.trim() || !prompt.trim() || !latexAnswer.trim()}
                 >
@@ -839,66 +547,15 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
             </div>
           </div>
         ) : (
-          <div className="modal-form" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sz-14)' }}>
-            <div className="input-group">
-              <label htmlFor="creator.bulk_delimiter_select">Separator between Term & Equation</label>
-              <select
-                id="creator.bulk_delimiter_select"
-                data-testid="creator.bulk_delimiter_select"
-                value={bulkDelimiter}
-                onChange={(e) => setBulkDelimiter(e.target.value)}
-              >
-                <option value="\t">Tab (Default Quizlet / Spreadsheet paste)</option>
-                <option value=",">Comma (,)</option>
-                <option value=";">Semicolon (;)</option>
-                <option value="|">Pipe (|)</option>
-                <option value=" - ">Hyphen with spaces ( - )</option>
-              </select>
-            </div>
-
-            <div className="input-group">
-              <label htmlFor="creator.bulk_textarea">Paste Cards (One card per line)</label>
-              <textarea
-                id="creator.bulk_textarea"
-                data-testid="creator.bulk_textarea"
-                value={bulkText}
-                onChange={(e) => setBulkText(e.target.value)}
-                placeholder={'Ideal Gas Law\tPV = nRT\nKinetic Energy\tE = \\frac{1}{2}mv^2\nOhm\'s Law\tV = IR'}
-                rows={8}
-                style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--sz-14)' }}
-              />
-              <span className="input-helper">
-                Format: Term &lt;delimiter&gt; Equation [&lt;delimiter&gt; Hint &lt;delimiter&gt; Explanation &lt;delimiter&gt; Cheat Sheet Note]
-              </span>
-            </div>
-
-            <div className="modal-actions" style={{ justifyContent: 'space-between', marginTop: 'var(--sz-12)', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                data-testid="creator.bulk_cancel_btn"
-                className="btn-secondary"
-                onClick={onClose}
-              >
-                Cancel
-              </button>
-              <div style={{ display: 'flex', gap: 'var(--sz-8)', flex: 1, justifyContent: 'flex-end' }}>
-                {onOpenImport && (
-                  <button type="button" data-testid="creator.bulk_open_importer_btn" className="btn-secondary" onClick={(): void => { onClose(); onOpenImport(bulkText); }}>
-                    File & Preview Importer
-                  </button>
-                )}
-                <button
-                  type="button"
-                  data-testid="creator.bulk_submit_btn"
-                  className="btn-primary ui-pulse-confirm"
-                  onClick={handleBulkImport}
-                  disabled={!bulkText.trim()}
-                >
-                  Import Cards
-                </button>
-              </div>
-            </div>
-          </div>
+          <CardBulkPasteForm
+            bulkDelimiter={bulkDelimiter}
+            setBulkDelimiter={setBulkDelimiter}
+            bulkText={bulkText}
+            setBulkText={setBulkText}
+            onClose={onClose}
+            onOpenImport={onOpenImport}
+            onSubmitBulk={handleBulkImport}
+          />
         )}
       </div>
     </div>

@@ -391,7 +391,7 @@ export const FlashcardsStudyView: React.FC<FlashcardsStudyViewProps> = ({
           </div>
 
           <p className="keyboard-hint-strip">
-            Shortcuts: Space to flip · Left/Right arrows to navigate · 1 Still learning · 2 Know · S Star
+            Shortcuts: Space to flip | Left/Right arrows to navigate | 1 Still learning | 2 Know | S Star
           </p>
         </>
       )}

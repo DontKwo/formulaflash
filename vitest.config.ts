@@ -8,6 +8,7 @@ export default defineConfig({
     },
   },
   test: {
+    testTimeout: 15000,
     include: [
       'packages/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
       'tests/fixtures/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',

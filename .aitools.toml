@@ -6,4 +6,6 @@ ui_evidence = "tests/ui_evidence.json"
 
 [ui]
 frameworks = ["web"]
+ui_globs = ["apps/app/src/**/*.tsx", "apps/app/src/**/*.ts"]
 evidence_path = "tests/ui_evidence.json"
+id_pattern = "^[a-z0-9_.-]+$"

@@ -638,6 +638,11 @@ export const CFD_FOUNDATIONS_CARDS: CfdFlashcardItem[] = [
     hint: "Gradient of scalar potential plus curl of vector potential.",
     cheatSheetNote: "Gradient of scalar potential plus curl of vector potential",
     explanation: "Separates any fluid flow into an irrotational component and a solenoidal (divergence-free) component. Source: Helmholtz, J. Reine Angew. Math. 1858.",
+    terms: [
+      { symbol: "\\vec{u}", name: "Fluid velocity vector", shortName: "Velocity vector", definition: "Three-dimensional Eulerian fluid velocity vector field.", shortDefinition: "3D fluid velocity vector", units: "m/s" },
+      { symbol: "\\Phi", name: "Scalar velocity potential", shortName: "Scalar potential", definition: "Irrotational scalar potential whose gradient yields the curl-free velocity component.", shortDefinition: "Irrotational scalar potential", units: "m^2/s" },
+      { symbol: "\\vec{A}", name: "Vector potential field", shortName: "Vector potential", definition: "Solenoidal vector potential whose curl yields the divergence-free velocity component ($\\nabla \\cdot \\vec{A} = 0$).", shortDefinition: "Solenoidal vector potential", units: "m^2/s" },
+    ],
   },
   {
     id: "cfd-found-065",

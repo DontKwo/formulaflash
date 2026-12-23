@@ -7,8 +7,7 @@
   "scripts": {
     "dev": "pnpm --filter app run dev",
     "build": "pnpm --filter app run build",
-    "build:desktop": "node scripts/build_desktop_exe.cjs",
-    "build:desktop:unix": "node scripts/build_desktop_unix.cjs",
+    "build:desktop": "node scripts/build_desktop.mjs",
     "android:apk": "node scripts/build-apk.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",

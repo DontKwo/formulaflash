@@ -1,0 +1,18 @@
+[package]
+name = "formulaflash-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native Tauri v2 desktop application for FormulaFlash with offline STEM deck storage and math engine."
+
+[[bin]]
+name = "FormulaFlash"
+path = "src/main.rs"
+
+[dependencies]
+adt-tauri-host = { git = "https://github.com/DontKwo/ai-dev-tools.git", tag = "v0.5.0" }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
