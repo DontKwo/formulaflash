@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { FlashcardItem } from './sample-deck.ts';
 
 const mockStorage = new Map<string, string>();
@@ -119,19 +119,25 @@ describe('progress-storage helpers', () => {
   });
 
   it('overrides a wrong outcome to match a single correct outcome from before', () => {
-    const before = recordCardOutcome({}, 'c1', true)['c1'];
-    const initial = { c1: before };
-    const afterWrong = recordCardOutcome(initial, 'c1', false);
-    const afterOverride = overrideLastOutcome(afterWrong, 'c1', before);
-    expect(afterOverride).toEqual(recordCardOutcome(initial, 'c1', true));
+    vi.useFakeTimers();
+    vi.setSystemTime(1_750_000_000_000);
+    try {
+      const before = recordCardOutcome({}, 'c1', true)['c1'];
+      const initial = { c1: before };
+      const afterWrong = recordCardOutcome(initial, 'c1', false);
+      const afterOverride = overrideLastOutcome(afterWrong, 'c1', before);
+      expect(afterOverride).toEqual(recordCardOutcome(initial, 'c1', true));
 
-    // Card with no prior record
-    const freshWrong = recordCardOutcome({}, 'c2', false);
-    const freshOverride = overrideLastOutcome(freshWrong, 'c2', undefined);
-    expect(freshOverride).toEqual(recordCardOutcome({}, 'c2', true));
+      // Card with no prior record
+      const freshWrong = recordCardOutcome({}, 'c2', false);
+      const freshOverride = overrideLastOutcome(freshWrong, 'c2', undefined);
+      expect(freshOverride).toEqual(recordCardOutcome({}, 'c2', true));
 
-    // Repeated override with the same prior snapshot is idempotent
-    expect(overrideLastOutcome(freshOverride, 'c2', undefined)).toEqual(freshOverride);
+      // Repeated override with the same prior snapshot is idempotent
+      expect(overrideLastOutcome(freshOverride, 'c2', undefined)).toEqual(freshOverride);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('migrates legacy mastery records to include FSRS due dates while keeping levels (#33)', () => {
