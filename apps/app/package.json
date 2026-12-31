@@ -1,0 +1,41 @@
+{
+  "name": "app",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@formulaflash/core": "workspace:*",
+    "@stylexjs/stylex": "^0.19.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "jspdf": "^4.2.1",
+    "katex": "^0.19.4",
+    "mathlive": "^0.111.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@stylexjs/unplugin": "^0.19.2",
+    "@types/jspdf": "^2.0.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "oxlint": "^1.100.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  },
+  "author": "DontKwo",
+  "license": "MIT",
+  "publisher": "DontKwo"
+}

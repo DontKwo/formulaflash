@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "@cortex-js/compute-engine"
+      - dependency-name: "mathlive"
+      - dependency-name: "katex"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: gradle
+    directory: /apps/app/android
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3

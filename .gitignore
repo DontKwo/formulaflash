@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+target/
+.DS_Store
+*.log
+*.tsbuildinfo
+.orchestrator_state.json
+test-results/
+tests/e2e/test-results.json
+.toolchain/
+.lint_cache.json
+lint_report*.txt
+.ai_context_index.sqlite*
+.triage/
+.ai_checkpoints/
+.pi/

@@ -1,0 +1,3081 @@
+[
+  {
+    "screen": "app",
+    "testId": "home.choose_set",
+    "role": "button",
+    "label": "home.choose_set",
+    "preconditions": "Screen app",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.choose_set on app"
+  },
+  {
+    "screen": "app",
+    "testId": "toast.undo_btn",
+    "role": "button",
+    "label": "toast.undo_btn",
+    "preconditions": "Screen app",
+    "inputs": [],
+    "expectedEffect": "Interacts with toast.undo_btn on app"
+  },
+  {
+    "screen": "analytics",
+    "testId": "analytics.start_flashcards_btn",
+    "role": "button",
+    "label": "analytics.start_flashcards_btn",
+    "preconditions": "Screen analytics",
+    "inputs": [],
+    "expectedEffect": "Interacts with analytics.start_flashcards_btn on analytics"
+  },
+  {
+    "screen": "analytics",
+    "testId": "analytics.start_learn_btn",
+    "role": "button",
+    "label": "analytics.start_learn_btn",
+    "preconditions": "Screen analytics",
+    "inputs": [],
+    "expectedEffect": "Interacts with analytics.start_learn_btn on analytics"
+  },
+  {
+    "screen": "appshell",
+    "testId": "brand.home_btn",
+    "role": "button",
+    "label": "brand.home_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with brand.home_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "nav.decks_btn",
+    "role": "button",
+    "label": "nav.decks_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with nav.decks_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "nav.add_card_btn",
+    "role": "button",
+    "label": "nav.add_card_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with nav.add_card_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "nav.settings_btn",
+    "role": "button",
+    "label": "nav.settings_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with nav.settings_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "mode.tab",
+    "role": "tab",
+    "label": "mode.tab",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with mode.tab on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "sidebar.brand_btn",
+    "role": "button",
+    "label": "sidebar.brand_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar.brand_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "sidebar.collapse_btn",
+    "role": "button",
+    "label": "sidebar.collapse_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar.collapse_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "sidebar.mode_tab",
+    "role": "tab",
+    "label": "sidebar.mode_tab",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar.mode_tab on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "sidebar.set_item",
+    "role": "button",
+    "label": "sidebar.set_item",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar.set_item on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "sidebar.decks_btn",
+    "role": "button",
+    "label": "sidebar.decks_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar.decks_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "sidebar.export_pdf_btn",
+    "role": "button",
+    "label": "sidebar.export_pdf_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar.export_pdf_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "sidebar.import_btn",
+    "role": "button",
+    "label": "sidebar.import_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar.import_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "sidebar.theme_toggle",
+    "role": "button",
+    "label": "sidebar.theme_toggle",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar.theme_toggle on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "sidebar.settings_btn",
+    "role": "button",
+    "label": "sidebar.settings_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with sidebar.settings_btn on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "topbar.search_input",
+    "role": "input",
+    "label": "topbar.search_input",
+    "preconditions": "Screen appshell",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with topbar.search_input on appshell"
+  },
+  {
+    "screen": "appshell",
+    "testId": "topbar.add_card_btn",
+    "role": "button",
+    "label": "topbar.add_card_btn",
+    "preconditions": "Screen appshell",
+    "inputs": [],
+    "expectedEffect": "Interacts with topbar.add_card_btn on appshell"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.dialog",
+    "role": "button",
+    "label": "creator.dialog",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.dialog on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.tab_single_btn",
+    "role": "button",
+    "label": "creator.tab_single_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.tab_single_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.tab_bulk_btn",
+    "role": "button",
+    "label": "creator.tab_bulk_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.tab_bulk_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.close_btn",
+    "role": "button",
+    "label": "creator.close_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.close_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.title_input",
+    "role": "input",
+    "label": "creator.title_input",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with creator.title_input on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.category_input",
+    "role": "input",
+    "label": "creator.category_input",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with creator.category_input on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.checker_select",
+    "role": "select",
+    "label": "creator.checker_select",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with creator.checker_select on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.prompt_input",
+    "role": "input",
+    "label": "creator.prompt_input",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with creator.prompt_input on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.toolbar_cat",
+    "role": "button",
+    "label": "creator.toolbar_cat",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.toolbar_cat on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.toolbar_item",
+    "role": "button",
+    "label": "creator.toolbar_item",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.toolbar_item on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.answer_input",
+    "role": "input",
+    "label": "creator.answer_input",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with creator.answer_input on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.short_prompt_input",
+    "role": "input",
+    "label": "creator.short_prompt_input",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with creator.short_prompt_input on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.cheatsheet_note_input",
+    "role": "input",
+    "label": "creator.cheatsheet_note_input",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with creator.cheatsheet_note_input on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.detect_terms_btn",
+    "role": "button",
+    "label": "creator.detect_terms_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.detect_terms_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.remove_stale_btn",
+    "role": "button",
+    "label": "creator.remove_stale_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.remove_stale_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_row",
+    "role": "button",
+    "label": "creator.term_row",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_row on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_up",
+    "role": "button",
+    "label": "creator.term_up",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_up on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_down",
+    "role": "button",
+    "label": "creator.term_down",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_down on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_apply_glossary",
+    "role": "button",
+    "label": "creator.term_apply_glossary",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_apply_glossary on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_delete",
+    "role": "button",
+    "label": "creator.term_delete",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_delete on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_suggestion",
+    "role": "button",
+    "label": "creator.term_suggestion",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_suggestion on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_name",
+    "role": "button",
+    "label": "creator.term_name",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_name on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_shortname",
+    "role": "button",
+    "label": "creator.term_shortname",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_shortname on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_units",
+    "role": "button",
+    "label": "creator.term_units",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_units on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_definition",
+    "role": "button",
+    "label": "creator.term_definition",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_definition on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.term_shortdef",
+    "role": "button",
+    "label": "creator.term_shortdef",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.term_shortdef on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.manual_symbol_input",
+    "role": "input",
+    "label": "creator.manual_symbol_input",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with creator.manual_symbol_input on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.add_manual_term_btn",
+    "role": "button",
+    "label": "creator.add_manual_term_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.add_manual_term_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.hint_input",
+    "role": "input",
+    "label": "creator.hint_input",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with creator.hint_input on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.explanation_input",
+    "role": "input",
+    "label": "creator.explanation_input",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with creator.explanation_input on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.cancel_btn",
+    "role": "button",
+    "label": "creator.cancel_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.cancel_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.save_another_btn",
+    "role": "button",
+    "label": "creator.save_another_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.save_another_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.save_btn",
+    "role": "button",
+    "label": "creator.save_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.save_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.bulk_delimiter_select",
+    "role": "select",
+    "label": "creator.bulk_delimiter_select",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with creator.bulk_delimiter_select on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.bulk_textarea",
+    "role": "textarea",
+    "label": "creator.bulk_textarea",
+    "preconditions": "Screen cardcreator",
+    "inputs": [
+      "text"
+    ],
+    "expectedEffect": "Interacts with creator.bulk_textarea on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.bulk_cancel_btn",
+    "role": "button",
+    "label": "creator.bulk_cancel_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.bulk_cancel_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.bulk_open_importer_btn",
+    "role": "button",
+    "label": "creator.bulk_open_importer_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.bulk_open_importer_btn on cardcreator"
+  },
+  {
+    "screen": "cardcreator",
+    "testId": "creator.bulk_submit_btn",
+    "role": "button",
+    "label": "creator.bulk_submit_btn",
+    "preconditions": "Screen cardcreator",
+    "inputs": [],
+    "expectedEffect": "Interacts with creator.bulk_submit_btn on cardcreator"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.studio_modal",
+    "role": "button",
+    "label": "export.studio_modal",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.studio_modal on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.studio_deck_name",
+    "role": "button",
+    "label": "export.studio_deck_name",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.studio_deck_name on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.studio_close_btn",
+    "role": "button",
+    "label": "export.studio_close_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.studio_close_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.studio_counter",
+    "role": "button",
+    "label": "export.studio_counter",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.studio_counter on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.studio_warning_badge",
+    "role": "button",
+    "label": "export.studio_warning_badge",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.studio_warning_badge on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.studio_preview_viewport",
+    "role": "button",
+    "label": "export.studio_preview_viewport",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.studio_preview_viewport on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.preview_page",
+    "role": "button",
+    "label": "export.preview_page",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.preview_page on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "preview.box",
+    "role": "button",
+    "label": "preview.box",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with preview.box on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "studio.tab_content",
+    "role": "tab",
+    "label": "studio.tab_content",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with studio.tab_content on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "studio.tab_cards",
+    "role": "tab",
+    "label": "studio.tab_cards",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with studio.tab_cards on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "studio.tab_layout",
+    "role": "tab",
+    "label": "studio.tab_layout",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with studio.tab_layout on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "studio.tab_style",
+    "role": "tab",
+    "label": "studio.tab_style",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with studio.tab_style on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "studio.tab_presets",
+    "role": "tab",
+    "label": "studio.tab_presets",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with studio.tab_presets on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.layout_mode_select",
+    "role": "select",
+    "label": "content.layout_mode_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with content.layout_mode_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.only_formulas_toggle",
+    "role": "button",
+    "label": "content.only_formulas_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.only_formulas_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.use_cheatsheet_toggle",
+    "role": "button",
+    "label": "content.use_cheatsheet_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.use_cheatsheet_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.show_title_toggle",
+    "role": "button",
+    "label": "content.show_title_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.show_title_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.show_prompt_toggle",
+    "role": "button",
+    "label": "content.show_prompt_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.show_prompt_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.show_number_toggle",
+    "role": "button",
+    "label": "content.show_number_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.show_number_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.show_cheatnotes_toggle",
+    "role": "button",
+    "label": "content.show_cheatnotes_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.show_cheatnotes_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.show_hints_toggle",
+    "role": "button",
+    "label": "content.show_hints_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.show_hints_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.include_appendix_toggle",
+    "role": "button",
+    "label": "content.include_appendix_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.include_appendix_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.show_terms_toggle",
+    "role": "button",
+    "label": "content.show_terms_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.show_terms_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.show_term_names_toggle",
+    "role": "button",
+    "label": "content.show_term_names_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.show_term_names_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.show_term_defs_toggle",
+    "role": "button",
+    "label": "content.show_term_defs_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.show_term_defs_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.show_units_toggle",
+    "role": "button",
+    "label": "content.show_units_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with content.show_units_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.terms_mode_select",
+    "role": "select",
+    "label": "content.terms_mode_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with content.terms_mode_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "content.header_text_input",
+    "role": "input",
+    "label": "content.header_text_input",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with content.header_text_input on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "cards.filter_search",
+    "role": "input",
+    "label": "cards.filter_search",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with cards.filter_search on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "cards.filter_category",
+    "role": "button",
+    "label": "cards.filter_category",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with cards.filter_category on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "cards.select_all_btn",
+    "role": "button",
+    "label": "cards.select_all_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with cards.select_all_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "cards.select_none_btn",
+    "role": "button",
+    "label": "cards.select_none_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with cards.select_none_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "cards.select_invert_btn",
+    "role": "button",
+    "label": "cards.select_invert_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with cards.select_invert_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "cards.sort_select",
+    "role": "select",
+    "label": "cards.sort_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with cards.sort_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.select_checkbox",
+    "role": "button",
+    "label": "card.select_checkbox",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with card.select_checkbox on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_btn",
+    "role": "button",
+    "label": "card.override_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with card.override_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.jump_edit_btn",
+    "role": "button",
+    "label": "card.jump_edit_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with card.jump_edit_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_drawer",
+    "role": "button",
+    "label": "card.override_drawer",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with card.override_drawer on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_title_input",
+    "role": "input",
+    "label": "card.override_title_input",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with card.override_title_input on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_prompt_input",
+    "role": "input",
+    "label": "card.override_prompt_input",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with card.override_prompt_input on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_formula_input",
+    "role": "input",
+    "label": "card.override_formula_input",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with card.override_formula_input on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_cheatnote_input",
+    "role": "input",
+    "label": "card.override_cheatnote_input",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with card.override_cheatnote_input on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_title_select",
+    "role": "select",
+    "label": "card.override_title_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with card.override_title_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_prompt_select",
+    "role": "select",
+    "label": "card.override_prompt_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with card.override_prompt_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_formula_select",
+    "role": "select",
+    "label": "card.override_formula_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with card.override_formula_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_terms_select",
+    "role": "select",
+    "label": "card.override_terms_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with card.override_terms_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_termnames_select",
+    "role": "select",
+    "label": "card.override_termnames_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with card.override_termnames_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_termdefs_select",
+    "role": "select",
+    "label": "card.override_termdefs_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with card.override_termdefs_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_span_toggle",
+    "role": "button",
+    "label": "card.override_span_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with card.override_span_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "card.override_break_toggle",
+    "role": "button",
+    "label": "card.override_break_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with card.override_break_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.pagesize_select",
+    "role": "select",
+    "label": "layout.pagesize_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with layout.pagesize_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.orient_portrait_btn",
+    "role": "button",
+    "label": "layout.orient_portrait_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with layout.orient_portrait_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.orient_landscape_btn",
+    "role": "button",
+    "label": "layout.orient_landscape_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with layout.orient_landscape_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.margins_select",
+    "role": "select",
+    "label": "layout.margins_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with layout.margins_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.columns_select",
+    "role": "select",
+    "label": "layout.columns_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with layout.columns_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.fill_down_btn",
+    "role": "button",
+    "label": "layout.fill_down_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with layout.fill_down_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.fill_across_btn",
+    "role": "button",
+    "label": "layout.fill_across_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with layout.fill_across_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.container_style_select",
+    "role": "select",
+    "label": "layout.container_style_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with layout.container_style_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.group_categories_toggle",
+    "role": "button",
+    "label": "layout.group_categories_toggle",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with layout.group_categories_toggle on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "layout.fit_pages_input",
+    "role": "input",
+    "label": "layout.fit_pages_input",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with layout.fit_pages_input on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "style.font_family_select",
+    "role": "select",
+    "label": "style.font_family_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with style.font_family_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "style.color_theme_select",
+    "role": "select",
+    "label": "style.color_theme_select",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with style.color_theme_select on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "style.global_scale_slider",
+    "role": "input",
+    "label": "style.global_scale_slider",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with style.global_scale_slider on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "style.formula_scale_slider",
+    "role": "input",
+    "label": "style.formula_scale_slider",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with style.formula_scale_slider on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "builtin.preset_item",
+    "role": "button",
+    "label": "builtin.preset_item",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with builtin.preset_item on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "builtin.preset_apply_btn",
+    "role": "button",
+    "label": "builtin.preset_apply_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with builtin.preset_apply_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "custom.preset_item",
+    "role": "button",
+    "label": "custom.preset_item",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with custom.preset_item on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "custom.preset_apply_btn",
+    "role": "button",
+    "label": "custom.preset_apply_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with custom.preset_apply_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "custom.preset_delete_btn",
+    "role": "button",
+    "label": "custom.preset_delete_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with custom.preset_delete_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "new.preset_name_input",
+    "role": "input",
+    "label": "new.preset_name_input",
+    "preconditions": "Screen exportstudio",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with new.preset_name_input on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "save.preset_submit_btn",
+    "role": "button",
+    "label": "save.preset_submit_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with save.preset_submit_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.progress_text",
+    "role": "button",
+    "label": "export.progress_text",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.progress_text on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.error_text",
+    "role": "button",
+    "label": "export.error_text",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.error_text on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.success_text",
+    "role": "button",
+    "label": "export.success_text",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.success_text on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.cancel_btn",
+    "role": "button",
+    "label": "export.cancel_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.cancel_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.studio_cancel_btn",
+    "role": "button",
+    "label": "export.studio_cancel_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.studio_cancel_btn on exportstudio"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.pdf_action_btn",
+    "role": "button",
+    "label": "export.pdf_action_btn",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Interacts with export.pdf_action_btn on exportstudio"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "back.to_home_btn",
+    "role": "button",
+    "label": "back.to_home_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with back.to_home_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "study.set_overview_btn",
+    "role": "button",
+    "label": "study.set_overview_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.set_overview_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "deck.category_filter",
+    "role": "input",
+    "label": "deck.category_filter",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with deck.category_filter on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "flashcards.starred_only_btn",
+    "role": "button",
+    "label": "flashcards.starred_only_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcards.starred_only_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "nav.glossary_btn",
+    "role": "button",
+    "label": "nav.glossary_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with nav.glossary_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "study.show_all_btn",
+    "role": "button",
+    "label": "study.show_all_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.show_all_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "empty.add_card_btn",
+    "role": "button",
+    "label": "empty.add_card_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with empty.add_card_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "flashcard.learning_count",
+    "role": "button",
+    "label": "flashcard.learning_count",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.learning_count on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "flashcard.know_count",
+    "role": "button",
+    "label": "flashcard.know_count",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.know_count on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "study.prev_btn",
+    "role": "button",
+    "label": "study.prev_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.prev_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "flashcard.learning_btn",
+    "role": "button",
+    "label": "flashcard.learning_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.learning_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "study.flip_btn",
+    "role": "button",
+    "label": "study.flip_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.flip_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "flashcard.know_btn",
+    "role": "button",
+    "label": "flashcard.know_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.know_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "study.next_btn",
+    "role": "button",
+    "label": "study.next_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.next_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "flashcard.track_toggle",
+    "role": "button",
+    "label": "flashcard.track_toggle",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.track_toggle on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "session.terms_mode_toggle",
+    "role": "button",
+    "label": "session.terms_mode_toggle",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with session.terms_mode_toggle on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "session.order_toggle",
+    "role": "button",
+    "label": "session.order_toggle",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with session.order_toggle on flashcardsstudy"
+  },
+  {
+    "screen": "flashcardsstudy",
+    "testId": "session.reshuffle_btn",
+    "role": "button",
+    "label": "session.reshuffle_btn",
+    "preconditions": "Screen flashcardsstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with session.reshuffle_btn on flashcardsstudy"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "flashcard.card_inner",
+    "role": "button",
+    "label": "flashcard.card_inner",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.card_inner on flashcarder"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "flashcard.hint_btn",
+    "role": "button",
+    "label": "flashcard.hint_btn",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.hint_btn on flashcarder"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "flashcard.star_btn",
+    "role": "button",
+    "label": "flashcard.star_btn",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.star_btn on flashcarder"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "study.edit_btn",
+    "role": "button",
+    "label": "study.edit_btn",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.edit_btn on flashcarder"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "study.delete_cancel_btn",
+    "role": "button",
+    "label": "study.delete_cancel_btn",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.delete_cancel_btn on flashcarder"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "study.delete_confirm_btn",
+    "role": "button",
+    "label": "study.delete_confirm_btn",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.delete_confirm_btn on flashcarder"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "study.delete_btn",
+    "role": "button",
+    "label": "study.delete_btn",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.delete_btn on flashcarder"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "flashcard.back_star_btn",
+    "role": "button",
+    "label": "flashcard.back_star_btn",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.back_star_btn on flashcarder"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "flashcard.text_answer",
+    "role": "button",
+    "label": "flashcard.text_answer",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.text_answer on flashcarder"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.import_deck_btn",
+    "role": "button",
+    "label": "home.import_deck_btn",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.import_deck_btn on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.create_set_btn",
+    "role": "button",
+    "label": "home.create_set_btn",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.create_set_btn on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.create_name_input",
+    "role": "input",
+    "label": "home.create_name_input",
+    "preconditions": "Screen homelibrary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with home.create_name_input on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.create_category_input",
+    "role": "input",
+    "label": "home.create_category_input",
+    "preconditions": "Screen homelibrary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with home.create_category_input on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.create_cancel_btn",
+    "role": "button",
+    "label": "home.create_cancel_btn",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.create_cancel_btn on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.create_submit_btn",
+    "role": "button",
+    "label": "home.create_submit_btn",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.create_submit_btn on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.hero_flashcards_btn",
+    "role": "button",
+    "label": "home.hero_flashcards_btn",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.hero_flashcards_btn on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.hero_learn_btn",
+    "role": "button",
+    "label": "home.hero_learn_btn",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.hero_learn_btn on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.hero_create_btn",
+    "role": "button",
+    "label": "home.hero_create_btn",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.hero_create_btn on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.hero_import_btn",
+    "role": "button",
+    "label": "home.hero_import_btn",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.hero_import_btn on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.search_input",
+    "role": "input",
+    "label": "home.search_input",
+    "preconditions": "Screen homelibrary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with home.search_input on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.set_card_title",
+    "role": "button",
+    "label": "home.set_card_title",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.set_card_title on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.set_open",
+    "role": "button",
+    "label": "home.set_open",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.set_open on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.set_study",
+    "role": "button",
+    "label": "home.set_study",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.set_study on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.set_learn",
+    "role": "button",
+    "label": "home.set_learn",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.set_learn on homelibrary"
+  },
+  {
+    "screen": "homelibrary",
+    "testId": "home.set_export",
+    "role": "button",
+    "label": "home.set_export",
+    "preconditions": "Screen homelibrary",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.set_export on homelibrary"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.deck_modal",
+    "role": "button",
+    "label": "import.deck_modal",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.deck_modal on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.modal_close_btn",
+    "role": "button",
+    "label": "import.modal_close_btn",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.modal_close_btn on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.target_new_btn",
+    "role": "button",
+    "label": "import.target_new_btn",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.target_new_btn on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.target_append_btn",
+    "role": "button",
+    "label": "import.target_append_btn",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.target_append_btn on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.file_input",
+    "role": "input",
+    "label": "import.file_input",
+    "preconditions": "Screen importdeck",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with import.file_input on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.file_btn",
+    "role": "button",
+    "label": "import.file_btn",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.file_btn on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.set_name_input",
+    "role": "input",
+    "label": "import.set_name_input",
+    "preconditions": "Screen importdeck",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with import.set_name_input on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.set_category_input",
+    "role": "input",
+    "label": "import.set_category_input",
+    "preconditions": "Screen importdeck",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with import.set_category_input on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.detected_badge",
+    "role": "button",
+    "label": "import.detected_badge",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.detected_badge on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.delimiter_select",
+    "role": "select",
+    "label": "import.delimiter_select",
+    "preconditions": "Screen importdeck",
+    "inputs": [
+      "option"
+    ],
+    "expectedEffect": "Interacts with import.delimiter_select on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.swap_toggle",
+    "role": "button",
+    "label": "import.swap_toggle",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.swap_toggle on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.raw_textarea",
+    "role": "textarea",
+    "label": "import.raw_textarea",
+    "preconditions": "Screen importdeck",
+    "inputs": [
+      "text"
+    ],
+    "expectedEffect": "Interacts with import.raw_textarea on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.preview_summary",
+    "role": "button",
+    "label": "import.preview_summary",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.preview_summary on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.preview_table",
+    "role": "button",
+    "label": "import.preview_table",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.preview_table on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.row_checker",
+    "role": "button",
+    "label": "import.row_checker",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.row_checker on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.cancel_btn",
+    "role": "button",
+    "label": "import.cancel_btn",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.cancel_btn on importdeck"
+  },
+  {
+    "screen": "importdeck",
+    "testId": "import.submit_btn",
+    "role": "button",
+    "label": "import.submit_btn",
+    "preconditions": "Screen importdeck",
+    "inputs": [],
+    "expectedEffect": "Interacts with import.submit_btn on importdeck"
+  },
+  {
+    "screen": "interactiveequation",
+    "testId": "term.symbol_chip",
+    "role": "button",
+    "label": "term.symbol_chip",
+    "preconditions": "Screen interactiveequation",
+    "inputs": [],
+    "expectedEffect": "Interacts with term.symbol_chip on interactiveequation"
+  },
+  {
+    "screen": "interactiveequation",
+    "testId": "interactive.terms_toggle_btn",
+    "role": "button",
+    "label": "interactive.terms_toggle_btn",
+    "preconditions": "Screen interactiveequation",
+    "inputs": [],
+    "expectedEffect": "Interacts with interactive.terms_toggle_btn on interactiveequation"
+  },
+  {
+    "screen": "interactiveequation",
+    "testId": "interactive.reveal_symbols_btn",
+    "role": "button",
+    "label": "interactive.reveal_symbols_btn",
+    "preconditions": "Screen interactiveequation",
+    "inputs": [],
+    "expectedEffect": "Interacts with interactive.reveal_symbols_btn on interactiveequation"
+  },
+  {
+    "screen": "interactiveequation",
+    "testId": "term.popover_card",
+    "role": "button",
+    "label": "term.popover_card",
+    "preconditions": "Screen interactiveequation",
+    "inputs": [],
+    "expectedEffect": "Interacts with term.popover_card on interactiveequation"
+  },
+  {
+    "screen": "interactiveequation",
+    "testId": "term.popover_close_btn",
+    "role": "button",
+    "label": "term.popover_close_btn",
+    "preconditions": "Screen interactiveequation",
+    "inputs": [],
+    "expectedEffect": "Interacts with term.popover_close_btn on interactiveequation"
+  },
+  {
+    "screen": "interactiveequation",
+    "testId": "term.popover_define_btn",
+    "role": "button",
+    "label": "term.popover_define_btn",
+    "preconditions": "Screen interactiveequation",
+    "inputs": [],
+    "expectedEffect": "Interacts with term.popover_define_btn on interactiveequation"
+  },
+  {
+    "screen": "interactiveequation",
+    "testId": "terms.list_panel",
+    "role": "button",
+    "label": "terms.list_panel",
+    "preconditions": "Screen interactiveequation",
+    "inputs": [],
+    "expectedEffect": "Interacts with terms.list_panel on interactiveequation"
+  },
+  {
+    "screen": "interactiveequation",
+    "testId": "terms.panel_edit_btn",
+    "role": "button",
+    "label": "terms.panel_edit_btn",
+    "preconditions": "Screen interactiveequation",
+    "inputs": [],
+    "expectedEffect": "Interacts with terms.panel_edit_btn on interactiveequation"
+  },
+  {
+    "screen": "interactiveequation",
+    "testId": "term.panel_row",
+    "role": "button",
+    "label": "term.panel_row",
+    "preconditions": "Screen interactiveequation",
+    "inputs": [],
+    "expectedEffect": "Interacts with term.panel_row on interactiveequation"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.hint_btn",
+    "role": "button",
+    "label": "learn.hint_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.hint_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.star_btn",
+    "role": "button",
+    "label": "learn.star_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.star_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.switch_write_btn",
+    "role": "button",
+    "label": "learn.switch_write_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.switch_write_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.terms_hint_btn",
+    "role": "button",
+    "label": "learn.terms_hint_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.terms_hint_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.mc_option",
+    "role": "button",
+    "label": "learn.mc_option",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.mc_option on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.answer_input",
+    "role": "input",
+    "label": "learn.answer_input",
+    "preconditions": "Screen learnstudy",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with learn.answer_input on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.advance_write_btn",
+    "role": "button",
+    "label": "learn.advance_write_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.advance_write_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "verdict.continue_btn",
+    "role": "button",
+    "label": "verdict.continue_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with verdict.continue_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.prev_btn",
+    "role": "button",
+    "label": "learn.prev_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.prev_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.next_btn",
+    "role": "button",
+    "label": "learn.next_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.next_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.reveal_btn",
+    "role": "button",
+    "label": "learn.reveal_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.reveal_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "learn.check_btn",
+    "role": "button",
+    "label": "learn.check_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with learn.check_btn on learnstudy"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.dialog",
+    "role": "button",
+    "label": "glossary.dialog",
+    "preconditions": "Screen setglossary",
+    "inputs": [],
+    "expectedEffect": "Interacts with glossary.dialog on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.close_btn",
+    "role": "button",
+    "label": "glossary.close_btn",
+    "preconditions": "Screen setglossary",
+    "inputs": [],
+    "expectedEffect": "Interacts with glossary.close_btn on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.search_input",
+    "role": "input",
+    "label": "glossary.search_input",
+    "preconditions": "Screen setglossary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with glossary.search_input on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.undefined_filter",
+    "role": "input",
+    "label": "glossary.undefined_filter",
+    "preconditions": "Screen setglossary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with glossary.undefined_filter on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.item",
+    "role": "button",
+    "label": "glossary.item",
+    "preconditions": "Screen setglossary",
+    "inputs": [],
+    "expectedEffect": "Interacts with glossary.item on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.delete_term_btn",
+    "role": "button",
+    "label": "glossary.delete_term_btn",
+    "preconditions": "Screen setglossary",
+    "inputs": [],
+    "expectedEffect": "Interacts with glossary.delete_term_btn on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.suggestion",
+    "role": "button",
+    "label": "glossary.suggestion",
+    "preconditions": "Screen setglossary",
+    "inputs": [],
+    "expectedEffect": "Interacts with glossary.suggestion on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.name_input",
+    "role": "input",
+    "label": "glossary.name_input",
+    "preconditions": "Screen setglossary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with glossary.name_input on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.definition_input",
+    "role": "input",
+    "label": "glossary.definition_input",
+    "preconditions": "Screen setglossary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with glossary.definition_input on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.short_name_input",
+    "role": "input",
+    "label": "glossary.short_name_input",
+    "preconditions": "Screen setglossary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with glossary.short_name_input on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.units_input",
+    "role": "input",
+    "label": "glossary.units_input",
+    "preconditions": "Screen setglossary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with glossary.units_input on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.short_definition_input",
+    "role": "input",
+    "label": "glossary.short_definition_input",
+    "preconditions": "Screen setglossary",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with glossary.short_definition_input on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.copy_to_cards_btn",
+    "role": "button",
+    "label": "glossary.copy_to_cards_btn",
+    "preconditions": "Screen setglossary",
+    "inputs": [],
+    "expectedEffect": "Interacts with glossary.copy_to_cards_btn on setglossary"
+  },
+  {
+    "screen": "setglossary",
+    "testId": "glossary.done_btn",
+    "role": "button",
+    "label": "glossary.done_btn",
+    "preconditions": "Screen setglossary",
+    "inputs": [],
+    "expectedEffect": "Interacts with glossary.done_btn on setglossary"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_back_btn",
+    "role": "button",
+    "label": "set.detail_back_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_back_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_edit_meta_btn",
+    "role": "button",
+    "label": "set.detail_edit_meta_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_edit_meta_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_add_card_btn",
+    "role": "button",
+    "label": "set.detail_add_card_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_add_card_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_glossary_btn",
+    "role": "button",
+    "label": "set.detail_glossary_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_glossary_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_export_pdf_btn",
+    "role": "button",
+    "label": "set.detail_export_pdf_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_export_pdf_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_import_btn",
+    "role": "button",
+    "label": "set.detail_import_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_import_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_delete_btn",
+    "role": "button",
+    "label": "set.detail_delete_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_delete_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_meta_name_input",
+    "role": "input",
+    "label": "set.detail_meta_name_input",
+    "preconditions": "Screen setpage",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with set.detail_meta_name_input on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_meta_category_input",
+    "role": "input",
+    "label": "set.detail_meta_category_input",
+    "preconditions": "Screen setpage",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with set.detail_meta_category_input on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_meta_cancel_btn",
+    "role": "button",
+    "label": "set.detail_meta_cancel_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_meta_cancel_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_meta_save_btn",
+    "role": "button",
+    "label": "set.detail_meta_save_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_meta_save_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_delete_cancel_btn",
+    "role": "button",
+    "label": "set.detail_delete_cancel_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_delete_cancel_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_delete_confirm_btn",
+    "role": "button",
+    "label": "set.detail_delete_confirm_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_delete_confirm_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_flashcards_btn",
+    "role": "button",
+    "label": "set.detail_flashcards_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_flashcards_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_learn_btn",
+    "role": "button",
+    "label": "set.detail_learn_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_learn_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_write_btn",
+    "role": "button",
+    "label": "set.detail_write_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_write_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_progress_btn",
+    "role": "button",
+    "label": "set.detail_progress_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_progress_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.preview_flip_btn",
+    "role": "button",
+    "label": "set.preview_flip_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.preview_flip_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.preview_prev_btn",
+    "role": "button",
+    "label": "set.preview_prev_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.preview_prev_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.preview_next_btn",
+    "role": "button",
+    "label": "set.preview_next_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.preview_next_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.preview_expand_btn",
+    "role": "button",
+    "label": "set.preview_expand_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.preview_expand_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_card_search",
+    "role": "input",
+    "label": "set.detail_card_search",
+    "preconditions": "Screen setpage",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with set.detail_card_search on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_category_filter",
+    "role": "input",
+    "label": "set.detail_category_filter",
+    "preconditions": "Screen setpage",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with set.detail_category_filter on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.bucket_all",
+    "role": "button",
+    "label": "set.bucket_all",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.bucket_all on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.bucket_new",
+    "role": "button",
+    "label": "set.bucket_new",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.bucket_new on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.bucket_learning",
+    "role": "button",
+    "label": "set.bucket_learning",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.bucket_learning on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.bucket_almost",
+    "role": "button",
+    "label": "set.bucket_almost",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.bucket_almost on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.bucket_mastered",
+    "role": "button",
+    "label": "set.bucket_mastered",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.bucket_mastered on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.bucket_starred",
+    "role": "button",
+    "label": "set.bucket_starred",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.bucket_starred on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_empty_add_btn",
+    "role": "button",
+    "label": "set.detail_empty_add_btn",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_empty_add_btn on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_star_card",
+    "role": "button",
+    "label": "set.detail_star_card",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_star_card on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_edit_card",
+    "role": "button",
+    "label": "set.detail_edit_card",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_edit_card on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_delete_card_cancel",
+    "role": "button",
+    "label": "set.detail_delete_card_cancel",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_delete_card_cancel on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_delete_card_confirm",
+    "role": "button",
+    "label": "set.detail_delete_card_confirm",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_delete_card_confirm on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_delete_card",
+    "role": "button",
+    "label": "set.detail_delete_card",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_delete_card on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_page_prev",
+    "role": "button",
+    "label": "set.detail_page_prev",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_page_prev on setpage"
+  },
+  {
+    "screen": "setpage",
+    "testId": "set.detail_page_next",
+    "role": "button",
+    "label": "set.detail_page_next",
+    "preconditions": "Screen setpage",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.detail_page_next on setpage"
+  },
+  {
+    "screen": "setselector",
+    "testId": "selector.dialog",
+    "role": "button",
+    "label": "selector.dialog",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with selector.dialog on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.selector_close_btn",
+    "role": "button",
+    "label": "set.selector_close_btn",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.selector_close_btn on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.selector_item",
+    "role": "button",
+    "label": "set.selector_item",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.selector_item on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.selector_delete_cancel",
+    "role": "button",
+    "label": "set.selector_delete_cancel",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.selector_delete_cancel on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.selector_delete_confirm",
+    "role": "button",
+    "label": "set.selector_delete_confirm",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.selector_delete_confirm on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.selector_delete",
+    "role": "button",
+    "label": "set.selector_delete",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.selector_delete on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.selector_cancel_btn",
+    "role": "button",
+    "label": "set.selector_cancel_btn",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.selector_cancel_btn on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.selector_import_btn",
+    "role": "button",
+    "label": "set.selector_import_btn",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.selector_import_btn on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.selector_new_btn",
+    "role": "button",
+    "label": "set.selector_new_btn",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.selector_new_btn on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.create_name_input",
+    "role": "input",
+    "label": "set.create_name_input",
+    "preconditions": "Screen setselector",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with set.create_name_input on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.create_category_input",
+    "role": "input",
+    "label": "set.create_category_input",
+    "preconditions": "Screen setselector",
+    "inputs": [
+      "text",
+      "formula"
+    ],
+    "expectedEffect": "Interacts with set.create_category_input on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.create_back_btn",
+    "role": "button",
+    "label": "set.create_back_btn",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.create_back_btn on setselector"
+  },
+  {
+    "screen": "setselector",
+    "testId": "set.create_submit_btn",
+    "role": "button",
+    "label": "set.create_submit_btn",
+    "preconditions": "Screen setselector",
+    "inputs": [],
+    "expectedEffect": "Interacts with set.create_submit_btn on setselector"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.dialog",
+    "role": "button",
+    "label": "settings.dialog",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.dialog on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.close_btn",
+    "role": "button",
+    "label": "settings.close_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.close_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.order_shuffled_btn",
+    "role": "button",
+    "label": "settings.order_shuffled_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.order_shuffled_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.order_ordered_btn",
+    "role": "button",
+    "label": "settings.order_ordered_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.order_ordered_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.terms_off_btn",
+    "role": "button",
+    "label": "settings.terms_off_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.terms_off_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.terms_on_request_btn",
+    "role": "button",
+    "label": "settings.terms_on_request_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.terms_on_request_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.terms_after_answer_btn",
+    "role": "button",
+    "label": "settings.terms_after_answer_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.terms_after_answer_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.terms_hint_btn",
+    "role": "button",
+    "label": "settings.terms_hint_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.terms_hint_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.accents_switch",
+    "role": "button",
+    "label": "settings.accents_switch",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.accents_switch on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.greek_switch",
+    "role": "button",
+    "label": "settings.greek_switch",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.greek_switch on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.sideswap_switch",
+    "role": "button",
+    "label": "settings.sideswap_switch",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.sideswap_switch on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.theme_dark_btn",
+    "role": "button",
+    "label": "settings.theme_dark_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.theme_dark_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.theme_light_btn",
+    "role": "button",
+    "label": "settings.theme_light_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.theme_light_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.theme_system_btn",
+    "role": "button",
+    "label": "settings.theme_system_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.theme_system_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.reset_init_btn",
+    "role": "button",
+    "label": "settings.reset_init_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.reset_init_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.reset_confirm_btn",
+    "role": "button",
+    "label": "settings.reset_confirm_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.reset_confirm_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.reset_cancel_btn",
+    "role": "button",
+    "label": "settings.reset_cancel_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.reset_cancel_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.done_btn",
+    "role": "button",
+    "label": "settings.done_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.done_btn on settings"
+  },
+  {
+    "screen": "virtualmathtoolbar",
+    "testId": "math.toolbar_btn",
+    "role": "button",
+    "label": "math.toolbar_btn",
+    "preconditions": "Screen virtualmathtoolbar",
+    "inputs": [],
+    "expectedEffect": "Interacts with math.toolbar_btn on virtualmathtoolbar"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.backup_download_btn",
+    "role": "button",
+    "label": "settings.backup_download_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.backup_download_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.backup_restore_btn",
+    "role": "button",
+    "label": "settings.backup_restore_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.backup_restore_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.backup_file_input",
+    "role": "textbox",
+    "label": "settings.backup_file_input",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.backup_file_input on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.restore_cancel_btn",
+    "role": "button",
+    "label": "settings.restore_cancel_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.restore_cancel_btn on settings"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.restore_confirm_btn",
+    "role": "button",
+    "label": "settings.restore_confirm_btn",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Interacts with settings.restore_confirm_btn on settings"
+  },
+  {
+    "screen": "app",
+    "testId": "storage_error.download_copy_btn",
+    "role": "button",
+    "label": "storage_error.download_copy_btn",
+    "preconditions": "Screen app",
+    "inputs": [],
+    "expectedEffect": "Interacts with storage_error.download_copy_btn on app"
+  },
+  {
+    "screen": "app",
+    "testId": "storage_error.download_backup_btn",
+    "role": "button",
+    "label": "storage_error.download_backup_btn",
+    "preconditions": "Screen app",
+    "inputs": [],
+    "expectedEffect": "Interacts with storage_error.download_backup_btn on app"
+  },
+  {
+    "screen": "app",
+    "testId": "storage_error.close_btn",
+    "role": "button",
+    "label": "storage_error.close_btn",
+    "preconditions": "Screen app",
+    "inputs": [],
+    "expectedEffect": "Interacts with storage_error.close_btn on app"
+  },
+  {
+    "screen": "flashcarder",
+    "testId": "flashcard.flip_btn",
+    "role": "button",
+    "label": "flashcard.flip_btn",
+    "preconditions": "Screen flashcarder",
+    "inputs": [],
+    "expectedEffect": "Interacts with flashcard.flip_btn on flashcarder"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_btn",
+    "role": "button",
+    "label": "study.more_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "verdict.self_right_btn",
+    "role": "button",
+    "label": "verdict.self_right_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with verdict.self_right_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "verdict.self_wrong_btn",
+    "role": "button",
+    "label": "verdict.self_wrong_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with verdict.self_wrong_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "verdict.override_btn",
+    "role": "button",
+    "label": "verdict.override_btn",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with verdict.override_btn on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_order_item",
+    "role": "menuitem",
+    "label": "study.more_order_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_order_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_reshuffle_item",
+    "role": "menuitem",
+    "label": "study.more_reshuffle_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_reshuffle_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_terms_item",
+    "role": "menuitem",
+    "label": "study.more_terms_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_terms_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_glossary_item",
+    "role": "menuitem",
+    "label": "study.more_glossary_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_glossary_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_stage_item",
+    "role": "menuitem",
+    "label": "study.more_stage_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_stage_item on learnstudy"
+  },
+  {
+    "screen": "learnstudy",
+    "testId": "study.more_star_item",
+    "role": "menuitem",
+    "label": "study.more_star_item",
+    "preconditions": "Screen learnstudy",
+    "inputs": [],
+    "expectedEffect": "Interacts with study.more_star_item on learnstudy"
+  },
+  {
+    "screen": "home",
+    "testId": "home.add_starter_btn",
+    "role": "button",
+    "label": "home.add_starter_btn",
+    "preconditions": "Screen home",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.add_starter_btn on home"
+  },
+  {
+    "screen": "home",
+    "testId": "home.starter_close_btn",
+    "role": "button",
+    "label": "home.starter_close_btn",
+    "preconditions": "Screen home",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.starter_close_btn on home"
+  },
+  {
+    "screen": "home",
+    "testId": "home.starter_add_btn",
+    "role": "button",
+    "label": "home.starter_add_btn",
+    "preconditions": "Screen home",
+    "inputs": [],
+    "expectedEffect": "Interacts with home.starter_add_btn on home"
+  },
+  {
+    "screen": "settings",
+    "testId": "settings.decimal_comma_switch",
+    "role": "checkbox",
+    "label": "Decimal Comma (1,5)",
+    "preconditions": "Screen settings",
+    "inputs": [],
+    "expectedEffect": "Toggles decimal comma math parsing"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.share_link_btn",
+    "role": "button",
+    "label": "Copy Share Link",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Copies compressed deck share link to clipboard"
+  },
+  {
+    "screen": "exportstudio",
+    "testId": "export.download_flashset_btn",
+    "role": "button",
+    "label": "Download .flashset",
+    "preconditions": "Screen exportstudio",
+    "inputs": [],
+    "expectedEffect": "Downloads deck as .flashset JSON file"
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "name": "@formulaflash/core",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cortex-js/compute-engine": "^0.175.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "author": "DontKwo",
+  "license": "MIT",
+  "publisher": "DontKwo"
+}

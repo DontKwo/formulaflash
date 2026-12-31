@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7fb" /> <!-- noqa: 28 -->
+    <script>
+      (function() {
+        try {
+          var raw = localStorage.getItem('formulaflash_settings');
+          var theme = 'system';
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.theme) theme = parsed.theme;
+          }
+          var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } catch (_err) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+    <meta
+      name="description"
+      content="Flashcards that grade typed equations by algebraic equivalence. Works offline, no account. Includes two fluid dynamics decks (463 cards) plus 8 opt-in STEM starter decks (127 cards)."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://dontkwo.github.io/formulaflash/" /> <!-- noqa: 26 -->
+    <meta property="og:title" content="FormulaFlash: flashcards that check your math" />
+    <meta property="og:description" content="Flashcards that grade typed equations by algebraic equivalence. Works offline, no account. Includes two fluid dynamics decks (463 cards) plus 8 opt-in STEM starter decks (127 cards)." />
+    <meta property="og:image" content="https://dontkwo.github.io/formulaflash/social-preview.png" /> <!-- noqa: 26 -->
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FormulaFlash: flashcards that check your math" />
+    <meta name="twitter:description" content="Flashcards that grade typed equations by algebraic equivalence. Works offline, no account. Includes two fluid dynamics decks (463 cards) plus 8 opt-in STEM starter decks (127 cards)." />
+    <meta name="twitter:image" content="https://dontkwo.github.io/formulaflash/social-preview.png" /> <!-- noqa: 26 -->
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>FormulaFlash</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

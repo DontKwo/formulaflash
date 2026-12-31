@@ -1,0 +1,639 @@
+name: CI & Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  AITOOLS_REF: 6b7ec558fa8ff623aa1bc9442b9249c9d5afa237
+
+jobs:
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout FormulaFlash
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+
+      - name: Fetch ai-dev-tools at pinned commit
+        shell: bash
+        run: |
+          git init -q "${{ runner.temp }}/_aitools"
+          git -C "${{ runner.temp }}/_aitools" fetch -q --depth 1 https://github.com/DontKwo/ai-dev-tools.git "$AITOOLS_REF"
+          git -C "${{ runner.temp }}/_aitools" checkout -q FETCH_HEAD
+
+      - name: Run Strict Linter and Link Check
+        shell: bash
+        run: |
+          if ! uv run --no-project python "${{ runner.temp }}/_aitools/scripts/ai_linter.py" . --level strict --full --no-cache; then
+            cat "${{ runner.temp }}/_aitools/scripts"/lint_report_*.txt || true
+            exit 1
+          fi
+          uv run --no-project python "${{ runner.temp }}/_aitools/scripts/link_checker.py" .
+
+      - name: Check tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          PKG="$(node -p "require('./package.json').version")"
+          test "v$PKG" = "$GITHUB_REF_NAME" || { echo "package.json is $PKG but tag is $GITHUB_REF_NAME" >&2; exit 1; }
+
+      - name: Install Workspace Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run ESLint, Typecheck, Architecture, Unit & Smoke Tests
+        run: |
+          pnpm run lint
+          pnpm run typecheck
+          pnpm exec depcruise packages apps
+          pnpm run test
+          pnpm --filter app run build
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-linux-chromium
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Playwright OS deps on cache hit
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Run Smoke Tests
+        run: pnpm run test:smoke
+
+      - name: Upload UI evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-evidence
+          path: test-results/evidence
+          retention-days: 14
+
+      - name: Upload web bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: apps/app/dist
+          retention-days: 14
+
+      - name: Compute Next SemVer Release Version
+        id: ver
+        shell: python
+        run: |
+          import os, re, subprocess
+          ref = os.environ.get("GITHUB_REF", "")
+          tag_match = re.match(r"^refs/tags/v(\d+\.\d+\.\d+)$", ref.strip())
+          if tag_match:
+              ver_str = tag_match.group(1)
+          else:
+              subprocess.run(["git", "fetch", "--tags", "--force"], check=False)
+              raw_tags = subprocess.check_output(["git", "tag", "--list", "v*"], text=True).splitlines()
+              semvers = []
+              for t in raw_tags:
+                  m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", t.strip())
+                  if m:
+                      semvers.append(tuple(int(x) for x in m.groups()))
+              base = max(semvers) if semvers else (0, 1, 0)
+              next_ver = (base[0], base[1], base[2] + 1) if f"v{base[0]}.{base[1]}.{base[2]}" in raw_tags else base
+              ver_str = f"{next_ver[0]}.{next_ver[1]}.{next_ver[2]}"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"version={ver_str}\ntag=v{ver_str}\n")
+          print(f"Resolved version v{ver_str}")
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+
+  version:
+    name: Resolve Release Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Compute Next SemVer Release Version
+        id: ver
+        shell: python
+        run: |
+          import os, re, subprocess
+          ref = os.environ.get("GITHUB_REF", "")
+          tag_match = re.match(r"^refs/tags/v(\d+\.\d+\.\d+)$", ref.strip())
+          if tag_match:
+              ver_str = tag_match.group(1)
+          else:
+              subprocess.run(["git", "fetch", "--tags", "--force"], check=False)
+              raw_tags = subprocess.check_output(["git", "tag", "--list", "v*"], text=True).splitlines()
+              semvers = []
+              for t in raw_tags:
+                  m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", t.strip())
+                  if m:
+                      semvers.append(tuple(int(x) for x in m.groups()))
+              base = max(semvers) if semvers else (0, 1, 0)
+              next_ver = (base[0], base[1], base[2] + 1) if f"v{base[0]}.{base[1]}.{base[2]}" in raw_tags else base
+              ver_str = f"{next_ver[0]}.{next_ver[1]}.{next_ver[2]}"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"version={ver_str}\ntag=v{ver_str}\n")
+          print(f"Resolved version v{ver_str}")
+
+  unit-tests-os:
+    name: Unit tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js & Rust
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
+
+      - uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Install and Build Windows Tauri Executable
+        shell: pwsh
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+        run: |
+          $ErrorActionPreference = "Stop"
+          pnpm install --frozen-lockfile
+          pnpm --filter app run build
+          cargo build --release -p formulaflash-desktop
+          $exe = Get-Item target\release\FormulaFlash.exe
+          Write-Host "Windows binary bytes: $($exe.Length)"
+          if ($exe.Length -gt 12582912) { throw "Desktop binary exceeds 12 MB budget" }
+          .\target\release\FormulaFlash.exe --self-test
+          New-Item -ItemType Directory -Path build -Force | Out-Null
+          Copy-Item target\release\FormulaFlash.exe build\FormulaFlash-Windows.exe
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-package
+          path: build/FormulaFlash-Windows.exe
+
+  build-macos:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
+
+      - uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Run macOS Unit Tests & Build Tauri Desktop Binary
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run test
+          pnpm --filter app run build
+          cargo test -p formulaflash-desktop
+          cargo build --release -p formulaflash-desktop
+          BIN_BYTES=$(stat -f %z target/release/FormulaFlash)
+          echo "macOS binary bytes: $BIN_BYTES"
+          if [ "$BIN_BYTES" -gt 12582912 ]; then echo "Desktop binary exceeds 12 MB budget" >&2; exit 1; fi
+          ./target/release/FormulaFlash --self-test
+          mkdir -p build
+          cp target/release/FormulaFlash build/FormulaFlash-macOS
+          zip -j build/FormulaFlash-macOS.zip build/FormulaFlash-macOS
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-package
+          path: build/FormulaFlash-macOS.zip
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Install Linux Tauri System Libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config xvfb
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Build
+        uses: Swatinem/rust-cache@v2
+
+      - uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Build Linux Tauri Desktop Binary
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter app run build
+          cargo build --release -p formulaflash-desktop
+          BIN_BYTES=$(stat -c %s target/release/FormulaFlash)
+          echo "Linux binary bytes: $BIN_BYTES"
+          if [ "$BIN_BYTES" -gt 12582912 ]; then echo "Desktop binary exceeds 12 MB budget" >&2; exit 1; fi
+          WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 xvfb-run -a ./target/release/FormulaFlash --self-test
+          mkdir -p build
+          cp target/release/FormulaFlash build/FormulaFlash-Linux
+          cp scripts/install-tarball.sh build/install.sh
+          chmod +x build/install.sh build/FormulaFlash-Linux
+          tar -C build -czf build/FormulaFlash-Linux.tar.gz FormulaFlash-Linux install.sh
+
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-package
+          path: build/FormulaFlash-Linux.tar.gz
+
+  build-android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+
+      - name: Setup Java JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Sync Web Bundle
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter app run build
+          (cd apps/app && npx cap sync android)
+
+      - name: Build Debug APK (pull requests)
+        if: github.event_name == 'pull_request'
+        run: |
+          cd apps/app/android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --console=plain
+
+      - name: Build Signed Release APK
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          FF_VERSION_NAME: ${{ needs.version.outputs.version }}
+        run: |
+          IFS=. read -r MA MI PA <<< "$FF_VERSION_NAME"
+          export FF_VERSION_CODE=$((MA * 1000000 + MI * 1000 + PA))
+          echo "versionName=$FF_VERSION_NAME versionCode=$FF_VERSION_CODE"
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Missing ANDROID_KEYSTORE_BASE64 secret" >&2
+            exit 1
+          fi
+          KEYSTORE_TMP="$(mktemp /tmp/formulaflash-ks-XXXXXX.jks)"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_TMP"
+          export ANDROID_KEYSTORE_PATH="$KEYSTORE_TMP"
+          (
+            cd apps/app/android
+            chmod +x ./gradlew
+            ./gradlew assembleRelease --console=plain
+          )
+          rm -f "$KEYSTORE_TMP"
+          APK_PATH="apps/app/android/app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          CERT_INFO=$("$APKSIGNER" verify --print-certs "$APK_PATH")
+          echo "$CERT_INFO"
+          if echo "$CERT_INFO" | grep -q "CN=Android Debug"; then
+            echo "ERROR: APK is signed with debug certificate" >&2
+            exit 1
+          fi
+          if ! echo "$CERT_INFO" | grep -q "CN=FormulaFlash"; then
+            echo "ERROR: APK missing CN=FormulaFlash certificate" >&2
+            exit 1
+          fi
+          mkdir -p release-assets
+          cp "$APK_PATH" release-assets/FormulaFlash-Android.apk
+
+      - name: Upload Android APK Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-package
+          path: release-assets/FormulaFlash-Android.apk
+
+  release:
+    needs: [version, lint-and-test, unit-tests-os, build-windows, build-macos, build-linux, build-android]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (changelog)
+        uses: actions/checkout@v7
+
+      - name: Download Release Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Collect assets
+        run: |
+          mkdir -p dist
+          cp artifacts/windows-package/FormulaFlash-Windows.exe \
+             artifacts/macos-package/FormulaFlash-macOS.zip \
+             artifacts/linux-package/FormulaFlash-Linux.tar.gz \
+             artifacts/android-package/FormulaFlash-Android.apk dist/
+
+      - name: Extract release notes
+        run: |
+          VER="${{ needs.version.outputs.version }}"
+          LOG=CHANGELOG.md; [ -f "$LOG" ] || LOG=docs/CHANGELOG.md
+          if [ -f "$LOG" ]; then
+            awk -v ver="$VER" 'index($0, "## [" ver "]") == 1 {on=1; next} on && (index($0, "## [") == 1 || index($0, "## Related") == 1) {exit} on {print}' "$LOG" > release-notes.md
+          fi
+          test -s release-notes.md || echo "Release notes included below." > release-notes.md
+          cat >> release-notes.md <<'EOF'
+
+          ## Install
+
+          | Platform | File |
+          | :-- | :-- |
+          | Web (nothing to install) | https://dontkwo.github.io/formulaflash/ |
+          | Windows 10/11 | `FormulaFlash-Windows.exe` |
+          | macOS | `FormulaFlash-macOS.zip` |
+          | Linux | `FormulaFlash-Linux.tar.gz` |
+          | Android 7+ | `FormulaFlash-Android.apk` |
+
+          Builds are unsigned (Windows, macOS) or self-signed (Android). Verify downloads against `SHA256SUMS.txt`.
+          EOF
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: dist/FormulaFlash-sbom.spdx.json
+          upload-artifact: false
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: "dist/*"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: FormulaFlash ${{ needs.version.outputs.tag }}
+          prerelease: false
+          make_latest: "true"
+          body_path: release-notes.md
+          generate_release_notes: true
+          files: dist/*
+
+  update-screenshots:
+    name: Refresh Out-of-Sync Screenshots
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')) || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Fetch ai-dev-tools at pinned commit
+        shell: bash
+        run: |
+          git init -q "${{ runner.temp }}/_aitools"
+          git -C "${{ runner.temp }}/_aitools" fetch -q --depth 1 https://github.com/DontKwo/ai-dev-tools.git "$AITOOLS_REF"
+          git -C "${{ runner.temp }}/_aitools" checkout -q FETCH_HEAD
+
+      - name: Cache Playwright browsers
+        id: pw-shots-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-linux-chromium
+
+      - name: Install Playwright Chromium
+        if: steps.pw-shots-cache.outputs.cache-hit != 'true'
+        run: uv run --no-project --with playwright --with pillow python -m playwright install --with-deps chromium
+
+      - name: Install Playwright OS deps on cache hit
+        if: steps.pw-shots-cache.outputs.cache-hit == 'true'
+        run: uv run --no-project --with playwright --with pillow python -m playwright install-deps chromium
+
+      - name: Build Bundle, Capture and Sync Screenshots
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter app run build
+          uv run --no-project --with playwright --with pillow python scripts/capture_screenshots.py --out-dir /tmp/ff-shots
+          uv run --no-project --with pillow python "${{ runner.temp }}/_aitools/scripts/capture_screenshots.py" --sync-dir /tmp/ff-shots assets/screenshots --threshold 2.0
+          if [ -n "$(git status --porcelain assets/screenshots)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add assets/screenshots
+            git commit -m "chore(screenshots): refresh app screenshots [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main
+          fi
+
+  deploy-pages:
+    name: Deploy Web App to GitHub Pages
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')) || github.event_name == 'workflow_dispatch'
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+
+      - name: Install Dependencies and Build Pages Bundle
+        env:
+          VITE_BASE_PATH: /formulaflash/
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter app run build
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+        with:
+          enablement: true
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/app/dist
+
+      - name: Wait for Pages Artifact Propagation
+        run: sleep 5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

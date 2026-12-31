@@ -1,0 +1,98 @@
+/* Progress View (Knowt Pastel Stage Tracks + Stats) */
+.analytics-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sz-20);
+}
+
+.analytics-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--sz-200), 1fr));
+  gap: var(--sz-14);
+}
+
+.analytics-stat-tile {
+  background: var(--bg-subtle);
+  border-top: var(--sz-2) solid var(--border-strong);
+  border-radius: var(--sz-12);
+  padding: var(--sz-18) var(--sz-20);
+}
+
+.analytics-stat-label {
+  font-size: var(--sz-13);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.analytics-stat-value {
+  font-size: var(--sz-30);
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: var(--sz-6);
+}
+
+.knowt-progress-card {
+  background: var(--bg-surface);
+  border: var(--sz-1) solid var(--border);
+  border-radius: var(--sz-18);
+  padding: var(--sz-24);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sz-16);
+}
+
+.knowt-stage-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sz-12);
+}
+
+.knowt-stage-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sz-14);
+}
+
+.knowt-stage-pill {
+  min-width: var(--sz-175);
+  border-radius: var(--sz-12);
+  padding: var(--sz-11) var(--sz-16);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sz-10);
+  font-size: var(--sz-14);
+  font-weight: 800;
+  border: var(--sz-1) solid var(--border-subtle);
+  white-space: nowrap;
+  transition: width 0.25s ease;
+}
+
+.knowt-stage-pill.stage-new {
+  background: var(--stage-new-bg);
+  color: var(--stage-new-fg);
+}
+
+.knowt-stage-pill.stage-learning {
+  background: var(--stage-learning-bg);
+  color: var(--stage-learning-fg);
+}
+
+.knowt-stage-pill.stage-almost {
+  background: var(--stage-almost-bg);
+  color: var(--stage-almost-fg);
+}
+
+.knowt-stage-pill.stage-mastered {
+  background: var(--stage-mastered-bg);
+  color: var(--stage-mastered-fg);
+}
+
+.knowt-stage-count {
+  font-size: var(--sz-15);
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+

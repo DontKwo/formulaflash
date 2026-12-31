@@ -1,0 +1,225 @@
+@media (max-width: 900px) {
+  .set-mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analytics-stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .home-create-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-sets-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-set-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-action-primary {
+    grid-column: span 2;
+  }
+
+  .home-search-input {
+    width: 100%;
+  }
+
+  .set-detail-title {
+    font-size: var(--sz-24);
+  }
+
+  .set-mode-tile {
+    padding: var(--sz-12);
+    gap: var(--sz-10);
+  }
+
+  .set-preview-controls {
+    gap: var(--sz-8);
+  }
+
+  .set-cards-filters {
+    width: 100%;
+  }
+
+  .deck-category-select {
+    width: 100%;
+  }
+
+  .set-card-row {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+    min-width: 0;
+    gap: var(--sz-10);
+    padding: var(--sz-14);
+  }
+
+  .set-item-divider {
+    width: 100%;
+    height: var(--sz-1);
+    min-height: var(--sz-1);
+  }
+
+  .knowt-stage-pill {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .mc-options-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flashcard-face {
+    min-height: var(--sz-300);
+    padding: var(--sz-16);
+  }
+
+  .flashcard-inner {
+    min-height: var(--sz-300);
+  }
+
+  .card-title {
+    font-size: var(--sz-19);
+    overflow-wrap: anywhere;
+  }
+
+  .card-prompt {
+    font-size: var(--sz-15);
+    overflow-wrap: anywhere;
+  }
+
+  .study-header-bar {
+    flex-wrap: wrap;
+  }
+
+  .study-header-left,
+  .study-header-right {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .study-set-link {
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .study-header-bar .deck-category-select {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .flashcard-primary-controls {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr auto;
+    grid-template-areas:
+      'learn learn know know'
+      'prev flip flip next';
+    gap: var(--sz-8);
+  }
+
+  .nav-prev-slot {
+    grid-area: prev;
+  }
+
+  .sort-learning-slot {
+    grid-area: learn;
+    justify-content: center;
+  }
+
+  .flip-btn-slot {
+    grid-area: flip;
+  }
+
+  .sort-know-slot {
+    grid-area: know;
+    justify-content: center;
+  }
+
+  .nav-next-slot {
+    grid-area: next;
+  }
+
+  .keyboard-hint-strip {
+    display: none;
+  }
+
+  .learn-stage {
+    padding: var(--sz-18) var(--sz-16);
+  }
+}
+
+@media (max-width: 599px) {
+  .study-header-learn {
+    height: var(--sz-48);
+    min-height: var(--sz-48);
+    flex-wrap: nowrap;
+  }
+
+  .study-header-learn .study-header-left {
+    width: auto;
+    flex-wrap: nowrap;
+  }
+
+  .study-header-learn .study-set-link,
+  .study-header-learn .deck-category-select,
+  .study-header-learn .study-header-right,
+  .study-progress-learn {
+    display: none;
+  }
+
+  .study-header-learn .study-mobile-progress {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--sz-13);
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .study-header-learn .study-more-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .learn-question-body {
+    max-height: min(38vh, var(--sz-175));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .learn-question-body .card-title {
+    font-size: var(--sz-16);
+    line-height: 1.25;
+  }
+
+  .learn-header-desktop-only {
+    display: none;
+  }
+
+  .study-workspace {
+    gap: var(--sz-10);
+  }
+
+  .learn-stage {
+    padding: var(--sz-12);
+    gap: var(--sz-8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

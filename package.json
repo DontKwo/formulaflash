@@ -1,0 +1,51 @@
+{
+  "name": "formulaflash-monorepo",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "version": "0.2.0",
+  "description": "Flashcards where the answer can be a real equation",
+  "scripts": {
+    "dev": "pnpm --filter app run dev",
+    "build": "pnpm --filter app run build",
+    "build:desktop": "node scripts/build_desktop.mjs",
+    "android:apk": "node scripts/build-apk.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run --no-file-parallelism",
+    "test:smoke": "playwright test --project=desktop-chrome --grep=@smoke",
+    "test:matrix": "playwright test --project=desktop-chrome --grep=@matrix",
+    "test:soak": "playwright test --project=desktop-chrome --grep=@soak",
+    "report:matrix": "node scripts/generate-matrix-report.mjs",
+    "typecheck": "pnpm -r exec tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
+    "@typescript-eslint/parser": "^8.79.0",
+    "axe-core": "^4.14.1",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^8.57.1",
+    "fast-check": "^5.0.1",
+    "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "tar": ">=7.5.24",
+      "glob": ">=14.0.6",
+      "cross-spawn": ">=7.1.2",
+      "minimatch": ">=11.0.8",
+      "dompurify": ">=3.5.1",
+      "semver": ">=7.8.6"
+    }
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "author": "DontKwo",
+  "license": "MIT",
+  "publisher": "DontKwo"
+}
