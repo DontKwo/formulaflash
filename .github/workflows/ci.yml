@@ -240,7 +240,7 @@ jobs:
       - name: Cache Cargo Build
         uses: Swatinem/rust-cache@v2
 
-      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Install and Build Windows Tauri Executable
         shell: pwsh
@@ -286,7 +286,7 @@ jobs:
       - name: Cache Cargo Build
         uses: Swatinem/rust-cache@v2
 
-      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Run macOS Unit Tests & Build Tauri Desktop Binary
         env:
@@ -337,7 +337,7 @@ jobs:
       - name: Cache Cargo Build
         uses: Swatinem/rust-cache@v2
 
-      - uses: mozilla-actions/sccache-action@v0.0.9
+      - uses: mozilla-actions/sccache-action@v0.0.11
 
       - name: Build Linux Tauri Desktop Binary
         env:
